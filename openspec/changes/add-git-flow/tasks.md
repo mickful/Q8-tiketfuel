@@ -7,7 +7,7 @@ Le task segnate con **[GitHub]** modificano il repository remoto o le sue impost
 - [x] 1.1 Creare `.gitattributes` con `gradlew` e `*.sh` → `eol=lf`, `*.bat` → `eol=crlf`, `*.jar` → `binary`; verificare con `git check-attr eol -- gradlew gradlew.bat` che riporti `lf` e `crlf`
 - [x] 1.2 Correggere `README.md` (oggi contiene `"# Q8-tiketfuel"` con le virgolette) con il titolo `# Q8-tiketfuel` e una riga di descrizione dell'app; verificare che la prima riga del file sia esattamente `# Q8-tiketfuel`
 - [x] 1.3 Fare un commit su `main` dello stato attuale (scheletro, `CLAUDE.md`, `openspec/`, `.gitattributes`, `README.md`) con messaggio `chore: scheletro iniziale del progetto`; verificare che `git status --short` sia vuoto e che `git ls-files local.properties .gradle` non restituisca nulla
-- [ ] 1.4 **[GitHub]** Fare push di `main`, poi creare `develop` da `main` e fare push; verificare con `git ls-remote --heads origin` che esistano `main` e `develop` sullo stesso commit
+- [x] 1.4 **[GitHub]** Fare push di `main`, poi creare `develop` da `main` e fare push; verificare con `git ls-remote --heads origin` che esistano `main` e `develop` sullo stesso commit
 - [x] 1.5 Creare `feature/git-flow` da `develop`; verificare con `git branch --show-current`
 
 ## 2. Gradle wrapper e prima build
