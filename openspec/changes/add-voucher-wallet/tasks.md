@@ -9,9 +9,9 @@ Regola per tutti i gruppi: solo PIN e buoni inventati in test, anteprime e prove
 
 ## 2. Dominio
 
-- [ ] 2.1 Creare `domain/VoucherPin`: normalizzazione (spazi e trattini ignorati), validazione di esattamente 12 cifre con errori distinti per lunghezza e caratteri non numerici, formato `1234 5678 9012`, maschera `•••• •••• 9012`, `toString()` mascherato; verificare con unit test che coprono gli scenari del requisito "Formato del PIN" e "PIN mascherato"
-- [ ] 2.2 Creare `domain/Money`: centesimi `Long`, parsing di `32,40`, `32,4`, `32` e formattazione con due decimali e virgola; rifiuto di valori negativi e non numerici; verificare con unit test
-- [ ] 2.3 Creare `domain/VoucherStatus` con `statusOf(voucher, today)`, l'ordinamento dell'elenco e il totale del credito utilizzabile; verificare con unit test tutti gli scenari dei requisiti "Stato del buono", "Elenco dei buoni" (ordinamento) e "Totale del credito utilizzabile", compreso l'ultimo giorno di validità
+- [x] 2.1 Creare `domain/VoucherPin`: normalizzazione (spazi e trattini ignorati), validazione di esattamente 12 cifre con errori distinti per lunghezza e caratteri non numerici, formato `1234 5678 9012`, maschera `•••• •••• 9012`, `toString()` mascherato; verificare con unit test che coprono gli scenari del requisito "Formato del PIN" e "PIN mascherato"
+- [x] 2.2 Creare `domain/Money`: centesimi `Long`, parsing di `32,40`, `32,4`, `32` e formattazione con due decimali e virgola; rifiuto di valori negativi e non numerici; verificare con unit test
+- [x] 2.3 Creare `domain/VoucherStatus` con `statusOf(voucher, today)`, l'ordinamento dell'elenco e il totale del credito utilizzabile; verificare con unit test tutti gli scenari dei requisiti "Stato del buono", "Elenco dei buoni" (ordinamento) e "Totale del credito utilizzabile", compreso l'ultimo giorno di validità
 
 ## 3. Database e repository
 
