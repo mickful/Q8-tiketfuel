@@ -4,8 +4,8 @@ Regola per tutti i gruppi: solo PIN e buoni inventati in test, anteprime e prove
 
 ## 1. Dipendenze e verifica di Robolectric
 
-- [ ] 1.1 Aggiungere al catalogo e ad `app/build.gradle.kts` Navigation Compose, e per i test Robolectric, `androidx.test:core` e `kotlinx-coroutines-test`, con versioni compatibili con AGP 8.7.3, Kotlin 2.0.21 e la BOM Compose attuale; abilitare `testOptions.unitTests.isIncludeAndroidResources`. Verificare che `./gradlew lintDebug testDebugUnitTest assembleDebug` termini con `BUILD SUCCESSFUL`
-- [ ] 1.2 Scrivere un test Robolectric che apre `TiketfuelDatabase` in memoria, inserisce e rilegge un buono inventato; verificare che passi con `./gradlew :app:testDebugUnitTest`. Se Robolectric non funziona con Room, fermarsi e applicare il piano alternativo del design (rischio 1) dopo averlo segnalato all'utente
+- [x] 1.1 Aggiungere al catalogo e ad `app/build.gradle.kts` Navigation Compose, e per i test Robolectric, `androidx.test:core` e `kotlinx-coroutines-test`, con versioni compatibili con AGP 8.7.3, Kotlin 2.0.21 e la BOM Compose attuale; abilitare `testOptions.unitTests.isIncludeAndroidResources`. Verificare che `./gradlew lintDebug testDebugUnitTest assembleDebug` termini con `BUILD SUCCESSFUL`
+- [x] 1.2 Scrivere un test Robolectric che apre `TiketfuelDatabase` in memoria, inserisce e rilegge un buono inventato; verificare che passi con `./gradlew :app:testDebugUnitTest`. Se Robolectric non funziona con Room, fermarsi e applicare il piano alternativo del design (rischio 1) dopo averlo segnalato all'utente
 
 ## 2. Dominio
 
