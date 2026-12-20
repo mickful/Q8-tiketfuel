@@ -1,4 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tiketfuel</string>
+
+    <!-- Common -->
+    <string name="amount_eur">%1$s €</string>
+    <string name="back">Indietro</string>
+    <string name="cancel">Annulla</string>
+    <string name="save">Salva</string>
+    <string name="ok">OK</string>
+    <string name="voucher_not_found">Buono non trovato.</string>
+
+    <!-- Status -->
+    <string name="status_active">Attivo</string>
+    <string name="status_expiring">In scadenza</string>
+    <string name="status_expired">Scaduto</string>
+    <string name="status_exhausted">Esaurito</string>
+
+    <!-- List -->
+    <string name="list_title">I miei buoni</string>
+    <string name="list_total">Credito utilizzabile</string>
+    <string name="list_empty">Nessun buono salvato.\nTocca + per aggiungere il primo.</string>
+    <string name="list_add">Aggiungi buono</string>
+    <string name="list_remaining_of_value">%1$s su %2$s</string>
+    <string name="list_expires">Scade il %1$s</string>
+
+    <!-- Form -->
+    <string name="form_title_add">Nuovo buono</string>
+    <string name="form_title_edit">Modifica buono</string>
+    <string name="form_pin">PIN (12 cifre)</string>
+    <string name="form_value">Valore nominale (€)</string>
+    <string name="form_remaining">Credito residuo (€)</string>
+    <string name="form_expires">Scadenza</string>
+    <string name="form_purchased">Data d\'acquisto (facoltativa)</string>
+    <string name="form_serial">Numero di serie S/N (facoltativo)</string>
+    <string name="form_pick_date">Tocca per scegliere</string>
+    <string name="form_clear_date">Togli la data</string>
+    <string name="error_pin_required">Il PIN è obbligatorio</string>
+    <string name="error_pin_length">Il PIN deve avere esattamente 12 cifre</string>
+    <string name="error_pin_digits">Il PIN può contenere solo cifre</string>
+    <string name="error_pin_duplicate">Questo buono è già nell\'archivio</string>
+    <string name="error_expires_required">La scadenza è obbligatoria</string>
+    <string name="error_amount_required">L\'importo è obbligatorio</string>
+    <string name="error_amount_not_a_number">Importo non valido, ad esempio 32,40</string>
+    <string name="error_amount_decimals">Al massimo due decimali</string>
+    <string name="error_amount_too_large">Importo troppo grande</string>
+    <string name="error_value_not_positive">Il valore deve essere maggiore di zero</string>
+    <string name="error_remaining_negative">Il residuo non può essere negativo</string>
+    <string name="error_remaining_above_value">Il residuo non può superare il valore: massimo %1$s</string>
+
+    <!-- Detail -->
+    <string name="detail_title">Dettaglio buono</string>
+    <string name="detail_pin">PIN</string>
+    <string name="detail_remaining">Residuo</string>
+    <string name="detail_value">Valore</string>
+    <string name="detail_expires">Scadenza</string>
+    <string name="detail_status">Stato</string>
+    <string name="detail_serial">S/N</string>
+    <string name="detail_purchased">Acquistato il</string>
+    <string name="detail_show_code">Mostra il codice</string>
+    <string name="detail_update_remaining">Aggiorna residuo</string>
+    <string name="detail_edit">Modifica</string>
+    <string name="detail_delete">Elimina</string>
+    <string name="detail_delete_title">Eliminare il buono?</string>
+    <string name="detail_delete_message">Buono %1$s con residuo %2$s. L\'eliminazione non si può annullare.</string>
+    <string name="detail_delete_confirm">Elimina</string>
+    <string name="detail_remaining_title">Credito residuo</string>
+
+    <!-- Code -->
+    <string name="code_title">Codice del buono</string>
+    <string name="code_barcode_description">Codice a barre del PIN</string>
+    <string name="code_experimental">Codice a barre sperimentale: se la colonnina non lo legge, il PIN si può sempre digitare.</string>
 </resources>

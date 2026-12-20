@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "96b9e03236f7aa00a5eeb67106b26a72",
+    "identityHash": "a20c8b4fb4c2a457f9ee87abb8819bf1",
     "entities": [
       {
         "tableName": "vouchers",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `code` TEXT NOT NULL, `initialValueCents` INTEGER NOT NULL, `remainingCents` INTEGER NOT NULL, `expiresAtMillis` INTEGER NOT NULL, `createdAtMillis` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `code` TEXT NOT NULL, `initialValueCents` INTEGER NOT NULL, `remainingCents` INTEGER NOT NULL, `expiresOn` INTEGER NOT NULL, `serialNumber` TEXT, `purchasedOn` INTEGER, `createdAtMillis` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -33,10 +33,22 @@
             "notNull": true
           },
           {
-            "fieldPath": "expiresAtMillis",
-            "columnName": "expiresAtMillis",
+            "fieldPath": "expiresOn",
+            "columnName": "expiresOn",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "serialNumber",
+            "columnName": "serialNumber",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "purchasedOn",
+            "columnName": "purchasedOn",
+            "affinity": "INTEGER",
+            "notNull": false
           },
           {
             "fieldPath": "createdAtMillis",
@@ -68,7 +80,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '96b9e03236f7aa00a5eeb67106b26a72')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a20c8b4fb4c2a457f9ee87abb8819bf1')"
     ]
   }
 }
