@@ -44,18 +44,18 @@ Le task segnate con **[GitHub]** modificano il repository remoto o le sue impost
 
 ## 7. Pull request della change e impostazioni GitHub
 
-- [ ] 7.1 **[GitHub]** Fare push di `feature/git-flow` e aprire la PR verso `develop` con titolo `ci: introduzione del git flow`; verificare che i controlli `conventions` e `build` partano da soli e siano verdi
-- [ ] 7.2 **[GitHub]** Cambiare temporaneamente il titolo della PR in `aggiunto git flow`; verificare che `conventions` fallisca con il messaggio sul formato, poi ripristinare il titolo e verificare che torni verde senza ricompilare (`build` non rieseguito)
-- [ ] 7.3 **[GitHub]** Unire la PR con squash; verificare che su `develop` ci sia un solo nuovo commit con il titolo della PR e che il job `build` sul push verso `develop` sia verde
-- [ ] 7.4 Verificare che il repository sia ancora pubblico (nella pagina delle impostazioni, sezione "Danger Zone"). Se nel frattempo è diventato privato, fermarsi e chiedere all'utente prima della 7.6, perché su piano Free il ruleset non verrebbe applicato
-- [ ] 7.5 **[GitHub]** Nelle impostazioni del repository: abilitare squash e merge commit, disabilitare rebase merge, abilitare la cancellazione automatica dei rami dopo il merge; verificare dalla pagina delle impostazioni
-- [ ] 7.6 **[GitHub]** Creare il ruleset su `main` e `develop` (cancellazione e force push bloccati, PR obbligatoria con 0 approvazioni, controlli obbligatori `conventions` e `build`, nessuna eccezione); verificare che un commit vuoto inviato direttamente con `git push origin develop` venga rifiutato, e poi riportare `develop` locale allo stato del remoto
+- [x] 7.1 **[GitHub]** Fare push di `feature/git-flow` e aprire la PR verso `develop` con titolo `ci: introduzione del git flow`; verificare che i controlli `conventions` e `build` partano da soli e siano verdi
+- [x] 7.2 **[GitHub]** Cambiare temporaneamente il titolo della PR in `aggiunto git flow`; verificare che `conventions` fallisca con il messaggio sul formato, poi ripristinare il titolo e verificare che torni verde senza ricompilare (`build` non rieseguito)
+- [x] 7.3 **[GitHub]** Unire la PR con squash; verificare che su `develop` ci sia un solo nuovo commit con il titolo della PR e che il job `build` sul push verso `develop` sia verde
+- [x] 7.4 Verificare che il repository sia ancora pubblico (nella pagina delle impostazioni, sezione "Danger Zone"). Se nel frattempo è diventato privato, fermarsi e chiedere all'utente prima della 7.6, perché su piano Free il ruleset non verrebbe applicato
+- [x] 7.5 **[GitHub]** Nelle impostazioni del repository: abilitare squash e merge commit, disabilitare rebase merge, abilitare la cancellazione automatica dei rami dopo il merge; verificare dalla pagina delle impostazioni
+- [x] 7.6 **[GitHub]** Creare il ruleset su `main` e `develop` (cancellazione e force push bloccati, PR obbligatoria con 0 approvazioni, controlli obbligatori `conventions` e `build`, nessuna eccezione); verificare che un commit vuoto inviato direttamente con `git push origin develop` venga rifiutato, e poi riportare `develop` locale allo stato del remoto
 
 ## 8. Collaudo del primo rilascio
 
-- [ ] 8.1 **[GitHub]** Creare `release/0.1.0` da `develop` e aprire la PR verso `main` con titolo `chore(release): 0.1.0`; verificare che `conventions` (versione coerente con `VERSION_NAME=0.1.0`) e `build` siano verdi
-- [ ] 8.2 **[GitHub]** Unire con merge commit; verificare con `git ls-remote --tags origin` che esista `v0.1.0` sul commit di merge e che il workflow `release-tag` sia verde
-- [ ] 8.3 **[GitHub]** Aprire una PR da `main` verso `develop` con titolo `chore: rientro della release 0.1.0` e unirla con merge commit; verificare dopo `git fetch` che `git merge-base --is-ancestor origin/main origin/develop` termini con codice 0
+- [x] 8.1 **[GitHub]** Creare `release/0.1.0` da `develop` e aprire la PR verso `main` con titolo `chore(release): 0.1.0`; verificare che `conventions` (versione coerente con `VERSION_NAME=0.1.0`) e `build` siano verdi
+- [x] 8.2 **[GitHub]** Unire con merge commit; verificare con `git ls-remote --tags origin` che esista `v0.1.0` sul commit di merge e che il workflow `release-tag` sia verde
+- [x] 8.3 **[GitHub]** Aprire una PR da `main` verso `develop` con titolo `chore: rientro della release 0.1.0` e unirla con merge commit; verificare dopo `git fetch` che `git merge-base --is-ancestor origin/main origin/develop` termini con codice 0
 
 ## Workflow follow-up
 
