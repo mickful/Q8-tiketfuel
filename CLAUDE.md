@@ -4,11 +4,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-Skeleton that builds; no features yet. Gradle Kotlin DSL + version catalog (`gradle/libs.versions.toml`), single `:app` module, Kotlin + Jetpack Compose, Room, minSdk 26 / compileSdk 35, package `com.example.tiketfuel` (placeholder; rename before release). Gradle 8.14.5 (wrapper), AGP 8.7.3, Kotlin 2.0.21. The catalog versions date from late 2024: lint reports newer ones (AGP 9.x and others) as warnings; upgrading AGP to 9 changes the Kotlin plugin setup, so do it as its own change.
+Voucher wallet implemented (manual entry, list, detail, remaining credit, PIN and experimental Code 128 barcode on request); OCR, reminders and sign-in not yet. Gradle Kotlin DSL + version catalog (`gradle/libs.versions.toml`), single `:app` module, Kotlin + Jetpack Compose, Room, minSdk 26 / compileSdk 35, package `com.example.tiketfuel` (placeholder; rename before release). Gradle 8.14.5 (wrapper), AGP 8.7.3, Kotlin 2.0.21. The catalog versions date from late 2024: lint reports newer ones (AGP 9.x and others) as warnings; upgrading AGP to 9 changes the Kotlin plugin setup, so do it as its own change.
 
-Commands, as run by CI: `./gradlew lintDebug testDebugUnitTest assembleDebug` (lint errors fail the build; warnings do not). Single module tasks: `./gradlew :app:assembleDebug`, `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:installDebug` (device). Single test: `./gradlew :app:testDebugUnitTest --tests "com.example.tiketfuel.SomeTest"`. Room exports its schema JSON to `app/schemas/` on each build: commit it, it is the migration baseline.
+Commands, as run by CI: `./gradlew lintDebug testDebugUnitTest assembleDebug` (lint errors fail the build; warnings do not). Single module tasks: `./gradlew :app:assembleDebug`, `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:installDebug` (device). Single test: `./gradlew :app:testDebugUnitTest --tests "com.example.tiketfuel.SomeTest"`. Room exports its schema JSON to `app/schemas/` on each build: commit it, it is the migration baseline. Schema 1 is final from the first release that stores real vouchers: every later change needs a real, non-destructive `Migration`. Room DAO and repository tests run on the JVM through Robolectric.
 
-Layout: `data/db` (Room entity `Voucher`, `VoucherDao`, `TiketfuelDatabase`; amounts in euro cents, expiry in epoch millis), `ui` (Compose screens), `TiketfuelApplication` (holds the lazily built database), `MainActivity`. Planned but not yet created: OCR (ML Kit Text Recognition, on-device), Google sign-in (`play-services-auth` is in the dependencies), barcode (`zxing-core`), reminders (notification + Gmail API).
+Layout (under `com.example.tiketfuel`):
+- `domain`: pure Kotlin, no Android. `VoucherPin` (12 digits; `toString()` and `masked` never show the PIN, `formatted` does), `Money` (cents, Italian `32,40` format), `VoucherStatus` with `statusOf(voucher, today)`, `sortedForList`, `usableTotalCents`, and `VoucherRules` (`checkValue`, `checkRemaining`). Rules take `today` as a parameter.
+- `data/db`: Room entity `Voucher` (amounts in euro cents, `expiresOn`/`purchasedOn` as `LocalDate` stored as epoch days via `LocalDateConverters`; `toString()` masks the PIN), `VoucherDao`, `TiketfuelDatabase`. `data/VoucherRepository` returns `SaveResult` (`Saved`, `Duplicate`, `NotFound`) instead of throwing on duplicate PINs.
+- `AppContainer` (manual DI, built in `TiketfuelApplication.onCreate`) holds the database, repository and the `today`/clock providers; `ui/AppViewModelProvider` builds every ViewModel from it.
+- `ui/navigation/TiketfuelNavHost`: Navigation Compose with string routes `list`, `add`, `edit/{id}`, `detail/{id}`, `code/{id}`; `MainActivity` only hosts it. Screens and ViewModels in `ui/list`, `ui/form`, `ui/detail`, `ui/code`. All UI text is in `res/values/strings.xml` (Italian only).
+- The clear PIN appears only in `ui/code` (`VoucherCodeScreen` + `VoucherCodeViewModel`), which sets `FLAG_SECURE` and keep-screen-on while visible; everything else shows the masked PIN.
+
+PIN safety: a PIN is spendable money. Never log a PIN or a `Voucher`/UI state (none of the app code logs at all), keep backups excluded (`allowBackup="false"`, `res/xml/data_extraction_rules.xml`, `res/xml/backup_rules.xml`), and use only invented PINs in tests, previews and manual checks (`testing/TestVouchers`, `testing/FakeVoucherRepository` in the test sources). Real vouchers and receipts never enter the repository.
+
+Planned but not yet created: OCR (ML Kit Text Recognition, on-device), Google sign-in (`play-services-auth` is in the dependencies), reminders (notification + Gmail API), encrypted backup file (`add-voucher-backup`).
 
 ## Git flow
 

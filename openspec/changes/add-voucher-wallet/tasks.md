@@ -22,22 +22,22 @@ Regola per tutti i gruppi: solo PIN e buoni inventati in test, anteprime e prove
 
 ## 4. Navigazione
 
-- [ ] 4.1 Trasformare `MainActivity` nell'host di Navigation Compose con le rotte `list`, `add`, `edit/{id}`, `detail/{id}`, `code/{id}`; eliminare `ui/HomeScreen.kt`; spostare i testi in `strings.xml`; verificare che l'app si avvii sull'elenco con `./gradlew installDebug` e un avvio sul dispositivo
+- [x] 4.1 Trasformare `MainActivity` nell'host di Navigation Compose con le rotte `list`, `add`, `edit/{id}`, `detail/{id}`, `code/{id}`; eliminare `ui/HomeScreen.kt`; spostare i testi in `strings.xml`; verificare che l'app si avvii sull'elenco con `./gradlew installDebug` e un avvio sul dispositivo
 
 ## 5. Elenco dei buoni
 
 - [x] 5.1 Creare `VoucherListViewModel` che combina i buoni del repository con la data di oggi (ricalcolata alla ripresa dell'app) e produce elementi già ordinati con stato, PIN mascherato e totale; verificare con test JVM e repository finto: ordinamento, totale ed elenco vuoto
-- [ ] 5.2 Creare la schermata dell'elenco: per ogni buono PIN mascherato, residuo/valore, scadenza e stato (in evidenza "in scadenza"), totale in alto, invito ad aggiungere con archivio vuoto, pulsante "+"; verificare con un'anteprima Compose a dati inventati e sul dispositivo
+- [x] 5.2 Creare la schermata dell'elenco: per ogni buono PIN mascherato, residuo/valore, scadenza e stato (in evidenza "in scadenza"), totale in alto, invito ad aggiungere con archivio vuoto, pulsante "+"; verificare con un'anteprima Compose a dati inventati e sul dispositivo
 
 ## 6. Inserimento e modifica
 
 - [x] 6.1 Creare `VoucherFormViewModel` per inserimento e modifica: validazione per campo con le funzioni di dominio, residuo iniziale uguale al valore, errore "buono già presente" sul `Duplicate`, ricalcolo dello stato dopo la modifica; verificare con test JVM gli scenari dei requisiti "Dati di un buono", "Formato del PIN", "PIN univoco", "Valore e credito residuo" e "Modifica di un buono"
-- [ ] 6.2 Creare la schermata del form: PIN con tastiera numerica e raggruppamento 4-4-4, valore in euro, scadenza e data d'acquisto con DatePicker di Material 3, S/N facoltativo, errori sotto i campi, salvataggio solo con dati validi; verificare sul dispositivo inserendo un buono valido, uno con 11 cifre e un duplicato
+- [x] 6.2 Creare la schermata del form: PIN con tastiera numerica e raggruppamento 4-4-4, valore in euro, scadenza e data d'acquisto con DatePicker di Material 3, S/N facoltativo, errori sotto i campi, salvataggio solo con dati validi; verificare sul dispositivo inserendo un buono valido, uno con 11 cifre e un duplicato
 
 ## 7. Dettaglio, residuo ed eliminazione
 
 - [x] 7.1 Creare `VoucherDetailViewModel` con aggiornamento del residuo (0 – valore) ed eliminazione; verificare con test JVM gli scenari dei requisiti "Aggiornamento del residuo" ed "Eliminazione con conferma"
-- [ ] 7.2 Creare la schermata di dettaglio: PIN mascherato, residuo, valore, scadenza, stato, S/N e data d'acquisto se presenti; azioni "Mostra il codice", "Aggiorna residuo", "Modifica", "Elimina" con finestra di conferma che mostra PIN mascherato e residuo; verificare sul dispositivo che annullando l'eliminazione il buono resti
+- [x] 7.2 Creare la schermata di dettaglio: PIN mascherato, residuo, valore, scadenza, stato, S/N e data d'acquisto se presenti; azioni "Mostra il codice", "Aggiorna residuo", "Modifica", "Elimina" con finestra di conferma che mostra PIN mascherato e residuo; verificare sul dispositivo che annullando l'eliminazione il buono resti
 
 ## 8. Schermata del codice e barcode
 
@@ -47,11 +47,11 @@ Regola per tutti i gruppi: solo PIN e buoni inventati in test, anteprime e prove
 ## 9. Protezione dei dati
 
 - [x] 9.1 Aggiungere `dataExtractionRules` (cloud-backup escluso, device-transfer consentito) mantenendo `allowBackup="false"`; verificare che lint non segnali più l'assenza delle regole e che `./gradlew lintDebug` abbia 0 errori
-- [ ] 9.2 Verificare con una ricerca nel codice che nessuna chiamata a `Log`, `println` o simili riceva un PIN o un `Voucher`; poi, sul dispositivo, inserire, modificare e visualizzare un buono inventato e controllare con `adb logcat` che il PIN non compaia
+- [x] 9.2 Verificare con una ricerca nel codice che nessuna chiamata a `Log`, `println` o simili riceva un PIN o un `Voucher`; poi, sul dispositivo, inserire, modificare e visualizzare un buono inventato e controllare con `adb logcat` che il PIN non compaia
 
 ## 10. Documentazione e integrazione
 
-- [ ] 10.1 Aggiornare `CLAUDE.md` (sezione Layout e stato) con i nuovi package `domain`, repository, navigazione e la regola dei soli dati inventati nei test; verificare che i nomi citati esistano nel codice
+- [x] 10.1 Aggiornare `CLAUDE.md` (sezione Layout e stato) con i nuovi package `domain`, repository, navigazione e la regola dei soli dati inventati nei test; verificare che i nomi citati esistano nel codice
 - [ ] 10.2 Eseguire `./gradlew lintDebug testDebugUnitTest assembleDebug` e lo script `scripts/ci/test-check-conventions.sh`; verificare che entrambi terminino senza errori e che `git status` non contenga file con dati reali
 - [ ] 10.3 Inviare il ramo `feature/voucher-wallet` e far aprire all'utente la PR verso `develop` con titolo `feat(wallet): archivio dei buoni e visualizzazione del codice`; verificare che `conventions` e `build` siano verdi prima del merge con squash
 
