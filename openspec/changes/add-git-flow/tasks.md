@@ -37,10 +37,10 @@ Le task segnate con **[GitHub]** modificano il repository remoto o le sue impost
 
 ## 6. Documentazione e template
 
-- [ ] 6.1 Creare `.github/pull_request_template.md` con le sezioni "Cosa cambia", "Come è stato verificato", "Change OpenSpec" e il promemoria sul metodo di merge (squash per `feature/*`, merge commit per `release/*`, `hotfix/*` e `main` → `develop`); verificare che il file esista in quel percorso
-- [ ] 6.2 Scrivere `CONTRIBUTING.md` con: modello dei rami e combinazioni ammesse, comandi git per ogni tipo di ramo, convenzioni di nomi e titoli, metodi di merge, gestione di `VERSION_NAME`, nomi dei controlli obbligatori da non rinominare, impostazioni del ruleset per ricrearlo; verificare che ogni requisito delle tre spec sia citato
-- [ ] 6.3 Aggiungere in `README.md` il link a `CONTRIBUTING.md`; verificare che il link sia relativo e il file esista
-- [ ] 6.4 Aggiungere a `CLAUDE.md` la sezione sul flusso git (decisione 9 del design) con rimando a `CONTRIBUTING.md`; verificare che citi i job `conventions` e `build` e il divieto di commit su `main`/`develop`
+- [x] 6.1 Creare `.github/pull_request_template.md` con le sezioni "Cosa cambia", "Come è stato verificato", "Change OpenSpec" e il promemoria sul metodo di merge (squash per `feature/*`, merge commit per `release/*`, `hotfix/*` e `main` → `develop`); verificare che il file esista in quel percorso
+- [x] 6.2 Scrivere `CONTRIBUTING.md` con: modello dei rami e combinazioni ammesse, comandi git per ogni tipo di ramo, convenzioni di nomi e titoli, metodi di merge, gestione di `VERSION_NAME`, nomi dei controlli obbligatori da non rinominare, impostazioni del ruleset per ricrearlo; verificare che ogni requisito delle tre spec sia citato
+- [x] 6.3 Aggiungere in `README.md` il link a `CONTRIBUTING.md`; verificare che il link sia relativo e il file esista
+- [x] 6.4 Aggiungere a `CLAUDE.md` la sezione sul flusso git (decisione 9 del design) con rimando a `CONTRIBUTING.md`; verificare che citi i job `conventions` e `build` e il divieto di commit su `main`/`develop`
 
 ## 7. Pull request della change e impostazioni GitHub
 

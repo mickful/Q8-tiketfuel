@@ -10,6 +10,17 @@ Commands, as run by CI: `./gradlew lintDebug testDebugUnitTest assembleDebug` (l
 
 Layout: `data/db` (Room entity `Voucher`, `VoucherDao`, `TiketfuelDatabase`; amounts in euro cents, expiry in epoch millis), `ui` (Compose screens), `TiketfuelApplication` (holds the lazily built database), `MainActivity`. Planned but not yet created: OCR (ML Kit Text Recognition, on-device), Google sign-in (`play-services-auth` is in the dependencies), barcode (`zxing-core`), reminders (notification + Gmail API).
 
+## Git flow
+
+Full rules in `CONTRIBUTING.md`; specs in `openspec/specs/` (`git-branching-workflow`, `ci-pipeline`, `release-versioning`). The essentials:
+
+- Never commit or push to `main` or `develop`: they are protected and only change through pull requests. Start work on `feature/<slug>` (lowercase, digits, hyphens) created from an up-to-date `develop`.
+- PR titles must follow Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf`, `revert`); with squash merge the title becomes the commit on `develop`. Branch commits are not checked.
+- `VERSION_NAME` in `gradle.properties` is the only version source; change it only on `release/X.Y.Z` / `hotfix/X.Y.Z` branches, and it must equal the branch version.
+- The CI job names `conventions` (`.github/workflows/pr-conventions.yml`) and `build` (`.github/workflows/ci.yml`) are required status checks in the GitHub ruleset: renaming them blocks every merge.
+- Check conventions locally with `scripts/ci/test-check-conventions.sh` and `HEAD_REF=... BASE_REF=... PR_TITLE=... scripts/ci/check-conventions.sh`. In workflows, pass PR data to scripts through `env:`, never with `${{ }}` inside `run:`.
+- Scripts and `gradlew` must stay executable in the index (`git update-index --chmod=+x`), because Windows does not record the bit.
+
 ## Product (from the project brief)
 
 Free Android app for managing Q8 **tiketfuel** fuel vouchers (buoni carburante). Requirements as stated:
