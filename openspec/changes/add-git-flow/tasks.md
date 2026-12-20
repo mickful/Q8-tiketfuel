@@ -6,16 +6,16 @@ Le task segnate con **[GitHub]** modificano il repository remoto o le sue impost
 
 - [x] 1.1 Creare `.gitattributes` con `gradlew` e `*.sh` → `eol=lf`, `*.bat` → `eol=crlf`, `*.jar` → `binary`; verificare con `git check-attr eol -- gradlew gradlew.bat` che riporti `lf` e `crlf`
 - [x] 1.2 Correggere `README.md` (oggi contiene `"# Q8-tiketfuel"` con le virgolette) con il titolo `# Q8-tiketfuel` e una riga di descrizione dell'app; verificare che la prima riga del file sia esattamente `# Q8-tiketfuel`
-- [ ] 1.3 Fare un commit su `main` dello stato attuale (scheletro, `CLAUDE.md`, `openspec/`, `.gitattributes`, `README.md`) con messaggio `chore: scheletro iniziale del progetto`; verificare che `git status --short` sia vuoto e che `git ls-files local.properties .gradle` non restituisca nulla
+- [x] 1.3 Fare un commit su `main` dello stato attuale (scheletro, `CLAUDE.md`, `openspec/`, `.gitattributes`, `README.md`) con messaggio `chore: scheletro iniziale del progetto`; verificare che `git status --short` sia vuoto e che `git ls-files local.properties .gradle` non restituisca nulla
 - [ ] 1.4 **[GitHub]** Fare push di `main`, poi creare `develop` da `main` e fare push; verificare con `git ls-remote --heads origin` che esistano `main` e `develop` sullo stesso commit
-- [ ] 1.5 Creare `feature/git-flow` da `develop`; verificare con `git branch --show-current`
+- [x] 1.5 Creare `feature/git-flow` da `develop`; verificare con `git branch --show-current`
 
 ## 2. Gradle wrapper e prima build
 
-- [ ] 2.1 Generare gli script e il jar del Gradle wrapper per la versione già impostata da Android Studio in `gradle-wrapper.properties` (8.14.5), verificando che sia compatibile con l'AGP del catalogo; verificare che esistano `gradlew`, `gradlew.bat` e `gradle/wrapper/gradle-wrapper.jar` e che `./gradlew --version` stampi la versione attesa
-- [ ] 2.2 Rendere eseguibile `gradlew` nell'indice con `git update-index --add --chmod=+x gradlew`; verificare che `git ls-files -s gradlew` mostri il modo `100755`
-- [ ] 2.3 Eseguire `./gradlew lintDebug testDebugUnitTest assembleDebug` e correggere eventuali errori di build o di versioni del catalogo; verificare che il comando termini con `BUILD SUCCESSFUL` e che l'APK esista in `app/build/outputs/apk/debug/`
-- [ ] 2.4 Aggiornare la sezione "Current state" di `CLAUDE.md` (wrapper presente, comandi verificati, versioni effettive); verificare che i comandi citati siano quelli eseguiti in 2.3
+- [x] 2.1 Generare gli script e il jar del Gradle wrapper per la versione già impostata da Android Studio in `gradle-wrapper.properties` (8.14.5), verificando che sia compatibile con l'AGP del catalogo; verificare che esistano `gradlew`, `gradlew.bat` e `gradle/wrapper/gradle-wrapper.jar` e che `./gradlew --version` stampi la versione attesa
+- [x] 2.2 Rendere eseguibile `gradlew` nell'indice con `git update-index --add --chmod=+x gradlew`; verificare che `git ls-files -s gradlew` mostri il modo `100755`
+- [x] 2.3 Eseguire `./gradlew lintDebug testDebugUnitTest assembleDebug` e correggere eventuali errori di build o di versioni del catalogo; verificare che il comando termini con `BUILD SUCCESSFUL` e che l'APK esista in `app/build/outputs/apk/debug/`
+- [x] 2.4 Aggiornare la sezione "Current state" di `CLAUDE.md` (wrapper presente, comandi verificati, versioni effettive); verificare che i comandi citati siano quelli eseguiti in 2.3
 
 ## 3. Versione dell'app
 
