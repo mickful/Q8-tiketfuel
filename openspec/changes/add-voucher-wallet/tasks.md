@@ -42,7 +42,7 @@ Regola per tutti i gruppi: solo PIN e buoni inventati in test, anteprime e prove
 ## 8. Schermata del codice e barcode
 
 - [x] 8.1 Creare il generatore di barcode Code 128 da `zxing-core` (`BitMatrix` → `ImageBitmap` con zona di rispetto); verificare con un test JVM di andata e ritorno che `Code128Reader` decodifichi esattamente il PIN inventato
-- [ ] 8.2 Creare la schermata `code/{id}`: PIN in chiaro grande `1234 5678 9012`, barcode sotto con l'indicazione "sperimentale, il PIN si può sempre digitare"; `DisposableEffect` che imposta e toglie `FLAG_SECURE` e `keepScreenOn`; verificare sul dispositivo che lo screenshot venga bloccato, che l'anteprima nelle recenti non mostri il PIN, che lo schermo non si spenga, che tornando indietro e riaprendo il PIN sia di nuovo mascherato, e che un'app scanner sul telefono legga il barcode
+- [x] 8.2 Creare la schermata `code/{id}`: PIN in chiaro grande `1234 5678 9012`, barcode sotto con l'indicazione "sperimentale, il PIN si può sempre digitare"; `DisposableEffect` che imposta e toglie `FLAG_SECURE` e `keepScreenOn`; verificare sul dispositivo che lo screenshot venga bloccato, che l'anteprima nelle recenti non mostri il PIN, che lo schermo non si spenga, che tornando indietro e riaprendo il PIN sia di nuovo mascherato, e che un'app scanner sul telefono legga il barcode
 
 ## 9. Protezione dei dati
 
