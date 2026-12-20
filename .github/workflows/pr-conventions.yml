@@ -1,0 +1,39 @@
+# Checks branch name, source/target combination, PR title and, for release/hotfix -> main,
+# the app version. The job name "conventions" is a required status check: do not rename it.
+name: PR conventions
+
+on:
+  pull_request:
+    branches: [develop, main]
+    # "edited" re-runs the check when the title (or target branch) changes.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-conventions-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  conventions:
+    name: conventions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Full history and tags: the version check compares with the last v* tag.
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Test dello script di controllo
+        run: scripts/ci/test-check-conventions.sh
+
+      - name: Controllo delle convenzioni
+        # PR data reach the script only through env, never interpolated into the shell.
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: scripts/ci/check-conventions.sh

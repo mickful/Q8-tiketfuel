@@ -31,9 +31,9 @@ Le task segnate con **[GitHub]** modificano il repository remoto o le sue impost
 
 ## 5. Workflow GitHub Actions
 
-- [ ] 5.1 Creare `.github/workflows/pr-conventions.yml` con il job `conventions`: trigger `pull_request` verso `develop`/`main` con `opened`, `synchronize`, `reopened` ed `edited`, `fetch-depth: 0`, `permissions: contents: read`; esegue prima `test-check-conventions.sh` e poi `check-conventions.sh`, passando titolo e rami solo tramite `env:`. Verificare con una ricerca che nessuna riga `run:` contenga `${{`
-- [ ] 5.2 Creare `.github/workflows/ci.yml` con il job `build`: trigger `pull_request` (senza `edited`) e `push` verso `develop`/`main`, `permissions: contents: read`, Temurin 17, `gradle/actions/setup-gradle`, comando `./gradlew lintDebug testDebugUnitTest assembleDebug`; carica i report se fallisce e l'APK debug se riesce. Verificare che il comando coincida con quello della 2.3
-- [ ] 5.3 Creare `.github/workflows/release-tag.yml`: su `push` verso `main`, legge `VERSION_NAME`, fallisce se il tag `vX.Y.Z` esiste già, altrimenti crea un tag annotato sul commit e lo invia, con `permissions: contents: write`. Verificare che non usi `--force` né cancellazioni di tag
+- [x] 5.1 Creare `.github/workflows/pr-conventions.yml` con il job `conventions`: trigger `pull_request` verso `develop`/`main` con `opened`, `synchronize`, `reopened` ed `edited`, `fetch-depth: 0`, `permissions: contents: read`; esegue prima `test-check-conventions.sh` e poi `check-conventions.sh`, passando titolo e rami solo tramite `env:`. Verificare con una ricerca che nessuna riga `run:` contenga `${{`
+- [x] 5.2 Creare `.github/workflows/ci.yml` con il job `build`: trigger `pull_request` (senza `edited`) e `push` verso `develop`/`main`, `permissions: contents: read`, Temurin 17, `gradle/actions/setup-gradle`, comando `./gradlew lintDebug testDebugUnitTest assembleDebug`; carica i report se fallisce e l'APK debug se riesce. Verificare che il comando coincida con quello della 2.3
+- [x] 5.3 Creare `.github/workflows/release-tag.yml`: su `push` verso `main`, legge `VERSION_NAME`, fallisce se il tag `vX.Y.Z` esiste già, altrimenti crea un tag annotato sul commit e lo invia, con `permissions: contents: write`. Verificare che non usi `--force` né cancellazioni di tag
 
 ## 6. Documentazione e template
 

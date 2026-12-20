@@ -1,0 +1,54 @@
+# Lint, unit tests and debug build. The job name "build" is a required status check:
+# do not rename it. No secrets are used: PR builds produce an unsigned debug APK only.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Cancel superseded PR runs; never cancel the verification of a protected branch.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Caches Gradle and validates the wrapper jar checksum.
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Lint, unit test e build debug
+        run: ./gradlew lintDebug testDebugUnitTest assembleDebug --console=plain
+
+      - name: Report di lint e test
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+      - name: APK debug
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
