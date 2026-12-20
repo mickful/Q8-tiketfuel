@@ -19,8 +19,8 @@ Le task segnate con **[GitHub]** modificano il repository remoto o le sue impost
 
 ## 3. Versione dell'app
 
-- [ ] 3.1 Aggiungere `VERSION_NAME=0.1.0` a `gradle.properties` e in `app/build.gradle.kts` leggerlo, validare il formato `X.Y.Z` con `Y` e `Z` tra 0 e 99, e calcolare `versionCode = X*10000 + Y*100 + Z`; verificare con `./gradlew assembleDebug -PVERSION_NAME=1.2.3` e `apkanalyzer manifest version-code` sull'APK che il valore sia `10203` e il `versionName` sia `1.2.3`
-- [ ] 3.2 Verificare che `./gradlew assembleDebug -PVERSION_NAME=1.100.0` e `-PVERSION_NAME=1.2` falliscano con un messaggio che indica il formato atteso
+- [x] 3.1 Aggiungere `VERSION_NAME=0.1.0` a `gradle.properties` e in `app/build.gradle.kts` leggerlo, validare il formato `X.Y.Z` con `Y` e `Z` tra 0 e 99, e calcolare `versionCode = X*10000 + Y*100 + Z`; verificare con `./gradlew assembleDebug -PVERSION_NAME=1.2.3` e `apkanalyzer manifest version-code` sull'APK che il valore sia `10203` e il `versionName` sia `1.2.3`
+- [x] 3.2 Verificare che `./gradlew assembleDebug -PVERSION_NAME=1.100.0` e `-PVERSION_NAME=1.2` falliscano con un messaggio che indica il formato atteso
 
 ## 4. Script di controllo delle convenzioni
 

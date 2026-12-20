@@ -5,6 +5,22 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Version comes from VERSION_NAME in gradle.properties (overridable with -PVERSION_NAME=...).
+val appVersionName: String = providers.gradleProperty("VERSION_NAME").orNull
+    ?: throw GradleException("VERSION_NAME is missing from gradle.properties (expected format X.Y.Z)")
+
+val appVersionCode: Int = run {
+    val match = Regex("""^(\d+)\.(\d+)\.(\d+)$""").matchEntire(appVersionName)
+        ?: throw GradleException("VERSION_NAME '$appVersionName' is not in the format X.Y.Z")
+    val (major, minor, patch) = match.destructured.toList().map { it.toInt() }
+    if (minor > 99 || patch > 99) {
+        throw GradleException(
+            "VERSION_NAME '$appVersionName' is not valid: expected format X.Y.Z with Y and Z between 0 and 99"
+        )
+    }
+    major * 10000 + minor * 100 + patch
+}
+
 android {
     namespace = "com.example.tiketfuel"
     compileSdk = 35
@@ -13,8 +29,8 @@ android {
         applicationId = "com.example.tiketfuel"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     buildTypes {
