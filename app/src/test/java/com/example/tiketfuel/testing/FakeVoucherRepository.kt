@@ -1,0 +1,46 @@
+package com.example.tiketfuel.testing
+
+import com.example.tiketfuel.data.SaveResult
+import com.example.tiketfuel.data.VoucherRepository
+import com.example.tiketfuel.data.db.Voucher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+
+/** In-memory repository with the same duplicate rules as the Room one. */
+class FakeVoucherRepository(initial: List<Voucher> = emptyList()) : VoucherRepository {
+
+    private var nextId = (initial.maxOfOrNull { it.id } ?: 0) + 1
+    val vouchers = MutableStateFlow(initial)
+
+    override fun observeAll(): Flow<List<Voucher>> = vouchers.map { list -> list.sortedBy { it.expiresOn } }
+
+    override fun observe(id: Long): Flow<Voucher?> = vouchers.map { list -> list.find { it.id == id } }
+
+    override suspend fun get(id: Long): Voucher? = vouchers.value.find { it.id == id }
+
+    override suspend fun insert(voucher: Voucher): SaveResult {
+        if (vouchers.value.any { it.code == voucher.code }) return SaveResult.Duplicate
+        val id = nextId++
+        vouchers.update { it + voucher.copy(id = id) }
+        return SaveResult.Saved(id)
+    }
+
+    override suspend fun update(voucher: Voucher): SaveResult {
+        if (vouchers.value.any { it.code == voucher.code && it.id != voucher.id }) return SaveResult.Duplicate
+        if (vouchers.value.none { it.id == voucher.id }) return SaveResult.NotFound
+        vouchers.update { list -> list.map { if (it.id == voucher.id) voucher else it } }
+        return SaveResult.Saved(voucher.id)
+    }
+
+    override suspend fun updateRemaining(id: Long, remainingCents: Long): Boolean {
+        if (vouchers.value.none { it.id == id }) return false
+        vouchers.update { list -> list.map { if (it.id == id) it.copy(remainingCents = remainingCents) else it } }
+        return true
+    }
+
+    override suspend fun delete(id: Long) {
+        vouchers.update { list -> list.filterNot { it.id == id } }
+    }
+}

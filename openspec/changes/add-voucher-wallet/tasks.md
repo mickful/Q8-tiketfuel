@@ -26,27 +26,27 @@ Regola per tutti i gruppi: solo PIN e buoni inventati in test, anteprime e prove
 
 ## 5. Elenco dei buoni
 
-- [ ] 5.1 Creare `VoucherListViewModel` che combina i buoni del repository con la data di oggi (ricalcolata alla ripresa dell'app) e produce elementi già ordinati con stato, PIN mascherato e totale; verificare con test JVM e repository finto: ordinamento, totale ed elenco vuoto
+- [x] 5.1 Creare `VoucherListViewModel` che combina i buoni del repository con la data di oggi (ricalcolata alla ripresa dell'app) e produce elementi già ordinati con stato, PIN mascherato e totale; verificare con test JVM e repository finto: ordinamento, totale ed elenco vuoto
 - [ ] 5.2 Creare la schermata dell'elenco: per ogni buono PIN mascherato, residuo/valore, scadenza e stato (in evidenza "in scadenza"), totale in alto, invito ad aggiungere con archivio vuoto, pulsante "+"; verificare con un'anteprima Compose a dati inventati e sul dispositivo
 
 ## 6. Inserimento e modifica
 
-- [ ] 6.1 Creare `VoucherFormViewModel` per inserimento e modifica: validazione per campo con le funzioni di dominio, residuo iniziale uguale al valore, errore "buono già presente" sul `Duplicate`, ricalcolo dello stato dopo la modifica; verificare con test JVM gli scenari dei requisiti "Dati di un buono", "Formato del PIN", "PIN univoco", "Valore e credito residuo" e "Modifica di un buono"
+- [x] 6.1 Creare `VoucherFormViewModel` per inserimento e modifica: validazione per campo con le funzioni di dominio, residuo iniziale uguale al valore, errore "buono già presente" sul `Duplicate`, ricalcolo dello stato dopo la modifica; verificare con test JVM gli scenari dei requisiti "Dati di un buono", "Formato del PIN", "PIN univoco", "Valore e credito residuo" e "Modifica di un buono"
 - [ ] 6.2 Creare la schermata del form: PIN con tastiera numerica e raggruppamento 4-4-4, valore in euro, scadenza e data d'acquisto con DatePicker di Material 3, S/N facoltativo, errori sotto i campi, salvataggio solo con dati validi; verificare sul dispositivo inserendo un buono valido, uno con 11 cifre e un duplicato
 
 ## 7. Dettaglio, residuo ed eliminazione
 
-- [ ] 7.1 Creare `VoucherDetailViewModel` con aggiornamento del residuo (0 – valore) ed eliminazione; verificare con test JVM gli scenari dei requisiti "Aggiornamento del residuo" ed "Eliminazione con conferma"
+- [x] 7.1 Creare `VoucherDetailViewModel` con aggiornamento del residuo (0 – valore) ed eliminazione; verificare con test JVM gli scenari dei requisiti "Aggiornamento del residuo" ed "Eliminazione con conferma"
 - [ ] 7.2 Creare la schermata di dettaglio: PIN mascherato, residuo, valore, scadenza, stato, S/N e data d'acquisto se presenti; azioni "Mostra il codice", "Aggiorna residuo", "Modifica", "Elimina" con finestra di conferma che mostra PIN mascherato e residuo; verificare sul dispositivo che annullando l'eliminazione il buono resti
 
 ## 8. Schermata del codice e barcode
 
-- [ ] 8.1 Creare il generatore di barcode Code 128 da `zxing-core` (`BitMatrix` → `ImageBitmap` con zona di rispetto); verificare con un test JVM di andata e ritorno che `Code128Reader` decodifichi esattamente il PIN inventato
+- [x] 8.1 Creare il generatore di barcode Code 128 da `zxing-core` (`BitMatrix` → `ImageBitmap` con zona di rispetto); verificare con un test JVM di andata e ritorno che `Code128Reader` decodifichi esattamente il PIN inventato
 - [ ] 8.2 Creare la schermata `code/{id}`: PIN in chiaro grande `1234 5678 9012`, barcode sotto con l'indicazione "sperimentale, il PIN si può sempre digitare"; `DisposableEffect` che imposta e toglie `FLAG_SECURE` e `keepScreenOn`; verificare sul dispositivo che lo screenshot venga bloccato, che l'anteprima nelle recenti non mostri il PIN, che lo schermo non si spenga, che tornando indietro e riaprendo il PIN sia di nuovo mascherato, e che un'app scanner sul telefono legga il barcode
 
 ## 9. Protezione dei dati
 
-- [ ] 9.1 Aggiungere `dataExtractionRules` (cloud-backup escluso, device-transfer consentito) mantenendo `allowBackup="false"`; verificare che lint non segnali più l'assenza delle regole e che `./gradlew lintDebug` abbia 0 errori
+- [x] 9.1 Aggiungere `dataExtractionRules` (cloud-backup escluso, device-transfer consentito) mantenendo `allowBackup="false"`; verificare che lint non segnali più l'assenza delle regole e che `./gradlew lintDebug` abbia 0 errori
 - [ ] 9.2 Verificare con una ricerca nel codice che nessuna chiamata a `Log`, `println` o simili riceva un PIN o un `Voucher`; poi, sul dispositivo, inserire, modificare e visualizzare un buono inventato e controllare con `adb logcat` che il PIN non compaia
 
 ## 10. Documentazione e integrazione

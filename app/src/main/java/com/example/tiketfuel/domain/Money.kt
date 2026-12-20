@@ -37,6 +37,12 @@ object Money {
         return ParseResult.Valid(cents)
     }
 
+    /** `123456` -> `1234,56`: no thousands separator, so [parse] reads it back (for input fields). */
+    fun formatPlain(cents: Long): String {
+        require(cents >= 0) { "negative amount" }
+        return "${cents / 100},${(cents % 100).toString().padStart(2, '0')}"
+    }
+
     /** `3240` -> `32,40`; `123456` -> `1.234,56`. */
     fun format(cents: Long): String {
         require(cents >= 0) { "negative amount" }
