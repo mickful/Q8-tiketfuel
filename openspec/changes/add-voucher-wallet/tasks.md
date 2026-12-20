@@ -15,10 +15,10 @@ Regola per tutti i gruppi: solo PIN e buoni inventati in test, anteprime e prove
 
 ## 3. Database e repository
 
-- [ ] 3.1 Riscrivere `Voucher` restando alla versione 1 dello schema: `expiresOn: LocalDate`, `serialNumber: String?`, `purchasedOn: LocalDate?`, `TypeConverter` per `LocalDate` come giorno epoch, `toString()` con PIN mascherato; verificare con un test che `voucher.toString()` non contenga il PIN
-- [ ] 3.2 Estendere `VoucherDao` con `observeById`, `findByCode`, aggiornamento del residuo ed eliminazione per id; `TiketfuelDatabase` resta alla versione 1 senza migrazioni (decisione 2 del design); verificare che la build rigeneri `app/schemas/.../1.json` con le colonne `expiresOn`, `serialNumber` e `purchasedOn` e che non esista un `2.json`
-- [ ] 3.3 Scrivere i test Robolectric del database: vincolo univoco su `code`, conversione delle date avanti e indietro, campi facoltativi vuoti; verificare che passino con `./gradlew :app:testDebugUnitTest`
-- [ ] 3.4 Creare `VoucherRepository` con risultati espliciti (`Saved`, `Duplicate`) per inserimento e modifica, e `AppContainer` in `TiketfuelApplication`; verificare con test Robolectric che un PIN duplicato dia `Duplicate`, sia inserendo sia modificando
+- [x] 3.1 Riscrivere `Voucher` restando alla versione 1 dello schema: `expiresOn: LocalDate`, `serialNumber: String?`, `purchasedOn: LocalDate?`, `TypeConverter` per `LocalDate` come giorno epoch, `toString()` con PIN mascherato; verificare con un test che `voucher.toString()` non contenga il PIN
+- [x] 3.2 Estendere `VoucherDao` con `observeById`, `findByCode`, aggiornamento del residuo ed eliminazione per id; `TiketfuelDatabase` resta alla versione 1 senza migrazioni (decisione 2 del design); verificare che la build rigeneri `app/schemas/.../1.json` con le colonne `expiresOn`, `serialNumber` e `purchasedOn` e che non esista un `2.json`
+- [x] 3.3 Scrivere i test Robolectric del database: vincolo univoco su `code`, conversione delle date avanti e indietro, campi facoltativi vuoti; verificare che passino con `./gradlew :app:testDebugUnitTest`
+- [x] 3.4 Creare `VoucherRepository` con risultati espliciti (`Saved`, `Duplicate`) per inserimento e modifica, e `AppContainer` in `TiketfuelApplication`; verificare con test Robolectric che un PIN duplicato dia `Duplicate`, sia inserendo sia modificando
 
 ## 4. Navigazione
 
