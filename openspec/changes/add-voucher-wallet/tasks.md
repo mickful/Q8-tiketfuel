@@ -52,7 +52,7 @@ Regola per tutti i gruppi: solo PIN e buoni inventati in test, anteprime e prove
 ## 10. Documentazione e integrazione
 
 - [x] 10.1 Aggiornare `CLAUDE.md` (sezione Layout e stato) con i nuovi package `domain`, repository, navigazione e la regola dei soli dati inventati nei test; verificare che i nomi citati esistano nel codice
-- [ ] 10.2 Eseguire `./gradlew lintDebug testDebugUnitTest assembleDebug` e lo script `scripts/ci/test-check-conventions.sh`; verificare che entrambi terminino senza errori e che `git status` non contenga file con dati reali
+- [x] 10.2 Eseguire `./gradlew lintDebug testDebugUnitTest assembleDebug` e lo script `scripts/ci/test-check-conventions.sh`; verificare che entrambi terminino senza errori e che `git status` non contenga file con dati reali
 - [ ] 10.3 Inviare il ramo `feature/voucher-wallet` e far aprire all'utente la PR verso `develop` con titolo `feat(wallet): archivio dei buoni e visualizzazione del codice`; verificare che `conventions` e `build` siano verdi prima del merge con squash
 
 ## Workflow follow-up
