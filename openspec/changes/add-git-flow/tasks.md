@@ -24,10 +24,10 @@ Le task segnate con **[GitHub]** modificano il repository remoto o le sue impost
 
 ## 4. Script di controllo delle convenzioni
 
-- [ ] 4.1 Scrivere `scripts/ci/check-conventions.sh`, che legge `HEAD_REF`, `BASE_REF` e `PR_TITLE` solo da variabili d'ambiente e verifica nome del ramo, combinazione origine/destinazione e titolo Conventional Commits, con un messaggio per ogni regola violata; verificare con i casi della 4.3
-- [ ] 4.2 Aggiungere allo script, per `release/*` e `hotfix/*` verso `main`, il confronto tra la versione del ramo e `VERSION_NAME` e il controllo dell'incremento semantico rispetto all'ultimo tag `v*` (nessun tag: qualsiasi versione è ammessa); verificare con i casi della 4.3
-- [ ] 4.3 Scrivere `scripts/ci/test-check-conventions.sh`, che esegue lo script su un repository git temporaneo con tag di prova e copre ogni scenario delle spec `git-branching-workflow` e `release-versioning` (nomi validi e non validi, combinazioni ammesse e no, titoli, versione non aggiornata, release minor, hotfix); verificare che termini con codice 0 in Git Bash
-- [ ] 4.4 Rendere eseguibili i due script con `git update-index --add --chmod=+x scripts/ci/*.sh`; verificare con `git ls-files -s scripts/ci` il modo `100755`
+- [x] 4.1 Scrivere `scripts/ci/check-conventions.sh`, che legge `HEAD_REF`, `BASE_REF` e `PR_TITLE` solo da variabili d'ambiente e verifica nome del ramo, combinazione origine/destinazione e titolo Conventional Commits, con un messaggio per ogni regola violata; verificare con i casi della 4.3
+- [x] 4.2 Aggiungere allo script, per `release/*` e `hotfix/*` verso `main`, il confronto tra la versione del ramo e `VERSION_NAME` e il controllo dell'incremento semantico rispetto all'ultimo tag `v*` (nessun tag: qualsiasi versione è ammessa); verificare con i casi della 4.3
+- [x] 4.3 Scrivere `scripts/ci/test-check-conventions.sh`, che esegue lo script su un repository git temporaneo con tag di prova e copre ogni scenario delle spec `git-branching-workflow` e `release-versioning` (nomi validi e non validi, combinazioni ammesse e no, titoli, versione non aggiornata, release minor, hotfix); verificare che termini con codice 0 in Git Bash
+- [x] 4.4 Rendere eseguibili i due script con `git update-index --add --chmod=+x scripts/ci/*.sh`; verificare con `git ls-files -s scripts/ci` il modo `100755`
 
 ## 5. Workflow GitHub Actions
 
