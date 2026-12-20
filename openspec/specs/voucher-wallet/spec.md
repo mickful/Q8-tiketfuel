@@ -1,0 +1,179 @@
+# voucher-wallet Specification
+
+## Purpose
+
+Tiene sul telefono l'archivio dei buoni carburante Q8 Ticketfuel dell'utente: credito residuo, scadenza e stato di ogni buono, e il PIN da usare alla colonnina, mostrato solo su richiesta e protetto da diffusione accidentale.
+
+## Requirements
+
+### Requirement: Archivio solo locale
+L'app MUST conservare i buoni in un database sul dispositivo, che persiste tra un avvio e l'altro. L'archivio dei buoni MUST funzionare senza connessione e MUST NOT inviare dati dei buoni in rete.
+
+#### Scenario: Riavvio dell'app
+- **WHEN** l'utente inserisce un buono, chiude l'app e la riapre
+- **THEN** il buono è ancora nell'elenco con gli stessi dati
+
+#### Scenario: Senza connessione
+- **WHEN** il telefono è in modalità aereo
+- **THEN** elenco, inserimento, modifica e visualizzazione del codice funzionano normalmente
+
+### Requirement: Dati di un buono
+Ogni buono MUST avere PIN, valore nominale, credito residuo e data di scadenza. Numero di serie (S/N) e data d'acquisto SHALL essere facoltativi.
+
+#### Scenario: Buono con soli dati obbligatori
+- **WHEN** l'utente salva un buono indicando PIN, valore e scadenza, senza S/N e data d'acquisto
+- **THEN** il buono viene salvato e i campi facoltativi risultano vuoti
+
+#### Scenario: Campo obbligatorio mancante
+- **WHEN** l'utente prova a salvare un buono senza scadenza
+- **THEN** il buono non viene salvato e il campo scadenza indica che è obbligatorio
+
+### Requirement: Formato del PIN
+Il PIN MUST essere composto da esattamente 12 cifre. Spazi e trattini digitati dall'utente SHALL essere ignorati. Il PIN in chiaro MUST essere mostrato in tre gruppi di quattro cifre.
+
+#### Scenario: PIN valido con spazi
+- **WHEN** l'utente digita `1234 5678 9012`
+- **THEN** il PIN viene accettato e salvato come `123456789012`
+
+#### Scenario: PIN troppo corto
+- **WHEN** l'utente digita 11 cifre
+- **THEN** il buono non viene salvato e il campo PIN indica che servono 12 cifre
+
+#### Scenario: PIN con lettere
+- **WHEN** l'utente digita `12345678901A`
+- **THEN** il buono non viene salvato e il campo PIN indica che sono ammesse solo cifre
+
+### Requirement: PIN univoco
+L'archivio MUST NOT contenere due buoni con lo stesso PIN. Un inserimento o una modifica che produrrebbe un PIN duplicato MUST essere rifiutato con un messaggio che lo indica.
+
+#### Scenario: Buono già presente
+- **WHEN** l'utente inserisce un PIN già salvato
+- **THEN** il buono non viene salvato e il messaggio indica che quel buono è già nell'archivio
+
+### Requirement: Valore e credito residuo
+Il valore nominale MUST essere maggiore di zero. Il credito residuo MUST essere compreso tra zero e il valore nominale. Un nuovo buono SHALL avere credito residuo uguale al valore nominale. Gli importi MUST essere espressi in euro con due decimali.
+
+#### Scenario: Nuovo buono
+- **WHEN** l'utente salva un buono da 50,00 EUR
+- **THEN** il credito residuo è 50,00 EUR
+
+#### Scenario: Valore non valido
+- **WHEN** l'utente indica un valore di 0,00 EUR
+- **THEN** il buono non viene salvato e il campo valore indica che deve essere maggiore di zero
+
+### Requirement: Stato del buono
+Ogni buono MUST avere uno stato calcolato in quest'ordine: esaurito se il residuo è zero; scaduto se la data di scadenza è passata; in scadenza se mancano 30 giorni o meno; altrimenti attivo. Un buono MUST restare valido per tutto il giorno della scadenza.
+
+#### Scenario: Ultimo giorno di validità
+- **WHEN** oggi è il 18/12/2028 e il buono scade il 18/12/2028 con residuo 20,00 EUR
+- **THEN** lo stato è in scadenza
+
+#### Scenario: Scaduto
+- **WHEN** oggi è il 19/12/2028 e il buono scade il 18/12/2028 con residuo 20,00 EUR
+- **THEN** lo stato è scaduto
+
+#### Scenario: Esaurito e scaduto
+- **WHEN** un buono ha residuo zero e la scadenza è passata
+- **THEN** lo stato è esaurito
+
+#### Scenario: Attivo
+- **WHEN** mancano 31 giorni alla scadenza e il residuo è maggiore di zero
+- **THEN** lo stato è attivo
+
+### Requirement: Elenco dei buoni
+L'elenco MUST mostrare per ogni buono il PIN mascherato, residuo, valore, scadenza e stato. I buoni attivi e in scadenza MUST comparire per primi, ordinati per scadenza crescente, seguiti da scaduti ed esauriti. Con archivio vuoto l'elenco SHALL invitare ad aggiungere un buono.
+
+#### Scenario: Ordinamento
+- **WHEN** l'archivio contiene un buono esaurito che scade nel 2027, un buono attivo che scade nel 2028 e uno in scadenza tra 10 giorni
+- **THEN** l'ordine è: in scadenza tra 10 giorni, attivo del 2028, esaurito
+
+#### Scenario: Archivio vuoto
+- **WHEN** l'utente apre l'app per la prima volta
+- **THEN** l'elenco è vuoto e mostra un invito ad aggiungere il primo buono
+
+### Requirement: Totale del credito utilizzabile
+L'elenco MUST mostrare la somma dei residui dei buoni attivi e in scadenza. I buoni scaduti ed esauriti MUST NOT essere conteggiati.
+
+#### Scenario: Buono scaduto escluso
+- **WHEN** l'archivio contiene un buono attivo con 50,00 EUR, uno in scadenza con 32,40 EUR e uno scaduto con 15,00 EUR
+- **THEN** il totale mostrato è 82,40 EUR
+
+### Requirement: PIN mascherato
+Nell'elenco e nel dettaglio il PIN MUST essere mostrato mascherato, con visibili solo le ultime quattro cifre.
+
+#### Scenario: Elenco
+- **WHEN** l'archivio contiene il buono con PIN `123456789012`
+- **THEN** l'elenco mostra `•••• •••• 9012`
+
+### Requirement: PIN in chiaro su richiesta
+Il PIN in chiaro MUST comparire solo dopo un'azione esplicita dell'utente nel dettaglio del buono. Uscendo da quella schermata il PIN MUST tornare mascherato.
+
+#### Scenario: Mostra il codice
+- **WHEN** nel dettaglio l'utente tocca "Mostra il codice"
+- **THEN** compare il PIN in chiaro a caratteri grandi, nel formato `1234 5678 9012`
+
+#### Scenario: Ritorno al dettaglio
+- **WHEN** l'utente torna indietro dalla schermata del codice e la riapre in seguito
+- **THEN** il PIN è di nuovo mascherato finché non tocca ancora "Mostra il codice"
+
+### Requirement: Barcode sperimentale
+Insieme al PIN in chiaro, l'app MUST mostrare un codice a barre Code 128 che codifica le 12 cifre del PIN, con l'indicazione che è sperimentale.
+
+#### Scenario: Barcode leggibile
+- **WHEN** viene mostrato il codice di un buono con PIN `123456789012`
+- **THEN** un lettore di codici a barre che inquadra lo schermo legge `123456789012`
+
+#### Scenario: Indicazione sperimentale
+- **WHEN** viene mostrato il barcode
+- **THEN** sotto il barcode compare l'indicazione che è sperimentale e che il PIN si può sempre digitare
+
+### Requirement: Protezione della schermata del codice
+Mentre il PIN in chiaro è visibile, lo schermo MUST restare acceso, e screenshot, registrazione dello schermo e anteprima nelle app recenti MUST essere bloccati.
+
+#### Scenario: Screenshot
+- **WHEN** l'utente prova a fare uno screenshot della schermata del codice
+- **THEN** il sistema non cattura il PIN
+
+#### Scenario: App recenti
+- **WHEN** l'utente apre le app recenti mentre il codice è visibile
+- **THEN** l'anteprima dell'app non mostra il PIN
+
+### Requirement: Aggiornamento del residuo
+L'utente MUST poter impostare a mano il credito residuo di un buono, con valori tra zero e il valore nominale. Portando il residuo a zero il buono SHALL diventare esaurito.
+
+#### Scenario: Dopo un rifornimento
+- **WHEN** l'utente imposta il residuo di un buono da 50,00 EUR a 32,40 EUR
+- **THEN** il dettaglio e l'elenco mostrano 32,40 EUR e il totale si aggiorna
+
+#### Scenario: Residuo oltre il valore
+- **WHEN** l'utente imposta 60,00 EUR su un buono da 50,00 EUR
+- **THEN** il residuo non viene salvato e il campo indica il massimo ammesso
+
+### Requirement: Modifica di un buono
+L'utente MUST poter modificare tutti i dati di un buono, con le stesse regole dell'inserimento.
+
+#### Scenario: Correzione della scadenza
+- **WHEN** l'utente corregge la scadenza di un buono da 16/12/2028 a 18/12/2028
+- **THEN** il buono mostra la nuova scadenza e lo stato viene ricalcolato
+
+### Requirement: Eliminazione con conferma
+L'eliminazione di un buono MUST richiedere una conferma esplicita che mostri il PIN mascherato e il residuo. Senza conferma il buono MUST restare nell'archivio.
+
+#### Scenario: Eliminazione annullata
+- **WHEN** l'utente sceglie di eliminare un buono e poi annulla la conferma
+- **THEN** il buono resta nell'archivio invariato
+
+#### Scenario: Eliminazione confermata
+- **WHEN** l'utente conferma l'eliminazione
+- **THEN** il buono scompare dall'elenco e il totale si aggiorna
+
+### Requirement: Nessuna diffusione del PIN
+Il PIN MUST NOT comparire nei log dell'app né essere incluso nel backup automatico di Android.
+
+#### Scenario: Log
+- **WHEN** l'utente inserisce, modifica e visualizza un buono
+- **THEN** i log di sistema dell'app non contengono il PIN
+
+#### Scenario: Backup
+- **WHEN** Android esegue il backup automatico delle app
+- **THEN** l'archivio dei buoni non viene incluso
