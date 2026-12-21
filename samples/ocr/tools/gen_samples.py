@@ -60,23 +60,38 @@ def supermarket(vs):
     for i, (a, r) in enumerate(pays): l += payment_block(a, r, i)
     return l
 
+W = 40  # colonne della stampante termica
+
+def lr(left, right="", w=W):  # etichetta a sinistra, valore allineato a destra
+    return left + " " * max(1, w - len(left) - len(right)) + right
+
+def col(left, right, at):  # valore a colonna fissa
+    return f"{left:<{at}}{right}"
+
+def ctr(s, w=W):
+    return s.center(w).rstrip()
+
 def pump_old(totale, residuo, scade="19/12/2024", prezzo="1,659", litri="30,14"):
-    return ["P.V. Q8 9998", "Via delle Rondini 3", "00000 Valfresca (XX)", "",
-            "Data e Ora : 29/12/22 17:13", "Scontr. N.: 100001", "-" * 40, "Pompa 4",
-            "Prodotto Diesel", f"Prezzo Eur/L {prezzo:>12}", f"Quantita' L {litri:>13}",
-            f"Totale Eur {totale:>14}", "-" * 40, "PAGAMENTO : CODICE Q8", "Doc.Acquisto: 31",
-            "MODALITA': PREPAY", "DATA 29/12/22 17:09", "Cassa N. : 55000001", "STAN : 12345",
-            "N.Batch : 1667", "CRO : 90000000000012345", "COD.AUT : 700001", "CODICE :",
-            f"Residuo codice: {residuo}", "Utilizzi disponibili: 29", f"Scade il: {scade}",
-            "Il residuo e' spendibile solo su", "questo punto vendita"]
+    return [ctr("P.V. Q8 9998"), ctr("Via delle Rondini 3"), ctr("00000 Valfresca (XX)"), "",
+            lr("Data e Ora :", "29/12/22 17:13"), lr("Scontr. N.:", "100001"), "-" * W,
+            col("Pompa", "4", 20), col("Prodotto", "Diesel", 20), lr("Prezzo Eur/L", prezzo),
+            lr("Quantita' L", litri), lr("Totale", f"Eur {totale}"), "-" * W,
+            lr("PAGAMENTO :", "CODICE Q8"), lr("Doc.Acquisto:", "31"), lr("MODALITA':", "PREPAY"),
+            lr("DATA", "29/12/22 17:09"), lr(f"{'Cassa N.':<10}:", "55000001"), lr(f"{'STAN':<10}:", "12345"),
+            lr(f"{'N.Batch':<10}:", "1667"), lr(f"{'CRO':<10}:", "90000000000012345"),
+            lr(f"{'COD.AUT':<10}:", "700001"), f"{'CODICE':<10}:",
+            col("Residuo codice:", residuo, 22), col("Utilizzi disponibili:", "29", 22),
+            col("Scade il:", scade, 22), "Il residuo e' spendibile solo su", "questo punto vendita"]
 
 def easy(importo, residuo, prezzo="2,019", vol="17,34"):
-    l = ["Stazione di servizio Q8 Easy 9999", "Via delle Rondini 3", "00000 Valfresca (XX)", "",
-         "Data 21/12/2026 - 18:58:41", "Punto vendita :9999", "Terminale N. : 4", "Ricevuta N. 10001",
-         "-" * 40, "ACQUISTO", "Codici Q8", "TML 55049999", "AUTH. CODE 700002", "A.C. 002"]
-    if residuo is not None: l.append(f"Residuo conto {residuo}")
-    l += ["-" * 40, "Pompa N. : 8", "Prodotto : Diesel", f"Prezzo : {prezzo} \u20ac/L",
-          f"Volume : {vol} L", f"IMPORTO : {importo} \u20ac", "", "Arrivederci e Grazie"]
+    l = [ctr("Stazione di servizio Q8 Easy 9999"), ctr("Via delle Rondini 3"), ctr("00000 Valfresca (XX)"), "",
+         "Data 21/12/2026 - 18:58:41", col("Punto vendita", ":9999", 16), col("Terminale N.", ": 4", 16),
+         col("Ricevuta N.", "10001", 16), "-" * W, ctr("ACQUISTO"), ctr("Codici Q8"),
+         lr("TML", "55049999"), lr("AUTH. CODE", "700002"), lr("A.C.", "002")]
+    if residuo is not None: l.append(lr("Residuo conto", residuo))
+    l += ["-" * W, col("Pompa N. :", "8", 14), col("Prodotto :", "Diesel", 14),
+          col("Prezzo :", f"{prezzo} \u20ac/L", 14), col("Volume :", f"{vol} L", 14),
+          f"IMPORTO : {importo} \u20ac", "", ctr("Arrivederci e Grazie")]
     return l
 
 def vexp(vs):
@@ -114,6 +129,63 @@ expected["D3"] = rexp(None, 3501, 5000, "Computed", "riga residuo assente: 50,00
 expected["D3"]["computedRemainingCents"] = 1499
 expected["_note"] = ("Dati INVENTATI. outcome: Read = residuo letto; Computed = currentCents - dispensedCents; "
                      "Inconsistent = residuo+erogato > currentCents; Unavailable = nessun importo leggibile.")
+
+
+# ---- varianti _ocr: trascrizioni con errori tipici OCR / ML Kit ----
+import copy, re
+def sub(lines, old, new, n=1):  # sostituisce nella prima riga che contiene old
+    out, done = [], 0
+    for ln in lines:
+        if done < n and old in ln: ln = ln.replace(old, new); done += 1
+        out.append(ln)
+    assert done, old
+    return out
+
+def ocr(key, base, lines, exp, errors):
+    samples[key] = lines; e = copy.deepcopy(exp); e["errors"] = errors; expected[key] = e
+
+L = [x for x in samples["B1"]]
+L = sub(L, "PIN:", "PlN:"); L = sub(L, "S/N", "S/N ·"); L = sub(L, "Scadenza: 18/12/2028", "Scadenza: 1~/12/2O28")
+L = sub(L, "Cod.Aut.:", "C0d.Aut.:"); L = [ln for ln in L if ln != "di"]
+L = sub(L, "Questa gift card non", "Questa gift card non n rimborsabile, n riutilizzabile.")
+L.remove("n rimborsabile, n riutilizzabile.")
+e = vexp([b1]); e["vouchers"][0]["expiresOn"] = None
+ocr("B1_ocr", "B1", L, e, ["'PIN:' letto 'PlN:' (l per I): PIN comunque sulla riga seguente",
+    "carattere spurio '·' dopo S/N", "scadenza resa illeggibile ('1~/12/2O28'): expiresOn null",
+    "'Cod.Aut.' con 0 per o", "riga 'di' mancante", "due righe della nota unite in una"])
+
+L = sub(samples["A2"], b"9000".decode() + "00000011", "9000 0000 0011")
+ocr("A2_ocr", "A2", L, expected["A2"], ["PIN spezzato da spazi '9000 0000 0011': atteso ricomposto in 900000000011"])
+
+L = sub(samples["A1"], "900000000003", "90000000003")
+e = copy.deepcopy(expected["A1"]); e["vouchers"] = [v for v in e["vouchers"] if v["pin"] != "900000000003"]
+e["droppedSerials"] = ["00000001539003"]
+ocr("A1_ocr", "A1", L, e, ["PIN 900000000003 letto con una cifra in meno (11 cifre): non e' un PIN valido, il "
+    "buono e' SCARTATO (nessun buono senza PIN); attesi 5 buoni, l'utente deve inserirlo a mano"])
+
+L = []
+for ln in samples["C1"]:
+    t = re.split(r"\s{2,}", ln.strip())
+    if len(t) >= 2 and t[-1] == ":": t = [" ".join(t)]
+    if len(t) >= 2: L += [" ".join(t[:-1]), t[-1]]
+    else: L.append(ln.strip())
+# ML Kit: blocco etichette poi blocco valori per la zona pagamento
+ocr("C1_ocr", "C1", L, expected["C1"], ["colonne separate: ogni etichetta su una riga e il valore sulla riga "
+    "seguente (es. 'Totale' / 'Eur 50,00', 'Residuo codice:' / '0,00')", "rientri di centratura persi"])
+
+L = sub(samples["C2"], "23,40", "23,4O"); L = sub(L, "Totale", "Tota1e"); L = sub(L, "STAN", "5TAN")
+ocr("C2_ocr", "C2", L, expected["C2"], ["residuo '23,4O' con lettera O al posto di 0: recuperabile 2340",
+    "'Tota1e' con 1 per l", "'5TAN' con 5 per S"])
+
+L = sub(samples["D1"], "14,99", "14.99"); L = sub(L, "AUTH. CODE", "AUTH. C0DE"); L = sub(L, "IMPORTO", "*IMPORTO")
+L = [ln for ln in L if not ln.startswith("Prodotto")]
+ocr("D1_ocr", "D1", L, expected["D1"], ["residuo '14.99' con punto decimale: recuperabile 1499",
+    "'C0DE' con 0 per O", "asterisco spurio prima di IMPORTO", "riga 'Prodotto' mancante"])
+
+L = sub(samples["D3"], "35,01 \u20ac", "35, 01 E"); L = sub(L, "Volume", "Vo1ume")
+L = [("TML 55049999 AUTH. CODE 700002" if ln.startswith("TML") else ln) for ln in L if not ln.startswith("AUTH.")]
+ocr("D3_ocr", "D3", L, expected["D3"], ["IMPORTO '35, 01 E': spazio nel numero e simbolo euro letto 'E': "
+    "recuperabile 3501", "'Vo1ume' con 1 per l", "righe TML e AUTH. CODE fuse su una riga"])
 
 os.makedirs(TXT_DIR, exist_ok=True)
 for k, lines in samples.items():

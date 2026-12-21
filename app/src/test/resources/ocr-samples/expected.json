@@ -248,5 +248,136 @@
     "note": "riga residuo assente: 50,00 - 35,01 = 14,99",
     "computedRemainingCents": 1499
   },
-  "_note": "Dati INVENTATI. outcome: Read = residuo letto; Computed = currentCents - dispensedCents; Inconsistent = residuo+erogato > currentCents; Unavailable = nessun importo leggibile."
+  "_note": "Dati INVENTATI. outcome: Read = residuo letto; Computed = currentCents - dispensedCents; Inconsistent = residuo+erogato > currentCents; Unavailable = nessun importo leggibile.",
+  "B1_ocr": {
+    "kind": "voucher",
+    "vouchers": [
+      {
+        "pin": "900000000051",
+        "valueCents": 5000,
+        "expiresOn": null,
+        "serial": "00000001539051",
+        "purchasedOn": "2026-12-19"
+      }
+    ],
+    "errors": [
+      "'PIN:' letto 'PlN:' (l per I): PIN comunque sulla riga seguente",
+      "carattere spurio '·' dopo S/N",
+      "scadenza resa illeggibile ('1~/12/2O28'): expiresOn null",
+      "'Cod.Aut.' con 0 per o",
+      "riga 'di' mancante",
+      "due righe della nota unite in una"
+    ]
+  },
+  "A2_ocr": {
+    "kind": "voucher",
+    "vouchers": [
+      {
+        "pin": "900000000011",
+        "valueCents": 5000,
+        "expiresOn": "2028-12-18",
+        "serial": "00000001539011",
+        "purchasedOn": "2026-12-19"
+      }
+    ],
+    "errors": [
+      "PIN spezzato da spazi '9000 0000 0011': atteso ricomposto in 900000000011"
+    ]
+  },
+  "A1_ocr": {
+    "kind": "voucher",
+    "vouchers": [
+      {
+        "pin": "900000000001",
+        "valueCents": 10000,
+        "expiresOn": "2028-12-18",
+        "serial": "00000001539001",
+        "purchasedOn": "2026-12-19"
+      },
+      {
+        "pin": "900000000002",
+        "valueCents": 10000,
+        "expiresOn": "2028-12-18",
+        "serial": "00000001539002",
+        "purchasedOn": "2026-12-19"
+      },
+      {
+        "pin": "900000000004",
+        "valueCents": 5000,
+        "expiresOn": "2028-12-18",
+        "serial": "00000001539004",
+        "purchasedOn": "2026-12-19"
+      },
+      {
+        "pin": "900000000005",
+        "valueCents": 5000,
+        "expiresOn": "2028-12-18",
+        "serial": "00000001539005",
+        "purchasedOn": "2026-12-19"
+      },
+      {
+        "pin": "900000000006",
+        "valueCents": 5000,
+        "expiresOn": "2028-12-18",
+        "serial": "00000001539006",
+        "purchasedOn": "2026-12-19"
+      }
+    ],
+    "droppedSerials": [
+      "00000001539003"
+    ],
+    "errors": [
+      "PIN 900000000003 letto con una cifra in meno (11 cifre): non e' un PIN valido, il buono e' SCARTATO (nessun buono senza PIN); attesi 5 buoni, l'utente deve inserirlo a mano"
+    ]
+  },
+  "C1_ocr": {
+    "kind": "receipt",
+    "remainingCents": 0,
+    "dispensedCents": 5000,
+    "currentCents": 5000,
+    "outcome": "Read",
+    "errors": [
+      "colonne separate: ogni etichetta su una riga e il valore sulla riga seguente (es. 'Totale' / 'Eur 50,00', 'Residuo codice:' / '0,00')",
+      "rientri di centratura persi"
+    ]
+  },
+  "C2_ocr": {
+    "kind": "receipt",
+    "remainingCents": 2340,
+    "dispensedCents": 2660,
+    "currentCents": 5000,
+    "outcome": "Read",
+    "errors": [
+      "residuo '23,4O' con lettera O al posto di 0: recuperabile 2340",
+      "'Tota1e' con 1 per l",
+      "'5TAN' con 5 per S"
+    ]
+  },
+  "D1_ocr": {
+    "kind": "receipt",
+    "remainingCents": 1499,
+    "dispensedCents": 3501,
+    "currentCents": 5000,
+    "outcome": "Read",
+    "errors": [
+      "residuo '14.99' con punto decimale: recuperabile 1499",
+      "'C0DE' con 0 per O",
+      "asterisco spurio prima di IMPORTO",
+      "riga 'Prodotto' mancante"
+    ]
+  },
+  "D3_ocr": {
+    "kind": "receipt",
+    "remainingCents": null,
+    "dispensedCents": 3501,
+    "currentCents": 5000,
+    "outcome": "Computed",
+    "note": "riga residuo assente: 50,00 - 35,01 = 14,99",
+    "computedRemainingCents": 1499,
+    "errors": [
+      "IMPORTO '35, 01 E': spazio nel numero e simbolo euro letto 'E': recuperabile 3501",
+      "'Vo1ume' con 1 per l",
+      "righe TML e AUTH. CODE fuse su una riga"
+    ]
+  }
 }

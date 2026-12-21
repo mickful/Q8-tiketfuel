@@ -1,23 +1,23 @@
-Stazione di servizio Q8 Easy 9999
-Via delle Rondini 3
-00000 Valfresca (XX)
+   Stazione di servizio Q8 Easy 9999
+          Via delle Rondini 3
+          00000 Valfresca (XX)
 
 Data 21/12/2026 - 18:58:41
-Punto vendita :9999
-Terminale N. : 4
-Ricevuta N. 10001
+Punto vendita   :9999
+Terminale N.    : 4
+Ricevuta N.     10001
 ----------------------------------------
-ACQUISTO
-Codici Q8
-TML 55049999
-AUTH. CODE 700002
-A.C. 002
-Residuo conto 0,00
+                ACQUISTO
+               Codici Q8
+TML                             55049999
+AUTH. CODE                        700002
+A.C.                                 002
+Residuo conto                       0,00
 ----------------------------------------
-Pompa N. : 8
-Prodotto : Diesel
-Prezzo : 2,019 €/L
-Volume : 49,53 L
+Pompa N. :    8
+Prodotto :    Diesel
+Prezzo :      2,019 €/L
+Volume :      49,53 L
 IMPORTO : 100,00 €
 
-Arrivederci e Grazie
+          Arrivederci e Grazie
