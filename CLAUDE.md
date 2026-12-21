@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-Voucher wallet implemented (manual entry, list, detail, remaining credit, PIN and experimental Code 128 barcode on request); OCR, reminders and sign-in not yet. Gradle Kotlin DSL + version catalog (`gradle/libs.versions.toml`), single `:app` module, Kotlin + Jetpack Compose, Room, minSdk 26 / compileSdk 35, package `com.example.tiketfuel` (placeholder; rename before release). Gradle 8.14.5 (wrapper), AGP 8.7.3, Kotlin 2.0.21. The catalog versions date from late 2024: lint reports newer ones (AGP 9.x and others) as warnings; upgrading AGP to 9 changes the Kotlin plugin setup, so do it as its own change.
+Voucher wallet implemented (manual entry, list, detail, remaining credit, PIN and experimental Code 128 barcode on request) and OCR (vouchers from photo, image or PDF; remaining credit from the pump receipt photo, on-device ML Kit); reminders and sign-in not yet. Gradle Kotlin DSL + version catalog (`gradle/libs.versions.toml`), single `:app` module, Kotlin + Jetpack Compose, Room, minSdk 26 / compileSdk 35, package `com.example.tiketfuel` (placeholder; rename before release). Gradle 8.14.5 (wrapper), AGP 8.7.3, Kotlin 2.0.21. The catalog versions date from late 2024: lint reports newer ones (AGP 9.x and others) as warnings; upgrading AGP to 9 changes the Kotlin plugin setup, so do it as its own change.
 
 Commands, as run by CI: `./gradlew lintDebug testDebugUnitTest assembleDebug` (lint errors fail the build; warnings do not). Single module tasks: `./gradlew :app:assembleDebug`, `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:installDebug` (device). Single test: `./gradlew :app:testDebugUnitTest --tests "com.example.tiketfuel.SomeTest"`. Room exports its schema JSON to `app/schemas/` on each build: commit it, it is the migration baseline. Schema 1 is final from the first release that stores real vouchers: every later change needs a real, non-destructive `Migration`. Room DAO and repository tests run on the JVM through Robolectric.
 
@@ -20,11 +20,11 @@ Layout (under `com.example.tiketfuel`):
 
 PIN safety: a PIN is spendable money. Never log a PIN or a `Voucher`/UI state (none of the app code logs at all), keep backups excluded (`allowBackup="false"`, `res/xml/data_extraction_rules.xml`, `res/xml/backup_rules.xml`), and use only invented PINs in tests, previews and manual checks (`testing/TestVouchers`, `testing/FakeVoucherRepository` in the test sources). Real vouchers and receipts never enter the repository.
 
-Planned but not yet created: OCR (ML Kit Text Recognition, on-device), Google sign-in (`play-services-auth` is in the dependencies), reminders (notification + Gmail API), encrypted backup file (`add-voucher-backup`).
+Planned but not yet created: Google sign-in (`play-services-auth` is in the dependencies), reminders (notification + Gmail API), encrypted backup file (`add-voucher-backup`).
 
 ## Git flow
 
-Full rules in `CONTRIBUTING.md`; specs in `openspec/specs/` (`git-branching-workflow`, `ci-pipeline`, `release-versioning`, `voucher-wallet`). The essentials:
+Full rules in `CONTRIBUTING.md`; specs in `openspec/specs/` (`git-branching-workflow`, `ci-pipeline`, `release-versioning`, `voucher-wallet`, `voucher-ocr`). The essentials:
 
 - Never commit or push to `main` or `develop`: they are protected and only change through pull requests. Start work on `feature/<slug>` (lowercase, digits, hyphens) created from an up-to-date `develop`.
 - PR titles must follow Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf`, `revert`); with squash merge the title becomes the commit on `develop`. Branch commits are not checked.
