@@ -26,6 +26,12 @@
 ### 1. Parsing puro nel dominio
 Package `domain/ocr` (associazione per prossimità, decisa con l'utente: ogni PIN di 12 cifre apre un buono; importi con `EUR`/`€`, date e S/N si associano al PIN più vicino nelle righe circostanti; scadenza = data vicino a "scad"/"valid", acquisto = data dello scontrino): `VoucherTextParser` riceve il testo (righe in ordine di lettura, per pagina) e restituisce una lista di `VoucherCandidate` con campi nullable (PIN, valore, scadenza, S/N, acquisto); `ReceiptTextParser` restituisce `ReceiptReading(remainingCents?, dispensedCents?)`; una funzione pura `proposeRemaining(currentCents, reading)` produce la proposta (residuo letto, calcolato, incoerente, non disponibile). Un campo ambiguo resta `null`. `VoucherCandidate.toString()` maschera il PIN come `Voucher`.
 
+Parametri confermati dall'utente (tutti da rivedere sui campioni):
+- Finestra di prossimità: 6 righe attorno al PIN.
+- Date: `gg/mm/aaaa` e `gg/mm/aa`, con separatori `/`, `-` o `.`.
+- Ricevuta del distributore: etichette del residuo `residu`, `rimanen`, `saldo`, `disponibil`; etichette dell'erogato `erogat`, `erogaz`, `importo`, `totale`, `rifornit`. Una riga con etichette di entrambi i tipi vale come residuo.
+- Erogato maggiore del residuo attuale: proposta `Inconsistent`. Un residuo letto maggiore del residuo attuale non viene bloccato dal parser: lo respinge la validazione alla conferma.
+
 Alternativa scartata: parsing dentro i ViewModel, non testabile senza Android.
 
 ### 2. Riconoscimento dietro interfaccia

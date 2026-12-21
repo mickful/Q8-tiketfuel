@@ -10,5 +10,7 @@ class TiketfuelApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        // Leftovers of a scan interrupted by a killed process.
+        container.scanFiles.clear()
     }
 }

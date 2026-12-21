@@ -14,9 +14,9 @@ Regola per tutti i gruppi: solo PIN, buoni, scontrini e ricevute inventati in te
 
 ## 3. Riconoscimento e lettura dei documenti
 
-- [ ] 3.1 Creare l'interfaccia `TextRecognizer` e `MlKitTextRecognizer`, registrati in `AppContainer`, più un finto nei test; verificare con `assembleDebug` e un riconoscimento su una foto di un buono inventato sul dispositivo, in modalità aereo
-- [ ] 3.2 Creare `DocumentTextSource`: per ogni pagina PDF testo con PdfBox-Android se presente, altrimenti render con `PdfRenderer` (circa 300 dpi, tetto in pixel) e OCR; un `Flow` emette l'avanzamento pagina per pagina, ogni bitmap viene riciclata, l'annullamento chiude il documento; PDF protetto o illeggibile restituisce un errore; verificare con test Robolectric su un PDF inventato generato nel test (testuale e protetto) e a mano su un PDF scansionato inventato di molte pagine
-- [ ] 3.3 Gestire i file temporanei: foto in `cacheDir/scan/` eliminata al termine o all'annullamento, cartella svuotata all'avvio dell'app; verificare con un test che la cartella sia vuota dopo completamento e annullamento
+- [x] 3.1 Creare l'interfaccia `TextRecognizer` e `MlKitTextRecognizer`, registrati in `AppContainer`, più un finto nei test; verificare con `assembleDebug` e un riconoscimento su una foto di un buono inventato sul dispositivo, in modalità aereo
+- [x] 3.2 Creare `DocumentTextSource`: per ogni pagina PDF testo con PdfBox-Android se presente, altrimenti render con `PdfRenderer` (circa 300 dpi, tetto in pixel) e OCR; un `Flow` emette l'avanzamento pagina per pagina, ogni bitmap viene riciclata, l'annullamento chiude il documento; PDF protetto o illeggibile restituisce un errore; verificare con test Robolectric su un PDF inventato generato nel test (testuale e protetto) e a mano su un PDF scansionato inventato di molte pagine
+- [x] 3.3 Gestire i file temporanei: foto in `cacheDir/scan/` eliminata al termine o all'annullamento, cartella svuotata all'avvio dell'app; verificare con un test che la cartella sia vuota dopo completamento e annullamento
 
 ## 4. Acquisizione e revisione dei buoni
 
