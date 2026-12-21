@@ -1,0 +1,61 @@
+# Design
+
+## Context
+
+- Motivazione e perimetro in `proposal.md`; requisiti in `specs/voucher-ocr/spec.md` e nel delta di `specs/voucher-wallet/spec.md`.
+- Esistono già dominio puro (`VoucherPin`, `Money`, `VoucherRules`), `VoucherRepository` con `SaveResult` (`Saved`, `Duplicate`, `NotFound`), `AppContainer` manuale, Navigation Compose con route testuali (`list`, `add`, `edit/{id}`, `detail/{id}`, `code/{id}`).
+- La CI esegue solo test JVM (Robolectric incluso): nessun test strumentato. ML Kit e `PdfRenderer` non girano sulla JVM in modo affidabile.
+- Nessun esempio reale di buono, scontrino o ricevuta è disponibile, né può entrare nel repository: il formato del testo è ipotizzato.
+- Schema Room 1 definitivo: questa change non modifica il database.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Estrazione dei campi (parsing) in Kotlin puro nel package `domain`, testata su JVM con testi inventati.
+- Dipendenze Android (ML Kit, PDF, fotocamera) dietro interfacce sostituibili con finti nei test dei ViewModel.
+- Riuso delle regole esistenti: i buoni confermati passano da `VoucherRules` e `VoucherRepository` come l'inserimento manuale.
+
+**Non-Goals:**
+- Fotocamera integrata (CameraX), anteprima live, ritaglio guidato.
+- Backend OCR in cloud.
+- Ricevuta del distributore da PDF o galleria.
+- Modifiche allo schema del database o conservazione delle immagini.
+
+## Decisions
+
+### 1. Parsing puro nel dominio
+Package `domain/ocr` (associazione per prossimità, decisa con l'utente: ogni PIN di 12 cifre apre un buono; importi con `EUR`/`€`, date e S/N si associano al PIN più vicino nelle righe circostanti; scadenza = data vicino a "scad"/"valid", acquisto = data dello scontrino): `VoucherTextParser` riceve il testo (righe in ordine di lettura, per pagina) e restituisce una lista di `VoucherCandidate` con campi nullable (PIN, valore, scadenza, S/N, acquisto); `ReceiptTextParser` restituisce `ReceiptReading(remainingCents?, dispensedCents?)`; una funzione pura `proposeRemaining(currentCents, reading)` produce la proposta (residuo letto, calcolato, incoerente, non disponibile). Un campo ambiguo resta `null`. `VoucherCandidate.toString()` maschera il PIN come `Voucher`.
+
+Alternativa scartata: parsing dentro i ViewModel, non testabile senza Android.
+
+### 2. Riconoscimento dietro interfaccia
+`TextRecognizer` (interfaccia, `suspend fun recognize(bitmap): RecognizedText`) con implementazione `MlKitTextRecognizer` sul modello latino incluso nell'APK (`com.google.mlkit:text-recognition`, non la variante via Play Services, per funzionare senza download). `DocumentTextSource` decide per ogni pagina PDF: testo estratto con PdfBox-Android se presente, altrimenti render con `PdfRenderer` a risoluzione fissa (circa 300 dpi, con tetto in pixel) e OCR. Registrati in `AppContainer`.
+
+Testo dei PDF: **PdfBox-Android** (Apache 2.0), con regole R8/keep necessarie. Alternative scartate: iText (AGPL), solo render + OCR (meno preciso sui PDF testuali, già esatti all'origine).
+
+Nessun limite di pagine: si esaminano tutte. L'elaborazione è pagina per pagina in un `Flow` che emette l'avanzamento (`pagina n di N`); ogni bitmap viene riciclata prima della pagina successiva, così la memoria non cresce con il numero di pagine. La coroutine è annullabile: l'annullamento chiude documento e renderer ed elimina i temporanei. Alternativa scartata: limite fisso (es. 10 pagine), che rischiava di ignorare buoni in fondo a scontrini lunghi.
+
+Alternativa scartata: ML Kit via Play Services (modello scaricato al primo uso: APK più piccolo ma richiede rete la prima volta).
+
+### 3. Acquisizione con intent di sistema
+- Foto: `ActivityResultContracts.TakePicture` su un URI di `FileProvider` che punta a `cacheDir/scan/`; nessun permesso `CAMERA` (dichiararlo obbligherebbe a richiederlo anche per l'intent).
+- Immagine e PDF: `ActivityResultContracts.OpenDocument` con tipi `image/*` e `application/pdf`; l'URI si legge in streaming, senza copia persistente.
+- Il file in `cacheDir/scan/` viene cancellato al termine o all'annullamento, e la cartella viene svuotata all'avvio dell'app per eliminare residui di un'uscita anomala.
+
+### 4. Navigazione e UI
+Nuove route: `scan` (scelta sorgente, riconoscimento in corso), `scan/review` (revisione per-buono: conferma, correggi, scarta), `receipt/{id}` (foto ricevuta e proposta del residuo). Package `ui/scan`. La correzione riusa i campi e la validazione del form esistente. I candidati vivono solo nel ViewModel condiviso dal grafo `scan` (nessun argomento di navigazione con il PIN, nessun `SavedStateHandle` con il testo): alla morte del processo si perdono, scelta accettata per non serializzare dati sensibili.
+
+### 5. Riservatezza
+Nessun log (come oggi). Il testo riconosciuto non viene salvato né passato tra schermate fuori dal ViewModel. La revisione mostra il PIN in chiaro per la correzione (decisione dell'utente) e applica `FLAG_SECURE` con lo stesso `DisposableEffect` della schermata del codice. È un'eccezione alla regola attuale di CLAUDE.md ("il PIN in chiaro compare solo in `ui/code`"): CLAUDE.md va aggiornato in fase di implementazione, non in questa fase.
+
+## Risks / Trade-offs
+
+- [Formato dei documenti ignoto, nessun esempio reale] → euristiche di prossimità basate su ipotesi; servono campioni anonimizzati o inventati forniti dall'utente prima di finalizzare il parser. Il parser è isolato e coperto da test, quindi correggibile senza toccare la UI.
+- [Accuratezza OCR su scontrini termici] → campi incerti lasciati vuoti, conferma sempre obbligatoria; se insufficiente si riconsidera un backend cloud (decisione esistente).
+- [Dimensione APK] → modello latino incluso (alcuni MB); accettato per il funzionamento offline.
+- [Tempo e memoria su PDF lunghi, senza limite di pagine] → una pagina alla volta, bitmap riciclata, tetto in pixel, avanzamento visibile e annullamento.
+- [Confusione tra PIN e altri numeri di 12 cifre sullo scontrino] → associazione per prossimità a etichette; la revisione mostra tutti i candidati.
+
+## Migration Plan
+
+Nessuna migrazione: database invariato. Rollback togliendo le route e le dipendenze.

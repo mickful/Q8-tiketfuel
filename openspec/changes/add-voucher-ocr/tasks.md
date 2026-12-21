@@ -1,0 +1,40 @@
+# Tasks
+
+Regola per tutti i gruppi: solo PIN, buoni, scontrini e ricevute inventati in test, fixture, anteprime e prove manuali. Nessun documento reale nel repository.
+
+## 1. Dipendenze e configurazione
+
+- [ ] 1.1 Aggiungere al catalogo `gradle/libs.versions.toml` e ad `app/build.gradle.kts` ML Kit Text Recognition con modello latino incluso (`com.google.mlkit:text-recognition`) e PdfBox-Android, con versioni compatibili con AGP 8.7.3 e Kotlin 2.0.21; aggiungere le regole R8/keep richieste da PdfBox-Android; verificare che `./gradlew lintDebug testDebugUnitTest assembleDebug` termini con `BUILD SUCCESSFUL`
+- [ ] 1.2 Dichiarare un `FileProvider` nel manifest con `res/xml/file_paths.xml` limitato a `cacheDir/scan/`, senza permesso `CAMERA`; verificare con `aapt dump permissions` (o il manifest unito) che `CAMERA` non compaia
+
+## 2. Parsing dei buoni nel dominio
+
+- [ ] 2.1 Creare in `domain/ocr` `VoucherCandidate` (campi nullable, `toString()` con PIN mascherato) e `VoucherTextParser` con le euristiche di prossimità del design (PIN di 12 cifre apre un buono, importi, date e S/N al PIN più vicino, PIN ripetuto proposto una volta); verificare con test JVM su testi inventati che coprono gli scenari di "Campi riconosciuti" e "Più buoni per documento", e che `toString()` non contenga il PIN
+- [ ] 2.2 Creare `ReceiptTextParser` e la funzione pura `proposeRemaining(currentCents, reading)` (residuo letto, calcolato, incoerente, non disponibile, mai negativo); verificare con test JVM gli scenari di "Residuo dalla ricevuta del distributore" e "Incoerenza della ricevuta"
+
+## 3. Riconoscimento e lettura dei documenti
+
+- [ ] 3.1 Creare l'interfaccia `TextRecognizer` e `MlKitTextRecognizer`, registrati in `AppContainer`, più un finto nei test; verificare con `assembleDebug` e un riconoscimento su una foto di un buono inventato sul dispositivo, in modalità aereo
+- [ ] 3.2 Creare `DocumentTextSource`: per ogni pagina PDF testo con PdfBox-Android se presente, altrimenti render con `PdfRenderer` (circa 300 dpi, tetto in pixel) e OCR; un `Flow` emette l'avanzamento pagina per pagina, ogni bitmap viene riciclata, l'annullamento chiude il documento; PDF protetto o illeggibile restituisce un errore; verificare con test Robolectric su un PDF inventato generato nel test (testuale e protetto) e a mano su un PDF scansionato inventato di molte pagine
+- [ ] 3.3 Gestire i file temporanei: foto in `cacheDir/scan/` eliminata al termine o all'annullamento, cartella svuotata all'avvio dell'app; verificare con un test che la cartella sia vuota dopo completamento e annullamento
+
+## 4. Acquisizione e revisione dei buoni
+
+- [ ] 4.1 Aggiungere le route `scan` e `scan/review` al `TiketfuelNavHost` e il punto d'ingresso "acquisisci da documento" accanto all'inserimento manuale; verificare sul dispositivo la scelta tra manuale e documento
+- [ ] 4.2 Creare in `ui/scan` la schermata di acquisizione (fotocamera di sistema con `TakePicture`, selettore con `OpenDocument` per `image/*` e `application/pdf`, avanzamento "pagina n di N", annulla) e il ViewModel condiviso dal grafo `scan`; verificare con test JVM del ViewModel con riconoscitore finto: avanzamento, annullamento senza buoni proposti, nessun buono trovato
+- [ ] 4.3 Creare la schermata di revisione per-buono (conferma, correggi, scarta) che riusa la validazione del form e salva tramite `VoucherRepository`; verificare con test JVM e repository finto: conferma dopo correzione, scarto, PIN duplicato, uscita senza conferma
+- [ ] 4.4 Mostrare il PIN in chiaro nella revisione con `FLAG_SECURE` applicato con `DisposableEffect` e tolto all'uscita; verificare sul dispositivo che lo screenshot e l'anteprima nelle recenti non mostrino il PIN
+
+## 5. Residuo dalla ricevuta
+
+- [ ] 5.1 Aggiungere la route `receipt/{id}` e l'azione "fotografa la ricevuta" nel dettaglio del buono, con schermata che propone il residuo, segnala l'incoerenza e richiede conferma; verificare con test JVM del ViewModel (residuo letto, calcolato, incoerente, nulla riconosciuto, importo oltre il residuo) e sul dispositivo con una ricevuta inventata
+
+## 6. Documentazione e verifica finale
+
+- [ ] 6.1 Aggiornare `CLAUDE.md`: OCR implementato, package `domain/ocr` e `ui/scan`, nuove route, PIN in chiaro anche nella revisione con `FLAG_SECURE`, `FileProvider` e pulizia di `cacheDir/scan/`; verificare che il testo corrisponda al codice
+- [ ] 6.2 Verificare che `./gradlew lintDebug testDebugUnitTest assembleDebug` termini con `BUILD SUCCESSFUL` e che nel codice non ci siano log (ricerca di `Log.` e `println`)
+
+## Workflow follow-up
+
+- Raccogliere campioni anonimizzati o inventati di buoni, scontrini e ricevute di varie colonnine e rivedere le euristiche prima del rilascio.
+- Archiviare la change dopo il merge, con una PR dedicata.
