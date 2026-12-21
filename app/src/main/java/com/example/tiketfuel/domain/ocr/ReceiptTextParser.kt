@@ -13,8 +13,8 @@ data class ReceiptReading(val remainingCents: Long?, val dispensedCents: Long?)
  */
 object ReceiptTextParser {
 
-    private val REMAINING = Regex("""residu|rimanen|saldo""", RegexOption.IGNORE_CASE)
-    private val DISPENSED = Regex("""erogat|erogaz|importo|totale|rifornit""", RegexOption.IGNORE_CASE)
+    private val REMAINING = Regex("""res[i1l]du|r[i1l]manen|sa[l1I]do""", RegexOption.IGNORE_CASE)
+    private val DISPENSED = Regex("""erogat|erogaz|[i1l]mp[o0]rt[o0]|t[o0]ta[l1I]e|r[i1l]f[o0]rn[i1l]t""", RegexOption.IGNORE_CASE)
 
     private val PER_LITRE = Regex("""(?<![\d.,])\d{1,6}[.,]\d{2,3}\s*(?:€|EUR)?\s*/\s*L\b|(?:€|EUR)\s*/\s*L\s*\d{1,6}[.,]\d{2,3}""", RegexOption.IGNORE_CASE)
     private val VOLUME = Regex("""(?<![\d.,])\d{1,6}[.,]\d{2}\s*L\b|\bL\s+\d{1,6}[.,]\d{2}(?![\d.,])""", RegexOption.IGNORE_CASE)
@@ -27,8 +27,10 @@ object ReceiptTextParser {
         return OcrPatterns.amounts(clean)
     }
 
-    fun parse(lines: List<String>): ReceiptReading =
-        ReceiptReading(remainingCents = valueFor(lines, REMAINING), dispensedCents = valueFor(lines, DISPENSED))
+    fun parse(lines: List<String>): ReceiptReading {
+        val clean = lines.map(OcrPatterns::normalize)
+        return ReceiptReading(remainingCents = valueFor(clean, REMAINING), dispensedCents = valueFor(clean, DISPENSED))
+    }
 
     fun parse(text: String): ReceiptReading = parse(text.lines())
 

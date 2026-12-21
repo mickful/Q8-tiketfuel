@@ -20,10 +20,10 @@ object VoucherTextParser {
     const val MAX_DISTANCE = 6
 
     private val EXPIRY_LABEL = Regex("""scad|valid""", RegexOption.IGNORE_CASE)
-    private val SERIAL = Regex("""\b(?:S\s*/\s*N|SN|Serial[e]?)\s*[:.]?\s*([A-Z0-9][A-Z0-9-]{3,})""", RegexOption.IGNORE_CASE)
+    private val SERIAL = Regex("""\b(?:S\s*/\s*N|SN|Serial[e]?)[^A-Z0-9\n]{0,4}([A-Z0-9][A-Z0-9-]{3,})""", RegexOption.IGNORE_CASE)
 
     private val BLOCK_DELIMITER = Regex("""RICEVUTA\s+SERVIZIO\s+VIRTUALE""", RegexOption.IGNORE_CASE)
-    private val PIN_LABEL = Regex("""\bPIN\b\s*[:.]?""", RegexOption.IGNORE_CASE)
+    private val PIN_LABEL = Regex("""\bP[I1l]N\b\s*[:.]?""", RegexOption.IGNORE_CASE)
 
     /** Face value printed as "Q8 100E" / "100E" on the gift card line. */
     private val NOMINAL = Regex("""(?<![\d.,])(\d{1,4})\s?E\b""", RegexOption.IGNORE_CASE)
@@ -35,7 +35,7 @@ object VoucherTextParser {
     fun parse(pages: List<List<String>>): List<VoucherCandidate> {
         val byPin = LinkedHashMap<String, VoucherCandidate>()
         for (lines in pages) {
-            for (candidate in parsePage(lines)) {
+            for (candidate in parsePage(lines.map(OcrPatterns::normalize))) {
                 val digits = candidate.pin?.digits ?: continue
                 val previous = byPin[digits]
                 byPin[digits] = if (previous == null) candidate else merge(previous, candidate)
