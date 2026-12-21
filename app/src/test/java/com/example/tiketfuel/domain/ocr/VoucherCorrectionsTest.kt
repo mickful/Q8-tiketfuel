@@ -28,7 +28,7 @@ class VoucherCorrectionsTest {
     }
 
     @Test
-    fun `lookalike letters and grouped PIN are reported per field`() {
+    fun `lookalike letters are reported per field`() {
         val c = VoucherTextParser.parse(
             """
             12/03/2026
@@ -40,7 +40,23 @@ class VoucherCorrectionsTest {
         ).single()
         assertEquals(5000L, c.valueCents)
         assertEquals(LocalDate.of(2028, 12, 18), c.expiresOn)
-        assertEquals(setOf(PIN, VALUE, EXPIRES_ON), c.corrected)
+        assertEquals(setOf(VALUE, EXPIRES_ON), c.corrected)
+    }
+
+    @Test
+    fun `PIN grouped by spaces or hyphens is not a correction`() {
+        for (pin in listOf("1111 2222 3333", "1111-2222-3333")) {
+            val c = VoucherTextParser.parse("PIN $pin\nVALORE 50,00 EUR").single()
+            assertEquals("111122223333", c.pin?.digits)
+            assertEquals(emptySet<VoucherField>(), c.corrected)
+        }
+    }
+
+    @Test
+    fun `PIN with lookalike letters is a correction`() {
+        val c = VoucherTextParser.parse("PIN 1111 2222 333O\nVALORE 50,00 EUR").single()
+        assertEquals("111122223330", c.pin?.digits)
+        assertEquals(setOf(PIN), c.corrected)
     }
 
     @Test

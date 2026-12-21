@@ -54,6 +54,7 @@ fun VoucherDetailScreen(
     onBack: () -> Unit,
     onShowCode: (Long) -> Unit,
     onEdit: (Long) -> Unit,
+    onReceipt: (Long) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshToday() }
@@ -104,6 +105,9 @@ fun VoucherDetailScreen(
                 }
                 OutlinedButton(onClick = viewModel::startRemainingEdit, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.detail_update_remaining))
+                }
+                OutlinedButton(onClick = { onReceipt(details.id) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.detail_receipt))
                 }
                 OutlinedButton(onClick = { onEdit(details.id) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.detail_edit))

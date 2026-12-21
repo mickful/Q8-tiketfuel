@@ -15,8 +15,8 @@ import kotlin.math.abs
  * print one block per voucher), the page is split into blocks and each block is read on its
  * own; text outside the blocks with a PIN (header, payment receipts) is ignored.
  *
- * A field taken from a line changed by [OcrPatterns.normalize], a PIN grouped by spaces or
- * hyphens and an amount with a decimal point are reported in [VoucherCandidate.corrected].
+ * A field taken from a line changed by [OcrPatterns.normalize] and an amount with a decimal
+ * point are reported in [VoucherCandidate.corrected]; a PIN grouped by spaces or hyphens is not.
  */
 object VoucherTextParser {
 
@@ -69,9 +69,11 @@ object VoucherTextParser {
         return blocks.mapNotNull { parseBlock(it) }
     }
 
-    /** The PIN of a match, corrected when grouped or on a normalized line. */
-    private fun pinHit(index: Int, line: Line, m: MatchResult) =
-        Hit(index, pinDigits(m), line.changed || m.value.any { it == ' ' || it == '-' })
+    /**
+     * The PIN of a match, corrected only when its line was normalized (O→0, l/I→1...): a PIN
+     * grouped by spaces or hyphens is the normal printed format, not a correction.
+     */
+    private fun pinHit(index: Int, line: Line, m: MatchResult) = Hit(index, pinDigits(m), line.changed)
 
     /** One voucher block: the PIN after the "PIN" label (same or next line), or the only PIN. */
     private fun parseBlock(lines: List<Line>): VoucherCandidate? {

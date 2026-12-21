@@ -13,6 +13,8 @@ import com.example.tiketfuel.ui.code.VoucherCodeScreen
 import com.example.tiketfuel.ui.detail.VoucherDetailScreen
 import com.example.tiketfuel.ui.form.VoucherFormScreen
 import com.example.tiketfuel.ui.list.VoucherListScreen
+import com.example.tiketfuel.ui.scan.ReceiptScreen
+import com.example.tiketfuel.ui.scan.ReceiptViewModel
 import com.example.tiketfuel.ui.scan.ScanReviewScreen
 import com.example.tiketfuel.ui.scan.ScanScreen
 import com.example.tiketfuel.ui.scan.ScanSourceKind
@@ -30,10 +32,13 @@ object Routes {
     const val SCAN = "scan?$ARG_SOURCE={$ARG_SOURCE}"
     /** Review of the vouchers found, sharing the [ScanViewModel] of [SCAN]. */
     const val SCAN_REVIEW = "scan/review"
+    /** Remaining credit of a voucher from a photo of the pump receipt. */
+    const val RECEIPT = "receipt/{$ARG_ID}"
 
     fun edit(id: Long) = "edit/$id"
     fun detail(id: Long) = "detail/$id"
     fun code(id: Long) = "code/$id"
+    fun receipt(id: Long) = "receipt/$id"
     fun scan(source: ScanSourceKind) = "scan?$ARG_SOURCE=${source.name}"
 }
 
@@ -94,6 +99,13 @@ fun TiketfuelNavHost() {
                 onBack = { navController.popBackStack() },
                 onShowCode = { id -> navController.navigate(Routes.code(id)) },
                 onEdit = { id -> navController.navigate(Routes.edit(id)) },
+                onReceipt = { id -> navController.navigate(Routes.receipt(id)) },
+            )
+        }
+        composable(Routes.RECEIPT, arguments = idArgument) {
+            ReceiptScreen(
+                viewModel = viewModel<ReceiptViewModel>(factory = AppViewModelProvider.Factory),
+                onDone = { navController.popBackStack() },
             )
         }
         composable(Routes.CODE, arguments = idArgument) {

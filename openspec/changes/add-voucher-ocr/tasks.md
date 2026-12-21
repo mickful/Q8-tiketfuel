@@ -30,7 +30,8 @@ Regola per tutti i gruppi: solo PIN, buoni, scontrini e ricevute inventati in te
 
 ## 5. Residuo dalla ricevuta
 
-- [ ] 5.1 Aggiungere la route `receipt/{id}` e l'azione "fotografa la ricevuta" nel dettaglio del buono, con schermata che propone il residuo, segnala l'incoerenza e richiede conferma; verificare con test JVM del ViewModel (residuo letto, calcolato, incoerente, nulla riconosciuto, importo oltre il residuo) e sul dispositivo con una ricevuta inventata
+- [x] 5.1 Aggiungere la route `receipt/{id}` e l'azione "fotografa la ricevuta" nel dettaglio del buono, con schermata che propone il residuo, segnala l'incoerenza e richiede conferma; verificare con test JVM del ViewModel (residuo letto, calcolato, incoerente, nulla riconosciuto, importo oltre il residuo) e sul dispositivo con una ricevuta inventata
+- [ ] 5.2 Eseguire sul telefono la verifica manuale del task 5.1, spuntato senza prova sul dispositivo: azione "Aggiorna residuo da ricevuta" dal dettaglio, fotocamera di sistema, proposta (letta, calcolata, incoerente, nulla riconosciuto) fotografando `samples/ocr/C*_foto.png` e `D*_foto.png`, conferma e annulla, nessun PIN in chiaro
 
 ## 6. Documentazione e verifica finale
 

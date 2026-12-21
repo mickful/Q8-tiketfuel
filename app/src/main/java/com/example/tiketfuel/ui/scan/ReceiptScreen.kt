@@ -1,0 +1,235 @@
+package com.example.tiketfuel.ui.scan
+
+import android.content.ActivityNotFoundException
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.tiketfuel.R
+import com.example.tiketfuel.domain.ocr.RemainingProposal
+import com.example.tiketfuel.ui.common.amountErrorText
+import com.example.tiketfuel.ui.common.euro
+
+/**
+ * Remaining credit from the pump receipt: opens the system camera at once (closing it
+ * without a photo goes back), then shows the proposal to confirm or correct. Cancel and
+ * back save nothing.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReceiptScreen(viewModel: ReceiptViewModel, onDone: () -> Unit) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var cameraMissing by rememberSaveable { mutableStateOf(false) }
+
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
+        viewModel.onPhotoResult(taken)
+        val s = viewModel.uiState.value
+        if (!taken && s.result == null && !s.unreadable) onDone()
+    }
+    val takePhoto = {
+        cameraMissing = false
+        val file = viewModel.preparePhoto()
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        try {
+            camera.launch(uri)
+        } catch (e: ActivityNotFoundException) {
+            viewModel.onPhotoResult(false)
+            cameraMissing = true
+        }
+    }
+
+    var launched by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.isLoading, state.voucher != null) {
+        if (!launched && !state.isLoading && state.voucher != null) {
+            launched = true
+            takePhoto()
+        }
+    }
+    LaunchedEffect(state.saved) { if (state.saved) onDone() }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.receipt_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onDone) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        val voucher = state.voucher
+        if (state.isLoading || voucher == null) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                if (state.notFound) Text(stringResource(R.string.voucher_not_found)) else CircularProgressIndicator()
+            }
+            return@Scaffold
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.detail_pin), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(voucher.maskedPin, fontFamily = FontFamily.Monospace)
+            }
+            ValueRow(stringResource(R.string.receipt_current), euro(state.result?.currentCents ?: voucher.remainingCents))
+
+            if (state.reading) {
+                Text(stringResource(R.string.scan_reading), style = MaterialTheme.typography.titleMedium)
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                OutlinedButton(onClick = viewModel::cancelReading, modifier = Modifier.align(Alignment.End)) {
+                    Text(stringResource(R.string.cancel))
+                }
+                return@Column
+            }
+
+            val result = state.result
+            when {
+                cameraMissing -> Notice(stringResource(R.string.scan_camera_unavailable), error = true)
+                state.unreadable -> Notice(stringResource(R.string.receipt_unreadable), error = true)
+                result != null -> Proposal(result, onChoose = viewModel::choose)
+                else -> Text(stringResource(R.string.receipt_intro))
+            }
+
+            if (result != null) {
+                OutlinedTextField(
+                    value = state.input,
+                    onValueChange = viewModel::onInput,
+                    label = { Text(stringResource(R.string.receipt_new_remaining)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    isError = state.inputError != null,
+                    supportingText = state.inputError?.let { { Text(amountErrorText(it, voucher.valueCents)) } },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Button(onClick = viewModel::confirm, enabled = !state.isSaving, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.receipt_confirm))
+                }
+            }
+            OutlinedButton(onClick = takePhoto, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(if (result != null || state.unreadable) R.string.receipt_retake else R.string.receipt_take))
+            }
+            TextButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Proposal(result: ReceiptResult, onChoose: (Long) -> Unit) {
+    when (val p = result.proposal) {
+        is RemainingProposal.Read -> {
+            ValueRow(stringResource(R.string.receipt_read), euro(p.cents))
+            Text(stringResource(R.string.receipt_how_read), style = MaterialTheme.typography.bodySmall)
+        }
+        is RemainingProposal.Computed -> {
+            ValueRow(stringResource(R.string.receipt_computed), euro(p.cents))
+            Text(
+                stringResource(R.string.receipt_how_computed, euro(result.currentCents), euro(result.dispensedCents ?: 0)),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        is RemainingProposal.Inconsistent -> {
+            val computed = p.computedCents
+            val message = if (computed != null) {
+                stringResource(R.string.receipt_inconsistent, euro(p.readCents), euro(computed), euro(result.currentCents), euro(result.dispensedCents ?: 0))
+            } else {
+                stringResource(R.string.receipt_inconsistent_above, euro(p.readCents), euro(result.dispensedCents ?: 0), euro(result.currentCents))
+            }
+            Notice(message, error = true)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { onChoose(p.readCents) }, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.receipt_use_read, euro(p.readCents)))
+                }
+                if (computed != null) {
+                    OutlinedButton(onClick = { onChoose(computed) }, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.receipt_use_computed, euro(computed)))
+                    }
+                }
+            }
+        }
+        RemainingProposal.Unavailable -> {
+            val dispensed = result.dispensedCents
+            Notice(
+                if (dispensed != null) {
+                    stringResource(R.string.receipt_above_remaining, euro(dispensed), euro(result.currentCents))
+                } else {
+                    stringResource(R.string.receipt_nothing)
+                },
+                error = false,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ValueRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth()) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyLarge, color = Color.Unspecified)
+    }
+}
+
+@Composable
+private fun Notice(text: String, error: Boolean) {
+    val container = if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+    val content = if (error) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+    Card(
+        colors = CardDefaults.cardColors(containerColor = container),
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Text(text, modifier = Modifier.padding(16.dp), color = content)
+    }
+}

@@ -101,4 +101,23 @@
     <string name="review_corrected">Verifica: letto con correzioni</string>
     <string name="review_missing">Non riconosciuto: va inserito</string>
     <string name="review_done">Torna all\'elenco</string>
+    <string name="detail_receipt">Aggiorna residuo da ricevuta</string>
+    <string name="receipt_title">Residuo dalla ricevuta</string>
+    <string name="receipt_intro">Fotografa la ricevuta del distributore: l\'app propone il nuovo residuo, che salvi solo dopo averlo confermato.</string>
+    <string name="receipt_current">Residuo attuale</string>
+    <string name="receipt_read">Residuo letto</string>
+    <string name="receipt_computed">Residuo calcolato</string>
+    <string name="receipt_how_read">Letto dalla ricevuta.</string>
+    <string name="receipt_how_computed">Calcolato: residuo attuale %1$s meno erogato %2$s.</string>
+    <string name="receipt_inconsistent">Attenzione: la ricevuta riporta residuo %1$s, ma il residuo attuale %3$s meno l\'erogato %4$s dà %2$s. Scegli o correggi il valore.</string>
+    <string name="receipt_inconsistent_above">Attenzione: la ricevuta riporta residuo %1$s, ma l\'erogato %2$s supera il residuo attuale %3$s. Controlla il valore.</string>
+    <string name="receipt_use_read">Usa letto %1$s</string>
+    <string name="receipt_use_computed">Usa calcolato %1$s</string>
+    <string name="receipt_above_remaining">L\'importo erogato %1$s supera il residuo attuale %2$s: inserisci il residuo a mano.</string>
+    <string name="receipt_nothing">Nella ricevuta non sono stati riconosciuti né il residuo né l\'importo erogato: inserisci il residuo a mano.</string>
+    <string name="receipt_unreadable">La foto non si può leggere. Riprova.</string>
+    <string name="receipt_new_remaining">Nuovo residuo (€)</string>
+    <string name="receipt_confirm">Conferma</string>
+    <string name="receipt_take">Fotografa la ricevuta</string>
+    <string name="receipt_retake">Rifai la foto</string>
 </resources>

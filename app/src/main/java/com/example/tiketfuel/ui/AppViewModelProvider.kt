@@ -12,6 +12,7 @@ import com.example.tiketfuel.ui.detail.VoucherDetailViewModel
 import com.example.tiketfuel.ui.form.VoucherFormViewModel
 import com.example.tiketfuel.ui.list.VoucherListViewModel
 import com.example.tiketfuel.ui.navigation.Routes
+import com.example.tiketfuel.ui.scan.ReceiptViewModel
 import com.example.tiketfuel.ui.scan.ScanViewModel
 
 /** Builds every ViewModel from the [AppContainer]; the voucher id comes from the route. */
@@ -37,6 +38,15 @@ object AppViewModelProvider {
                 read = { source -> container.documentTextSource.read(source) },
                 newPhotoFile = container.scanFiles::newPhotoFile,
                 clockMillis = container.clockMillis,
+            )
+        }
+        initializer {
+            val container = container()
+            ReceiptViewModel(
+                repository = container.voucherRepository,
+                voucherId = requiredId(),
+                read = { source -> container.documentTextSource.read(source) },
+                newPhotoFile = container.scanFiles::newPhotoFile,
             )
         }
         initializer {
