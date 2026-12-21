@@ -15,6 +15,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -24,6 +26,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -41,17 +46,19 @@ import com.example.tiketfuel.ui.common.euro
 import com.example.tiketfuel.ui.common.formatDate
 import com.example.tiketfuel.ui.common.statusColor
 import com.example.tiketfuel.ui.common.statusLabel
+import com.example.tiketfuel.ui.scan.ScanSourceKind
 import java.time.LocalDate
 
 @Composable
 fun VoucherListScreen(
     viewModel: VoucherListViewModel,
     onAdd: () -> Unit,
+    onScan: (ScanSourceKind) -> Unit,
     onOpen: (Long) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshToday() }
-    VoucherListContent(state = state, onAdd = onAdd, onOpen = onOpen)
+    VoucherListContent(state = state, onAdd = onAdd, onScan = onScan, onOpen = onOpen)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,13 +66,36 @@ fun VoucherListScreen(
 fun VoucherListContent(
     state: VoucherListUiState,
     onAdd: () -> Unit,
+    onScan: (ScanSourceKind) -> Unit,
     onOpen: (Long) -> Unit,
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.list_title)) }) },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.list_add))
+            Box {
+                FloatingActionButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.list_add))
+                }
+                // Manual entry or reading from a document (camera, image, PDF).
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_manual)) },
+                        onClick = { menuOpen = false; onAdd() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_photo)) },
+                        onClick = { menuOpen = false; onScan(ScanSourceKind.PHOTO) },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_image)) },
+                        onClick = { menuOpen = false; onScan(ScanSourceKind.IMAGE) },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_pdf)) },
+                        onClick = { menuOpen = false; onScan(ScanSourceKind.PDF) },
+                    )
+                }
             }
         },
     ) { padding ->
@@ -158,6 +188,7 @@ private fun VoucherListPreview() {
                 ),
             ),
             onAdd = {},
+            onScan = {},
             onOpen = {},
         )
     }
@@ -167,6 +198,6 @@ private fun VoucherListPreview() {
 @Composable
 private fun VoucherListEmptyPreview() {
     MaterialTheme {
-        VoucherListContent(state = VoucherListUiState(isLoading = false), onAdd = {}, onOpen = {})
+        VoucherListContent(state = VoucherListUiState(isLoading = false), onAdd = {}, onScan = {}, onOpen = {})
     }
 }

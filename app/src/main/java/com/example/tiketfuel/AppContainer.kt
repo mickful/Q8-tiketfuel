@@ -5,6 +5,11 @@ import androidx.room.Room
 import com.example.tiketfuel.data.RoomVoucherRepository
 import com.example.tiketfuel.data.VoucherRepository
 import com.example.tiketfuel.data.db.TiketfuelDatabase
+import com.example.tiketfuel.data.ocr.DocumentTextSource
+import com.example.tiketfuel.data.ocr.MlKitTextRecognizer
+import com.example.tiketfuel.data.ocr.ScanFiles
+import com.example.tiketfuel.data.ocr.TextRecognizer
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import java.time.LocalDate
 
 /** Manual dependency container: the few long-lived objects the app needs. */
@@ -18,6 +23,17 @@ class AppContainer(context: Context) {
 
     val voucherRepository: VoucherRepository by lazy {
         RoomVoucherRepository(database.voucherDao())
+    }
+
+    /** On-device text recognition (ML Kit, Latin model bundled in the APK). */
+    val textRecognizer: TextRecognizer by lazy { MlKitTextRecognizer() }
+
+    /** Temporary files of a scan, in `cacheDir/scan/`. */
+    val scanFiles: ScanFiles by lazy { ScanFiles(appContext.cacheDir) }
+
+    val documentTextSource: DocumentTextSource by lazy {
+        PDFBoxResourceLoader.init(appContext)
+        DocumentTextSource(appContext.contentResolver, textRecognizer)
     }
 
     /** "Today" for voucher status; a function so it is read fresh every time. */
