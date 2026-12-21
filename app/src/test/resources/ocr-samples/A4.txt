@@ -1,0 +1,452 @@
+SUPERMERCATI ALFA S.p.A.
+Via dei Tigli 7
+00000 Borgo Fiorito (XX)
+P.I: 00000000000
+
+DOCUMENTO COMMERCIALE
+DI VENDITA O PRESTAZIONE
+
+                              IVA      EURO
+NP EGIFT CARD Q8 100E        *NS    85,00
+R 1280000000031
+NP EGIFT CARD Q8 50E        *NS    42,50
+R 1280000000032
+NP EGIFT CARD Q8 100E        *NS    85,00
+R 1280000000033
+NP EGIFT CARD Q8 50E        *NS    42,50
+R 1280000000034
+NP EGIFT CARD Q8 100E        *NS    85,00
+R 1280000000035
+NP EGIFT CARD Q8 50E        *NS    42,50
+R 1280000000036
+NP EGIFT CARD Q8 100E        *NS    85,00
+R 1280000000037
+NP EGIFT CARD Q8 50E        *NS    42,50
+R 1280000000038
+NP EGIFT CARD Q8 100E        *NS    85,00
+R 1280000000039
+NP EGIFT CARD Q8 50E        *NS    42,50
+R 1280000000040
+
+TOTALE EURO                       637,50 *
+di cui IVA                         0,00
+PAGAMENTO CARTA PREPAGATA         100,00
+PAGAMENTO CARTA PREPAGATA         100,00
+PAGAMENTO CARTA PREPAGATA         100,00
+PAGAMENTO CARTA PREPAGATA         100,00
+PAGAMENTO CARTA PREPAGATA         100,00
+PAGAMENTO CARTA PREPAGATA         100,00
+PAGAMENTO CARTA PREPAGATA          37,50
+
+*NS = NON SOGGETTA
+
+19-12-2026 18:17
+DOCUMENTO N. 0001-0001
+MATRICOLA SERVER RT 99ZZZ000000
+MATRICOLA CASSA N. 0035 99ZZZ000035
+N. CARTA FEDELTA : 000********00
+ART 6 TRANSAZIONE 00001
+ Op. 30001 Cassa 0035 Neg. 1/068 
+
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 100E
+PIN:
+900000000031
+S/N 00000001539031
+Scadenza: 18/12/2028
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000031
+R. 1280000000031
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 50E
+PIN:
+900000000032
+S/N 00000001539032
+Scadenza: 18/12/2028
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000032
+R. 1280000000032
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 100E
+PIN:
+900000000033
+S/N 00000001539033
+Scadenza: 18/12/2028
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000033
+R. 1280000000033
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 50E
+PIN:
+900000000034
+S/N 00000001539034
+Scadenza: 18/12/2028
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000034
+R. 1280000000034
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 100E
+PIN:
+900000000035
+S/N 00000001539035
+Scadenza: 18/12/2028
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000035
+R. 1280000000035
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 50E
+PIN:
+900000000036
+S/N 00000001539036
+Scadenza: 18/12/2028
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000036
+R. 1280000000036
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 100E
+PIN:
+900000000037
+S/N 00000001539037
+Scadenza: 18/12/2028
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000037
+R. 1280000000037
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 50E
+PIN:
+900000000038
+S/N 00000001539038
+Scadenza: 18/12/2029
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000038
+R. 1280000000038
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 100E
+PIN:
+900000000039
+S/N 00000001539039
+Scadenza: 18/12/2029
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000039
+R. 1280000000039
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 50E
+PIN:
+900000000040
+S/N 00000001539040
+Scadenza: 18/12/2029
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000040
+R. 1280000000040
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+
+**** RICEVUTA DI PAGAMENTO ****
+SUPERMERCATI ALFA S.p.A.
+Prepagate Virtuali
+S/E-CE 1068
+CASSA: 035 ID 00100001
+OPER: 30001 STAN 000100
+C 400000******0000 typed
+COD.AUT. 700003
+RESIDUO: 0,00
+ACQ.ID 00000000029
+Mod. Online
+19/12/2026 18:17
+EURO 100,00
+TRANSAZIONE AUTORIZZATA
+
+
+**** RICEVUTA DI PAGAMENTO ****
+SUPERMERCATI ALFA S.p.A.
+Prepagate Virtuali
+S/E-CE 1068
+CASSA: 035 ID 00100001
+OPER: 30001 STAN 000101
+C 400000******0000 typed
+COD.AUT. 700004
+RESIDUO: 0,00
+ACQ.ID 00000000029
+Mod. Online
+19/12/2026 18:17
+EURO 100,00
+TRANSAZIONE AUTORIZZATA
+
+
+**** RICEVUTA DI PAGAMENTO ****
+SUPERMERCATI ALFA S.p.A.
+Prepagate Virtuali
+S/E-CE 1068
+CASSA: 035 ID 00100001
+OPER: 30001 STAN 000102
+C 400000******0000 typed
+COD.AUT. 700005
+RESIDUO: 0,00
+ACQ.ID 00000000029
+Mod. Online
+19/12/2026 18:17
+EURO 100,00
+TRANSAZIONE AUTORIZZATA
+
+
+**** RICEVUTA DI PAGAMENTO ****
+SUPERMERCATI ALFA S.p.A.
+Prepagate Virtuali
+S/E-CE 1068
+CASSA: 035 ID 00100001
+OPER: 30001 STAN 000103
+C 400000******0000 typed
+COD.AUT. 700006
+RESIDUO: 0,00
+ACQ.ID 00000000029
+Mod. Online
+19/12/2026 18:17
+EURO 100,00
+TRANSAZIONE AUTORIZZATA
+
+
+**** RICEVUTA DI PAGAMENTO ****
+SUPERMERCATI ALFA S.p.A.
+Prepagate Virtuali
+S/E-CE 1068
+CASSA: 035 ID 00100001
+OPER: 30001 STAN 000104
+C 400000******0000 typed
+COD.AUT. 700007
+RESIDUO: 0,00
+ACQ.ID 00000000029
+Mod. Online
+19/12/2026 18:17
+EURO 100,00
+TRANSAZIONE AUTORIZZATA
+
+
+**** RICEVUTA DI PAGAMENTO ****
+SUPERMERCATI ALFA S.p.A.
+Prepagate Virtuali
+S/E-CE 1068
+CASSA: 035 ID 00100001
+OPER: 30001 STAN 000105
+C 400000******0000 typed
+COD.AUT. 700008
+RESIDUO: 0,00
+ACQ.ID 00000000029
+Mod. Online
+19/12/2026 18:17
+EURO 100,00
+TRANSAZIONE AUTORIZZATA
+
+
+**** RICEVUTA DI PAGAMENTO ****
+SUPERMERCATI ALFA S.p.A.
+Prepagate Virtuali
+S/E-CE 1068
+CASSA: 035 ID 00100001
+OPER: 30001 STAN 000106
+C 400000******0000 typed
+COD.AUT. 700009
+RESIDUO: 62,50
+ACQ.ID 00000000029
+Mod. Online
+19/12/2026 18:17
+EURO 100,00
+TRANSAZIONE AUTORIZZATA
+
