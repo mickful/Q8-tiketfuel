@@ -104,4 +104,77 @@ class VoucherTextParserTest {
         assertFalse(s.contains("1234 5678 9012"))
         assertTrue(s.contains("9012"))
     }
+
+    private fun block(pin: String, face: Int, serial: String, withDate: Boolean = true) = buildString {
+        appendLine("**** RICEVUTA SERVIZIO VIRTUALE ****")
+        appendLine("EGIFT CARD Q8 ${face}E")
+        appendLine("PIN:")
+        appendLine(pin)
+        appendLine("S/N $serial")
+        appendLine("Scadenza: 18/12/2028")
+        appendLine("Utilizza il codice Q8 Ticket Fuel presso le stazioni aderenti")
+        appendLine("Per assistenza 800 010808")
+        appendLine("Cod.Aut.: 12400000001")
+        appendLine("R. 1280000000003")
+        appendLine("Term.: 1.68.35")
+        if (withDate) appendLine("19/12/2026 18:17:27")
+    }
+
+    private val pins = listOf("111122223333", "222233334444", "333344445555", "444455556666", "555566667777", "666677778888")
+    private val faces = listOf(100, 100, 100, 50, 50, 50)
+
+    private val header = """
+        SUPERMERCATO ESEMPIO
+        NP EGIFT CARD Q8 100E *NS 85,00
+        R 1280000000003
+        NP EGIFT CARD Q8 50E *NS 42,50
+        TOTALE EURO 382,50 *
+        PAGAMENTO CARTA PREPAGATA 100,00
+        19-12-2026 18:17
+    """.trimIndent()
+
+    private val payment = """
+        **** RICEVUTA DI PAGAMENTO ****
+        C 728581******8222 typed
+        COD.AUT. 551510
+        RESIDUO: 0,00
+        EURO 100,00
+        OPER: 31819 STAN 011525
+    """.trimIndent()
+
+    private fun assertSixVouchers(text: String) {
+        val list = VoucherTextParser.parse(text)
+        assertEquals(pins, list.map { it.pin?.digits })
+        assertEquals(faces.map { it * 100L }, list.map { it.valueCents })
+        list.forEachIndexed { i, c ->
+            assertEquals(LocalDate.of(2028, 12, 18), c.expiresOn)
+            assertEquals("0000000100000$i", c.serialNumber)
+            assertEquals(LocalDate.of(2026, 12, 19), c.purchasedOn)
+        }
+    }
+
+    @Test
+    fun `supermarket receipt with virtual service blocks`() {
+        val blocks = pins.indices.joinToString("") { i ->
+            block(pins[i], faces[i], "0000000100000$i") + "**** RICEVUTA SERVIZIO VIRTUALE ****\n"
+        }
+        assertSixVouchers(header + "\n" + blocks + payment + "\n" + payment)
+    }
+
+    @Test
+    fun `photographed receipt with previous block date above the delimiter`() {
+        // OCR variant: a single delimiter per block; each block's date line ends up just
+        // above the next delimiter, i.e. still inside its own block.
+        val blocks = pins.indices.joinToString("") { i -> block(pins[i], faces[i], "0000000100000$i") }
+        // A date of another receipt read at the very top of the first block: the block's own
+        // closing date still wins.
+        val ocr = blocks.replaceFirst("****\n", "****\n18/12/2026 09:00:00\n")
+        assertSixVouchers(header + "\n" + ocr + payment)
+    }
+
+    @Test
+    fun `pin label rejects numbers that are not 12 digits`() {
+        val text = "**** RICEVUTA SERVIZIO VIRTUALE ****\nPIN:\n1111222233334\nEGIFT CARD Q8 50E\n"
+        assertTrue(VoucherTextParser.parse(text).isEmpty())
+    }
 }

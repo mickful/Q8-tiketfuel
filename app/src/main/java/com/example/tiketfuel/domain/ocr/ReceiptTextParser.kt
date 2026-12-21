@@ -6,12 +6,26 @@ data class ReceiptReading(val remainingCents: Long?, val dispensedCents: Long?)
 /**
  * Reads the pump receipt. An amount belongs to a label when it is on the label's line or on
  * the next one. The format depends on the pump, so the labels are deliberately broad; when a
- * label carries different amounts the value stays `null`.
+ * label carries different amounts the value stays `null`. The amount may lack the currency.
+ * Prices per litre (`€/L`, `Eur/L`, three decimals) and volumes (`L`) are never amounts; a
+ * label line without an amount (e.g. "il residuo è spendibile...") takes the next line only
+ * when that line is just an amount.
  */
 object ReceiptTextParser {
 
-    private val REMAINING = Regex("""residu|rimanen|saldo|disponibil""", RegexOption.IGNORE_CASE)
+    private val REMAINING = Regex("""residu|rimanen|saldo""", RegexOption.IGNORE_CASE)
     private val DISPENSED = Regex("""erogat|erogaz|importo|totale|rifornit""", RegexOption.IGNORE_CASE)
+
+    private val PER_LITRE = Regex("""(?<![\d.,])\d{1,6}[.,]\d{2,3}\s*(?:€|EUR)?\s*/\s*L\b|(?:€|EUR)\s*/\s*L\s*\d{1,6}[.,]\d{2,3}""", RegexOption.IGNORE_CASE)
+    private val VOLUME = Regex("""(?<![\d.,])\d{1,6}[.,]\d{2}\s*L\b|\bL\s+\d{1,6}[.,]\d{2}(?![\d.,])""", RegexOption.IGNORE_CASE)
+    private val AMOUNT_ONLY = Regex("""\s*(?:€|EUR)?\s*\d{1,6}[.,]\d{2}\s*(?:€|EUR)?\s*""", RegexOption.IGNORE_CASE)
+
+    private fun amountsIn(line: String): List<Long> {
+        var clean = OcrPatterns.DATE.replace(line, " ")
+        clean = PER_LITRE.replace(clean, " ")
+        clean = VOLUME.replace(clean, " ")
+        return OcrPatterns.amounts(clean)
+    }
 
     fun parse(lines: List<String>): ReceiptReading =
         ReceiptReading(remainingCents = valueFor(lines, REMAINING), dispensedCents = valueFor(lines, DISPENSED))
@@ -24,11 +38,10 @@ object ReceiptTextParser {
             if (!label.containsMatchIn(line)) return@forEachIndexed
             // A line with both labels (e.g. "importo residuo") counts only for the remaining credit.
             if (label === DISPENSED && REMAINING.containsMatchIn(line)) return@forEachIndexed
-            val here = OcrPatterns.amounts(OcrPatterns.DATE.replace(line, " "))
-            found += here.ifEmpty {
+            found += amountsIn(line).ifEmpty {
                 lines.getOrNull(i + 1)
-                    ?.takeIf { !REMAINING.containsMatchIn(it) && !DISPENSED.containsMatchIn(it) }
-                    ?.let { OcrPatterns.amounts(OcrPatterns.DATE.replace(it, " ")) }
+                    ?.takeIf { AMOUNT_ONLY.matches(it) }
+                    ?.let { amountsIn(it) }
                     .orEmpty()
             }
         }

@@ -48,4 +48,40 @@ class ReceiptTextParserTest {
     fun `inconsistent with dispensed above current`() {
         assertEquals(RemainingProposal.Inconsistent(500, null), proposeRemaining(1000, ReceiptReading(500, 1760)))
     }
+
+    @Test
+    fun `old pump receipt format`() {
+        val r = ReceiptTextParser.parse(
+            """
+            Totale  Eur 50,00
+            Prezzo  Eur/L 1,659
+            Quantita'  L 30,14
+            CRO : 11700000000000000
+            Cassa N. : 55000000
+            Residuo codice:  0,00
+            Utilizzi disponibili:  29
+            Scade il:  19/12/2024
+            Il residuo e' spendibile solo su questo punto vendita
+            """.trimIndent(),
+        )
+        assertEquals(ReceiptReading(remainingCents = 0, dispensedCents = 5000), r)
+        assertEquals(RemainingProposal.Read(0), proposeRemaining(5000, r))
+    }
+
+    @Test
+    fun `q8 easy receipt format`() {
+        val r = ReceiptTextParser.parse(
+            """
+            TML 55000000
+            AUTH. CODE 400000
+            A.C. 002
+            Residuo conto  14,99
+            Prezzo :  2,019 €/L
+            Volume :  17,34 L
+            IMPORTO : 35,01 €
+            """.trimIndent(),
+        )
+        assertEquals(ReceiptReading(remainingCents = 1499, dispensedCents = 3501), r)
+        assertEquals(RemainingProposal.Read(1499), proposeRemaining(5000, r))
+    }
 }

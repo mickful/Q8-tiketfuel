@@ -54,6 +54,19 @@ Nuove route: `scan` (scelta sorgente, riconoscimento in corso), `scan/review` (r
 ### 5. Riservatezza
 Nessun log (come oggi). Il testo riconosciuto non viene salvato né passato tra schermate fuori dal ViewModel. La revisione mostra il PIN in chiaro per la correzione (decisione dell'utente) e applica `FLAG_SECURE` con lo stesso `DisposableEffect` della schermata del codice. È un'eccezione alla regola attuale di CLAUDE.md ("il PIN in chiaro compare solo in `ui/code`"): CLAUDE.md va aggiornato in fase di implementazione, non in questa fase.
 
+### 6. Formati osservati
+
+Formati reali esaminati (solo descritti; nessun numero reale nel repository):
+
+- **A. Scontrino del supermercato** (PDF testuale o foto della versione cartacea). Una testata con una riga per buono acquistato ("EGIFT CARD Q8" seguito dal taglio, es. "100E", e dal prezzo pagato, spesso scontato), totale, righe di pagamento e data/ora. Poi un blocco per buono delimitato da "RICEVUTA SERVIZIO VIRTUALE": riga "EGIFT CARD Q8 <taglio>E", etichetta "PIN:" con il PIN sulla stessa riga o sulla successiva, "S/N", "Scadenza:", testo fisso, codici di autorizzazione, riferimenti e terminale (numeri non di 12 cifre), data/ora. In fondo blocchi "RICEVUTA DI PAGAMENTO" (carta mascherata, codice autorizzazione, residuo carta, importo). Nella foto la data/ora di un blocco può comparire subito sopra il delimitatore del successivo.
+- **B. Ricevuta della colonnina (vecchio formato)**, foto: totale erogato con "Eur", prezzo al litro "Eur/L" con tre decimali, quantità in litri, codici di transazione e cassa, "Residuo codice" senza valuta, numero di utilizzi disponibili, data di scadenza, frase finale che contiene "residuo" senza importo.
+- **C. Ricevuta Q8 Easy**, foto: codici terminale e autorizzazione, "Residuo conto" senza valuta, prezzo "€/L" con tre decimali, volume in litri, "IMPORTO" con "€".
+
+Regole adottate:
+
+- Buoni: se la pagina contiene il delimitatore "RICEVUTA SERVIZIO VIRTUALE" viene divisa in blocchi e ogni blocco è letto da solo; testata e blocchi di pagamento non producono buoni (i prezzi pagati e gli importi di pagamento non diventano mai il valore). PIN dopo l'etichetta "PIN" (stessa riga o successiva), sempre esattamente 12 cifre; valore nominale da "<n>E" su una riga "GIFT CARD"/"Q8", oltre agli importi con € o EUR; scadenza da "Scadenza"; data d'acquisto = l'ultima data del blocco non di scadenza. Senza delimitatori resta la prossimità a 6 righe.
+- Ricevute: importo accettato anche senza valuta sulla riga dell'etichetta; "disponibil" non è più un'etichetta del residuo (falso positivo sul numero di utilizzi); prezzi al litro (€/L, Eur/L, tre decimali) e volumi in litri ignorati; un'etichetta senza importo prende la riga successiva solo se questa contiene soltanto un importo.
+
 ## Risks / Trade-offs
 
 - [Formato dei documenti ignoto, nessun esempio reale] → euristiche di prossimità basate su ipotesi; servono campioni anonimizzati o inventati forniti dall'utente prima di finalizzare il parser. Il parser è isolato e coperto da test, quindi correggibile senza toccare la UI.

@@ -18,6 +18,8 @@ Regola per tutti i gruppi: solo PIN, buoni, scontrini e ricevute inventati in te
 - [x] 3.2 Creare `DocumentTextSource`: per ogni pagina PDF testo con PdfBox-Android se presente, altrimenti render con `PdfRenderer` (circa 300 dpi, tetto in pixel) e OCR; un `Flow` emette l'avanzamento pagina per pagina, ogni bitmap viene riciclata, l'annullamento chiude il documento; PDF protetto o illeggibile restituisce un errore; verificare con test Robolectric su un PDF inventato generato nel test (testuale e protetto) e a mano su un PDF scansionato inventato di molte pagine
 - [x] 3.3 Gestire i file temporanei: foto in `cacheDir/scan/` eliminata al termine o all'annullamento, cartella svuotata all'avvio dell'app; verificare con un test che la cartella sia vuota dopo completamento e annullamento
 
+- [ ] 3.4 Eseguire le verifiche manuali sul dispositivo dei task 3.1-3.3, spuntati senza essere state eseguite: riconoscimento di una foto di un buono inventato in modalità aereo, PDF scansionato inventato di molte pagine, render con `PdfRenderer` (risoluzione, tetto in pixel, riciclo delle bitmap)
+
 ## 4. Acquisizione e revisione dei buoni
 
 - [ ] 4.1 Aggiungere le route `scan` e `scan/review` al `TiketfuelNavHost` e il punto d'ingresso "acquisisci da documento" accanto all'inserimento manuale; verificare sul dispositivo la scelta tra manuale e documento

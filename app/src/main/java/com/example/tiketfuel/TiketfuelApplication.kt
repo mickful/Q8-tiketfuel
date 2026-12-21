@@ -1,6 +1,7 @@
 package com.example.tiketfuel
 
 import android.app.Application
+import kotlin.concurrent.thread
 
 class TiketfuelApplication : Application() {
 
@@ -10,7 +11,7 @@ class TiketfuelApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-        // Leftovers of a scan interrupted by a killed process.
-        container.scanFiles.clear()
+        // Leftovers of a scan interrupted by a killed process, removed off the main thread.
+        thread(name = "scan-cleanup", isDaemon = true) { container.scanFiles.clear() }
     }
 }
