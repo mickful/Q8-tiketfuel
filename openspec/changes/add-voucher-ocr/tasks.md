@@ -22,10 +22,11 @@ Regola per tutti i gruppi: solo PIN, buoni, scontrini e ricevute inventati in te
 
 ## 4. Acquisizione e revisione dei buoni
 
-- [ ] 4.1 Aggiungere le route `scan` e `scan/review` al `TiketfuelNavHost` e il punto d'ingresso "acquisisci da documento" accanto all'inserimento manuale; verificare sul dispositivo la scelta tra manuale e documento
-- [ ] 4.2 Creare in `ui/scan` la schermata di acquisizione (fotocamera di sistema con `TakePicture`, selettore con `OpenDocument` per `image/*` e `application/pdf`, avanzamento "pagina n di N", annulla) e il ViewModel condiviso dal grafo `scan`; verificare con test JVM del ViewModel con riconoscitore finto: avanzamento, annullamento senza buoni proposti, nessun buono trovato
-- [ ] 4.3 Creare la schermata di revisione per-buono (conferma, correggi, scarta) che riusa la validazione del form e salva tramite `VoucherRepository`; verificare con test JVM e repository finto: conferma dopo correzione, scarto, PIN duplicato, uscita senza conferma
-- [ ] 4.4 Mostrare il PIN in chiaro nella revisione con `FLAG_SECURE` applicato con `DisposableEffect` e tolto all'uscita; verificare sul dispositivo che lo screenshot e l'anteprima nelle recenti non mostrino il PIN
+- [x] 4.1 Aggiungere le route `scan` e `scan/review` al `TiketfuelNavHost` e il punto d'ingresso "acquisisci da documento" accanto all'inserimento manuale; verificare sul dispositivo la scelta tra manuale e documento
+- [x] 4.2 Creare in `ui/scan` la schermata di acquisizione (fotocamera di sistema con `TakePicture`, selettore con `OpenDocument` per `image/*` e `application/pdf`, avanzamento "pagina n di N", annulla) e il ViewModel condiviso dal grafo `scan`; verificare con test JVM del ViewModel con riconoscitore finto: avanzamento, annullamento senza buoni proposti, nessun buono trovato
+- [x] 4.3 Creare la schermata di revisione per-buono (conferma, correggi, scarta) che riusa la validazione del form e salva tramite `VoucherRepository`; verificare con test JVM e repository finto: conferma dopo correzione, scarto, PIN duplicato, uscita senza conferma
+- [x] 4.4 Mostrare il PIN in chiaro nella revisione con `FLAG_SECURE` applicato con `DisposableEffect` e tolto all'uscita; verificare sul dispositivo che lo screenshot e l'anteprima nelle recenti non mostrino il PIN
+- [ ] 4.5 Eseguire le verifiche manuali sul dispositivo dei task 4.1-4.4, spuntati senza essere state eseguite: scelta tra manuale e documento dal pulsante +, fotocamera di sistema, selettore di immagini e di PDF, avanzamento e annullamento, revisione con evidenziazione dei campi corretti dall'OCR, screenshot e anteprima nelle recenti senza PIN
 
 ## 5. Residuo dalla ricevuta
 

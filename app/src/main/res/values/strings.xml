@@ -70,4 +70,35 @@
     <string name="code_title">Codice del buono</string>
     <string name="code_barcode_description">Codice a barre del PIN</string>
     <string name="code_experimental">Codice a barre sperimentale: se la colonnina non lo legge, il PIN si può sempre digitare.</string>
+
+    <!-- Add menu -->
+    <string name="add_manual">Inserisci a mano</string>
+    <string name="add_photo">Fotografa il buono</string>
+    <string name="add_image">Da un\'immagine</string>
+    <string name="add_pdf">Da un PDF</string>
+
+    <!-- Scan -->
+    <string name="scan_title">Acquisisci da documento</string>
+    <string name="scan_intro">Scegli da dove leggere i buoni. Il riconoscimento avviene sul telefono, senza rete; prima di salvare potrai controllare ogni buono.</string>
+    <string name="scan_reading">Lettura in corso…</string>
+    <string name="scan_page">Pagina %1$d di %2$d</string>
+    <string name="scan_error_protected">Il PDF è protetto da password e non si può leggere.</string>
+    <string name="scan_error_unreadable">Il file non si può leggere. Prova con un\'altra foto o un altro file.</string>
+    <string name="scan_error_no_vouchers">Nessun buono trovato nel documento. Puoi riprovare o inserire il buono a mano.</string>
+    <string name="scan_camera_unavailable">Nessuna app fotocamera disponibile.</string>
+
+    <!-- Review -->
+    <string name="review_title">Controlla i buoni</string>
+    <plurals name="review_intro">
+        <item quantity="one">Trovato %1$d buono. Controlla i campi e confermalo per salvarlo: uscendo senza conferma viene scartato.</item>
+        <item quantity="other">Trovati %1$d buoni. Controlla i campi e conferma quelli da salvare: uscendo, quelli non confermati vengono scartati.</item>
+    </plurals>
+    <string name="review_voucher">Buono %1$d</string>
+    <string name="review_confirm">Conferma</string>
+    <string name="review_discard">Scarta</string>
+    <string name="review_saved">Salvato: %1$s</string>
+    <string name="review_discarded">Scartato</string>
+    <string name="review_corrected">Verifica: letto con correzioni</string>
+    <string name="review_missing">Non riconosciuto: va inserito</string>
+    <string name="review_done">Torna all\'elenco</string>
 </resources>

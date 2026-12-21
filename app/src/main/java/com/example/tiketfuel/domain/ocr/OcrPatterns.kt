@@ -40,13 +40,6 @@ internal object OcrPatterns {
         return s
     }
 
-    fun amountsWithCurrency(line: String): List<Long> =
-        AMOUNT_WITH_CURRENCY.findAll(line).map { m ->
-            val euros = m.groupValues[1].ifEmpty { m.groupValues[3] }
-            val cents = m.groupValues[2].ifEmpty { m.groupValues[4] }
-            euros.toLong() * 100 + cents.toLong()
-        }.toList()
-
     fun amounts(line: String): List<Long> =
         AMOUNT.findAll(line).map { it.groupValues[1].toLong() * 100 + it.groupValues[2].toLong() }.toList()
 
