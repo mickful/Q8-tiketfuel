@@ -4,13 +4,13 @@ Regola per tutti i gruppi: solo PIN, buoni, scontrini e ricevute inventati in te
 
 ## 1. Dipendenze e configurazione
 
-- [ ] 1.1 Aggiungere al catalogo `gradle/libs.versions.toml` e ad `app/build.gradle.kts` ML Kit Text Recognition con modello latino incluso (`com.google.mlkit:text-recognition`) e PdfBox-Android, con versioni compatibili con AGP 8.7.3 e Kotlin 2.0.21; aggiungere le regole R8/keep richieste da PdfBox-Android; verificare che `./gradlew lintDebug testDebugUnitTest assembleDebug` termini con `BUILD SUCCESSFUL`
-- [ ] 1.2 Dichiarare un `FileProvider` nel manifest con `res/xml/file_paths.xml` limitato a `cacheDir/scan/`, senza permesso `CAMERA`; verificare con `aapt dump permissions` (o il manifest unito) che `CAMERA` non compaia
+- [x] 1.1 Aggiungere al catalogo `gradle/libs.versions.toml` e ad `app/build.gradle.kts` ML Kit Text Recognition con modello latino incluso (`com.google.mlkit:text-recognition`) e PdfBox-Android, con versioni compatibili con AGP 8.7.3 e Kotlin 2.0.21; aggiungere le regole R8/keep richieste da PdfBox-Android; verificare che `./gradlew lintDebug testDebugUnitTest assembleDebug` termini con `BUILD SUCCESSFUL`
+- [x] 1.2 Dichiarare un `FileProvider` nel manifest con `res/xml/file_paths.xml` limitato a `cacheDir/scan/`, senza permesso `CAMERA`; verificare con `aapt dump permissions` (o il manifest unito) che `CAMERA` non compaia
 
 ## 2. Parsing dei buoni nel dominio
 
-- [ ] 2.1 Creare in `domain/ocr` `VoucherCandidate` (campi nullable, `toString()` con PIN mascherato) e `VoucherTextParser` con le euristiche di prossimità del design (PIN di 12 cifre apre un buono, importi, date e S/N al PIN più vicino, PIN ripetuto proposto una volta); verificare con test JVM su testi inventati che coprono gli scenari di "Campi riconosciuti" e "Più buoni per documento", e che `toString()` non contenga il PIN
-- [ ] 2.2 Creare `ReceiptTextParser` e la funzione pura `proposeRemaining(currentCents, reading)` (residuo letto, calcolato, incoerente, non disponibile, mai negativo); verificare con test JVM gli scenari di "Residuo dalla ricevuta del distributore" e "Incoerenza della ricevuta"
+- [x] 2.1 Creare in `domain/ocr` `VoucherCandidate` (campi nullable, `toString()` con PIN mascherato) e `VoucherTextParser` con le euristiche di prossimità del design (PIN di 12 cifre apre un buono, importi, date e S/N al PIN più vicino, PIN ripetuto proposto una volta); verificare con test JVM su testi inventati che coprono gli scenari di "Campi riconosciuti" e "Più buoni per documento", e che `toString()` non contenga il PIN
+- [x] 2.2 Creare `ReceiptTextParser` e la funzione pura `proposeRemaining(currentCents, reading)` (residuo letto, calcolato, incoerente, non disponibile, mai negativo); verificare con test JVM gli scenari di "Residuo dalla ricevuta del distributore" e "Incoerenza della ricevuta"
 
 ## 3. Riconoscimento e lettura dei documenti
 

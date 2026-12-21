@@ -36,6 +36,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
@@ -82,6 +83,10 @@ dependencies {
 
     // Barcode generation for the tiketfuel code
     implementation(libs.zxing.core)
+
+    // On-device OCR (bundled Latin model, works offline) and text extraction from PDFs
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.pdfbox.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
