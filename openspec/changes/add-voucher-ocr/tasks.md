@@ -35,8 +35,8 @@ Regola per tutti i gruppi: solo PIN, buoni, scontrini e ricevute inventati in te
 
 ## 6. Documentazione e verifica finale
 
-- [ ] 6.1 Aggiornare `CLAUDE.md`: OCR implementato, package `domain/ocr` e `ui/scan`, nuove route, PIN in chiaro anche nella revisione con `FLAG_SECURE`, `FileProvider` e pulizia di `cacheDir/scan/`; verificare che il testo corrisponda al codice
-- [ ] 6.2 Verificare che `./gradlew lintDebug testDebugUnitTest assembleDebug` termini con `BUILD SUCCESSFUL` e che nel codice non ci siano log (ricerca di `Log.` e `println`)
+- [x] 6.1 Aggiornare `CLAUDE.md`: OCR implementato, package `domain/ocr` e `ui/scan`, nuove route, PIN in chiaro anche nella revisione con `FLAG_SECURE`, `FileProvider` e pulizia di `cacheDir/scan/`; verificare che il testo corrisponda al codice
+- [x] 6.2 Verificare che `./gradlew lintDebug testDebugUnitTest assembleDebug` termini con `BUILD SUCCESSFUL` e che nel codice non ci siano log (ricerca di `Log.` e `println`)
 
 ## Workflow follow-up
 
