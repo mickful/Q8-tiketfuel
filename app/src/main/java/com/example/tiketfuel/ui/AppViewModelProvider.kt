@@ -10,7 +10,8 @@ import com.example.tiketfuel.TiketfuelApplication
 import com.example.tiketfuel.ui.code.VoucherCodeViewModel
 import com.example.tiketfuel.ui.detail.VoucherDetailViewModel
 import com.example.tiketfuel.ui.form.VoucherFormViewModel
-import com.example.tiketfuel.ui.list.VoucherListViewModel
+import com.example.tiketfuel.ui.home.HomeViewModel
+import com.example.tiketfuel.ui.settings.SettingsViewModel
 import com.example.tiketfuel.ui.navigation.Routes
 import com.example.tiketfuel.ui.scan.ReceiptViewModel
 import com.example.tiketfuel.ui.scan.ScanViewModel
@@ -19,7 +20,10 @@ import com.example.tiketfuel.ui.scan.ScanViewModel
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
-            VoucherListViewModel(container().voucherRepository, container().today)
+            HomeViewModel(container().voucherRepository, container().today)
+        }
+        initializer {
+            SettingsViewModel(container().settingsRepository)
         }
         initializer {
             VoucherFormViewModel(

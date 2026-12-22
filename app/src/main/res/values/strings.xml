@@ -79,11 +79,6 @@
     <string name="code_barcode_description">Codice a barre del PIN</string>
     <string name="code_experimental">Codice a barre sperimentale: se la colonnina non lo legge, il PIN si può sempre digitare.</string>
 
-    <!-- Add menu -->
-    <string name="add_manual">Inserisci a mano</string>
-    <string name="add_photo">Fotografa il buono</string>
-    <string name="add_image">Da un\'immagine</string>
-    <string name="add_pdf">Da un PDF</string>
 
     <!-- Scan -->
     <string name="scan_title">Acquisisci da documento</string>
@@ -166,4 +161,75 @@
     <string name="home_phrase_3">Il serbatoio ringrazia</string>
     <string name="home_phrase_4">Ogni litro conta</string>
     <string name="home_phrase_5">Strada libera</string>
+    <!-- Home -->
+    <string name="home_settings">Impostazioni</string>
+    <plurals name="home_total">
+        <item quantity="one">Hai %1$s € in %2$d buono</item>
+        <item quantity="other">Hai %1$s € in %2$d buoni</item>
+    </plurals>
+    <string name="home_total_none">Nessun buono utilizzabile</string>
+    <string name="home_card_today">Usa prima questo · scade oggi</string>
+    <plurals name="home_card_expires">
+        <item quantity="one">Usa prima questo · scade tra %1$d giorno</item>
+        <item quantity="other">Usa prima questo · scade tra %1$d giorni</item>
+    </plurals>
+    <string name="home_card_pin_value">%1$s · buono da %2$s</string>
+    <string name="home_card_empty_title">Nessun buono da usare</string>
+    <string name="home_card_empty_body">Aggiungi un buono e lo trovi qui, pronto per il rifornimento.</string>
+    <string name="home_all_vouchers">Tutti i buoni</string>
+    <string name="home_row_value">da %1$s</string>
+    <string name="home_row_pin_expires">%1$s · scade %2$s</string>
+    <string name="home_row_description">Buono da %1$s, residuo %2$s, scade il %3$s, %4$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_color">Colore</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_color_description">Colore %1$s</string>
+    <string name="accent_giallo">Giallo</string>
+    <string name="accent_salvia">Salvia</string>
+    <string name="accent_azzurro">Azzurro</string>
+    <string name="accent_corallo">Corallo</string>
+    <string name="accent_lilla">Lilla</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+
+    <!-- Choose screens -->
+    <string name="close">Chiudi</string>
+    <string name="add_choose_title">Nuovo buono.\nDa dove lo prendo?</string>
+    <string name="add_choose_subtitle">Il riconoscimento avviene sul telefono, senza rete.</string>
+    <string name="choose_photo">Fotografa il buono</string>
+    <string name="choose_photo_sub">Anche più buoni insieme</string>
+    <string name="choose_image">Da immagine</string>
+    <string name="choose_image_sub">Foto o screenshot salvato</string>
+    <string name="choose_pdf">Da PDF</string>
+    <string name="choose_pdf_sub">Anche con più pagine</string>
+    <string name="choose_manual">A mano</string>
+    <string name="choose_manual_sub">Scrivo PIN e scadenza</string>
+    <string name="remaining_choose_title">Quanto è rimasto\nsul buono?</string>
+    <string name="remaining_choose_subtitle">%1$s · prima %2$s</string>
+    <string name="remaining_receipt">Fotografa la ricevuta</string>
+    <string name="remaining_receipt_sub">Leggo io il residuo</string>
+    <string name="remaining_manual">Scrivo il residuo</string>
+    <string name="remaining_manual_sub">Inserisci il nuovo importo</string>
+
+    <!-- Detail (Rifornimento) -->
+    <string name="detail_more">Altre azioni</string>
+    <string name="detail_title_line">Buono da %1$s · %2$s</string>
+    <plurals name="detail_expires_in">
+        <item quantity="one">Scade il %1$s · tra %2$d giorno</item>
+        <item quantity="other">Scade il %1$s · tra %2$d giorni</item>
+    </plurals>
+    <string name="detail_expires_today">Scade oggi · %1$s</string>
+    <string name="detail_expired_on">Scaduto il %1$s</string>
+    <string name="detail_exhausted_expires">Esaurito · scade il %1$s</string>
+    <string name="detail_code_button">Codice</string>
+    <string name="detail_remaining_button">Residuo</string>
+    <string name="detail_progress_description">Residuo %1$s su %2$s</string>
+    <string name="detail_details_title">Dettagli</string>
+
+    <!-- Code: bottom -->
+    <string name="code_after">Finito il rifornimento?</string>
+    <string name="code_update_remaining">Aggiorna il residuo</string>
 </resources>

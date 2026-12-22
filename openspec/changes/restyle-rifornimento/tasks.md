@@ -14,14 +14,14 @@
 
 ## 3. Schermate
 
-- [ ] 3.1 Home: totale, messaggio a rotazione con dissolvenza (diverso dal precedente), card del buono suggerito, pannello "Tutti i buoni" con filtri, icone impostazioni e "+"
-- [ ] 3.2 Impostazioni: scelta dell'accento (5 campioni) e del tema Sistema / Chiaro / Scuro
-- [ ] 3.3 Schermata "Aggiungi buono" (foto, immagine, PDF, a mano) al posto del menu del "+"
-- [ ] 3.4 Schermata "Quanto è rimasto?" (ricevuta, a mano) al posto del menu "Aggiorna residuo"
-- [ ] 3.5 Dettaglio: residuo con barra, scadenza in giorni, pulsanti Codice / Residuo, menu "⋯" Modifica / Elimina, pannello Utilizzi
-- [ ] 3.6 Codice: invariato nei colori, pulsante "Aggiorna il residuo" in fondo
-- [ ] 3.7 Form, acquisizione, revisione: nuovo tema e icone, layout invariato; nessuna emoji rimasta
-- [ ] 3.8 Navigazione: `home`, `settings`, `remaining/{id}`, `add/choose`; aggiornare CLAUDE.md
+- [x] 3.1 Home: totale, messaggio a rotazione con dissolvenza (diverso dal precedente), card del buono suggerito, pannello "Tutti i buoni" con filtri, icone impostazioni e "+"
+- [x] 3.2 Impostazioni: scelta dell'accento (5 campioni) e del tema Sistema / Chiaro / Scuro
+- [x] 3.3 Schermata "Aggiungi buono" (foto, immagine, PDF, a mano) al posto del menu del "+"
+- [x] 3.4 Schermata "Quanto è rimasto?" (ricevuta, a mano) al posto del menu "Aggiorna residuo"
+- [x] 3.5 Dettaglio: residuo con barra, scadenza in giorni, pulsanti Codice / Residuo, menu "⋯" Modifica / Elimina, pannello Utilizzi
+- [x] 3.6 Codice: invariato nei colori, pulsante "Aggiorna il residuo" in fondo
+- [x] 3.7 Form, acquisizione, revisione: nuovo tema e icone, layout invariato; nessuna emoji rimasta
+- [x] 3.8 Navigazione: `home`, `settings`, `remaining/{id}`, `add/choose`; aggiornare CLAUDE.md
 
 ## 4. Verifica
 

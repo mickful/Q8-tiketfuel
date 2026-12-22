@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -42,15 +40,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tiketfuel.R
+import com.example.tiketfuel.ui.common.ActionButton
 import com.example.tiketfuel.ui.common.SecureWindow
+import com.example.tiketfuel.ui.icons.Lucide
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VoucherCodeScreen(
     viewModel: VoucherCodeViewModel,
     onBack: () -> Unit,
+    onUpdateRemaining: (Long) -> Unit,
 ) {
-    //TEMP SecureWindow(keepScreenOn = true)
+    SecureWindow(keepScreenOn = true)
     LightSystemBars()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -69,7 +70,7 @@ fun VoucherCodeScreen(
                 title = { Text(stringResource(R.string.code_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Lucide.ChevronLeft, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -101,6 +102,21 @@ fun VoucherCodeScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = CodeScreenText,
                     textAlign = TextAlign.Center,
+                )
+                Text(
+                    stringResource(R.string.code_after),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CodeScreenText,
+                    textAlign = TextAlign.Center,
+                )
+                // Black on white like the rest of the screen, whatever the accent color.
+                ActionButton(
+                    text = stringResource(R.string.code_update_remaining),
+                    icon = Lucide.Fuel,
+                    onClick = { onUpdateRemaining(s.voucherId) },
+                    container = CodeScreenText,
+                    content = CodeScreenBackground,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

@@ -1,59 +1,48 @@
 package com.example.tiketfuel.ui.detail
 
 import android.content.res.Configuration
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,15 +52,23 @@ import com.example.tiketfuel.data.db.MovementKind
 import com.example.tiketfuel.data.db.VoucherMovement
 import com.example.tiketfuel.domain.Money
 import com.example.tiketfuel.domain.VoucherStatus
-import com.example.tiketfuel.ui.common.amountErrorText
+import com.example.tiketfuel.ui.common.ActionButton
+import com.example.tiketfuel.ui.common.BackButton
+import com.example.tiketfuel.ui.common.IconTile
+import com.example.tiketfuel.ui.common.RoundIconButton
+import com.example.tiketfuel.ui.common.TRANSLUCENT_ALPHA
 import com.example.tiketfuel.ui.common.euro
 import com.example.tiketfuel.ui.common.formatDate
-import com.example.tiketfuel.ui.common.perforation
-import com.example.tiketfuel.ui.common.statusLabel
-import com.example.tiketfuel.ui.theme.TiketfuelTheme
+import com.example.tiketfuel.ui.common.formatDateLong
+import com.example.tiketfuel.ui.common.shortPin
+import com.example.tiketfuel.ui.icons.Lucide
+import com.example.tiketfuel.ui.theme.HugeAmountStyle
 import com.example.tiketfuel.ui.theme.amountStyle
+import com.example.tiketfuel.ui.theme.PanelTopShape
+import com.example.tiketfuel.ui.theme.TiketfuelTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 @Composable
@@ -80,7 +77,7 @@ fun VoucherDetailScreen(
     onBack: () -> Unit,
     onShowCode: (Long) -> Unit,
     onEdit: (Long) -> Unit,
-    onReceipt: (Long) -> Unit,
+    onRemaining: (Long) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshToday() }
@@ -90,11 +87,7 @@ fun VoucherDetailScreen(
         onBack = onBack,
         onShowCode = onShowCode,
         onEdit = onEdit,
-        onReceipt = onReceipt,
-        onStartRemainingEdit = viewModel::startRemainingEdit,
-        onRemainingInput = viewModel::onRemainingInput,
-        onSaveRemaining = viewModel::saveRemaining,
-        onCancelRemainingEdit = viewModel::cancelRemainingEdit,
+        onRemaining = onRemaining,
         onRequestDelete = viewModel::requestDelete,
         onConfirmDelete = viewModel::confirmDelete,
         onCancelDelete = viewModel::cancelDelete,
@@ -107,96 +100,38 @@ fun VoucherDetailContent(
     onBack: () -> Unit = {},
     onShowCode: (Long) -> Unit = {},
     onEdit: (Long) -> Unit = {},
-    onReceipt: (Long) -> Unit = {},
-    onStartRemainingEdit: () -> Unit = {},
-    onRemainingInput: (String) -> Unit = {},
-    onSaveRemaining: () -> Unit = {},
-    onCancelRemainingEdit: () -> Unit = {},
+    onRemaining: (Long) -> Unit = {},
     onRequestDelete: () -> Unit = {},
     onConfirmDelete: () -> Unit = {},
     onCancelDelete: () -> Unit = {},
 ) {
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+    val palette = TiketfuelTheme.palette
+    Scaffold(containerColor = palette.background) { padding ->
         val details = state.details
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            BackButton(onBack, Modifier.padding(start = 20.dp, top = 12.dp, bottom = 8.dp))
-            when {
-                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+            val panelMinHeight = (maxHeight - 300.dp).coerceAtLeast(160.dp)
+            Column(Modifier.fillMaxSize()) {
+                when {
+                    state.isLoading -> {
+                        BackButton(onBack, Modifier.padding(start = 12.dp, top = 8.dp))
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    }
 
-                details == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    if (state.notFound) Text(stringResource(R.string.voucher_not_found))
-                }
-
-                else -> Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    VoucherCard(details)
-                    HistorySection(state.movements, state.today)
-
-                    PillButton(
-                        text = stringResource(R.string.detail_show_code),
-                        filled = true,
-                        onClick = { onShowCode(details.id) },
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    // One button, two ways to update the remaining credit.
-                    var updateMenuOpen by remember { mutableStateOf(false) }
-                    Box {
-                        PillButton(
-                            text = stringResource(R.string.detail_update_remaining),
-                            filled = false,
-                            onClick = { updateMenuOpen = true },
-                        )
-                        DropdownMenu(expanded = updateMenuOpen, onDismissRequest = { updateMenuOpen = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.detail_receipt)) },
-                                onClick = { updateMenuOpen = false; onReceipt(details.id) },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.detail_remaining_manual)) },
-                                onClick = { updateMenuOpen = false; onStartRemainingEdit() },
-                            )
+                    details == null -> {
+                        BackButton(onBack, Modifier.padding(start = 12.dp, top = 8.dp))
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            if (state.notFound) Text(stringResource(R.string.voucher_not_found), color = palette.onBackground)
                         }
                     }
-                    PillButton(
-                        text = stringResource(R.string.detail_edit),
-                        filled = false,
-                        onClick = { onEdit(details.id) },
-                    )
-                    PillButton(
-                        text = stringResource(R.string.detail_delete),
-                        filled = false,
-                        contentColor = MaterialTheme.colorScheme.error,
-                        onClick = onRequestDelete,
-                    )
+
+                    else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                        TopRow(details.id, onBack, onEdit, onRequestDelete)
+                        Hero(details, state.today, onShowCode, onRemaining)
+                        Spacer(Modifier.height(24.dp))
+                        UsagePanel(details, state.movements, state.today, panelMinHeight)
+                    }
                 }
             }
-        }
-
-        val edit = state.remainingEdit
-        if (edit != null && details != null) {
-            AlertDialog(
-                onDismissRequest = onCancelRemainingEdit,
-                title = { Text(stringResource(R.string.detail_remaining_title)) },
-                text = {
-                    OutlinedTextField(
-                        value = edit.input,
-                        onValueChange = onRemainingInput,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        isError = edit.error != null,
-                        supportingText = edit.error?.let { { Text(amountErrorText(it, details.valueCents)) } },
-                        singleLine = true,
-                    )
-                },
-                confirmButton = { TextButton(onClick = onSaveRemaining) { Text(stringResource(R.string.save)) } },
-                dismissButton = { TextButton(onClick = onCancelRemainingEdit) { Text(stringResource(R.string.cancel)) } },
-            )
         }
 
         if (state.confirmingDelete && details != null) {
@@ -217,102 +152,135 @@ fun VoucherDetailContent(
     }
 }
 
-/** Round back button, 48dp. */
+/** Back on the left, "..." with Modifica / Elimina on the right. */
 @Composable
-private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val label = stringResource(R.string.back)
-    Box(
-        modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClickLabel = label, role = Role.Button, onClick = onBack),
-        contentAlignment = Alignment.Center,
+private fun TopRow(id: Long, onBack: () -> Unit, onEdit: (Long) -> Unit, onDelete: () -> Unit) {
+    val palette = TiketfuelTheme.palette
+    var menuOpen by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = label, tint = MaterialTheme.colorScheme.onSurface)
+        BackButton(onBack)
+        Spacer(Modifier.weight(1f))
+        Box {
+            RoundIconButton(
+                icon = Lucide.MoreHorizontal,
+                contentDescription = stringResource(R.string.detail_more),
+                onClick = { menuOpen = true },
+                container = palette.onBackground.copy(alpha = TRANSLUCENT_ALPHA),
+                content = palette.onBackground,
+            )
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.detail_edit)) },
+                    onClick = { menuOpen = false; onEdit(id) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.detail_delete), color = MaterialTheme.colorScheme.error) },
+                    onClick = { menuOpen = false; onDelete() },
+                )
+            }
+        }
     }
 }
 
-/**
- * One card: accent top (face value, status, remaining), horizontal perforation, 2-column grid.
- * The bottom part is a Column of sections after the grid, so more sections can be appended.
- */
+/** Title line, huge remaining credit, progress bar, expiry and the two main buttons. */
 @Composable
-private fun VoucherCard(details: VoucherDetails) {
-    val colors = TiketfuelTheme.statusColors
-    val onAccent = MaterialTheme.colorScheme.onPrimary
-    var topHeightPx by remember { mutableIntStateOf(0) }
+private fun Hero(details: VoucherDetails, today: LocalDate, onShowCode: (Long) -> Unit, onRemaining: (Long) -> Unit) {
+    val palette = TiketfuelTheme.palette
     val whole = if (details.valueCents % 100 == 0L) (details.valueCents / 100).toString() else Money.format(details.valueCents)
-    val statusText = statusLabel(details.status)
-    val description = stringResource(
-        R.string.detail_card_description,
-        euro(details.valueCents),
-        euro(details.remainingCents),
-        formatDate(details.expiresOn),
-        statusText,
-    )
-    // 56sp: Android scales large sizes less than small ones, so no extra cap is needed at 1.3x.
-    val amountSize = 56.sp
+    val progressText = stringResource(R.string.detail_progress_description, euro(details.remainingCents), euro(details.valueCents))
+    val fraction = if (details.valueCents > 0) (details.remainingCents.toFloat() / details.valueCents).coerceIn(0f, 1f) else 0f
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.detail_title_line, stringResource(R.string.amount_eur, whole), shortPin(details.maskedPin)),
+            style = MaterialTheme.typography.labelLarge,
+            color = palette.onBackground,
+        )
+        Text(
+            euro(details.remainingCents),
+            style = HugeAmountStyle,
+            color = palette.onBackground,
+            maxLines = 1,
+            softWrap = false,
+        )
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(10.dp)
+                .clip(CircleShape)
+                .background(palette.onBackground.copy(alpha = 0.18f))
+                .semantics { contentDescription = progressText },
+        ) {
+            Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).clip(CircleShape).background(palette.onBackground))
+        }
+        Text(
+            expiryText(details, today),
+            style = MaterialTheme.typography.bodyMedium,
+            color = palette.onBackground,
+        )
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ActionButton(
+                text = stringResource(R.string.detail_code_button),
+                icon = Lucide.Barcode,
+                iconTint = palette.cardButton,
+                onClick = { onShowCode(details.id) },
+                container = palette.card,
+                content = palette.onCard,
+                modifier = Modifier.weight(1f),
+            )
+            ActionButton(
+                text = stringResource(R.string.detail_remaining_button),
+                icon = Lucide.Fuel,
+                onClick = { onRemaining(details.id) },
+                container = palette.onBackground.copy(alpha = TRANSLUCENT_ALPHA),
+                content = palette.onBackground,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
 
+/** "Scade il 31 maggio 2027 · tra N giorni", or the status in words once expired or used up. */
+@Composable
+private fun expiryText(details: VoucherDetails, today: LocalDate): String {
+    val date = formatDateLong(details.expiresOn)
+    val days = ChronoUnit.DAYS.between(today, details.expiresOn).toInt()
+    return when {
+        details.status == VoucherStatus.EXPIRED -> stringResource(R.string.detail_expired_on, date)
+        details.status == VoucherStatus.EXHAUSTED -> stringResource(R.string.detail_exhausted_expires, date)
+        days <= 0 -> stringResource(R.string.detail_expires_today, date)
+        else -> pluralStringResource(R.plurals.detail_expires_in, days, date, days)
+    }
+}
+
+/** White panel: the "Utilizzi" history, then the optional S/N and purchase date. */
+@Composable
+private fun UsagePanel(details: VoucherDetails, movements: List<VoucherMovement>, today: LocalDate, minHeight: Dp) {
+    val palette = TiketfuelTheme.palette
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surface)
-            .perforation(with(LocalDensity.current) { topHeightPx.toDp() }, colors.punch, vertical = false),
+            .heightIn(min = minHeight)
+            .clip(PanelTopShape)
+            .background(palette.surface)
+            .navigationBarsPadding()
+            .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 24.dp),
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.primary)
-                .onSizeChanged { topHeightPx = it.height }
-                .semantics(mergeDescendants = true) { contentDescription = description }
-                .padding(horizontal = 24.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.detail_card_title, stringResource(R.string.amount_eur, whole)),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = onAccent,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    statusText.uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.sp,
-                    color = onAccent,
-                )
-            }
+        HistorySection(movements, today)
+        if (details.serialNumber != null || details.purchasedOn != null) {
+            Spacer(Modifier.height(16.dp))
             Text(
-                euro(details.remainingCents),
-                style = amountStyle(MaterialTheme.typography.displayMedium.copy(fontSize = amountSize, lineHeight = amountSize * 1.1f)),
-                color = onAccent,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Clip,
+                stringResource(R.string.detail_details_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = palette.text,
             )
-            Text(
-                stringResource(R.string.detail_remaining_expires, formatDate(details.expiresOn)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = onAccent,
-            )
-        }
-        // Bottom part: a Column of sections, grid first.
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            val empty = stringResource(R.string.detail_empty_value)
-            Row(Modifier.fillMaxWidth()) {
-                GridCell(stringResource(R.string.detail_pin), details.maskedPin, Modifier.weight(1f))
-                GridCell(stringResource(R.string.detail_value), euro(details.valueCents), Modifier.weight(1f))
-            }
-            Row(Modifier.fillMaxWidth()) {
-                GridCell(stringResource(R.string.detail_serial), details.serialNumber ?: empty, Modifier.weight(1f))
-                GridCell(
-                    stringResource(R.string.detail_purchased_short),
-                    details.purchasedOn?.let { formatDate(it) } ?: empty,
-                    Modifier.weight(1f),
-                )
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                details.serialNumber?.let { GridCell(stringResource(R.string.detail_serial), it, Modifier.weight(1f)) }
+                details.purchasedOn?.let {
+                    GridCell(stringResource(R.string.detail_purchased_short), formatDate(it), Modifier.weight(1f))
+                }
             }
         }
     }
@@ -329,20 +297,13 @@ private val shortDayYearFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Lo
 private fun HistorySection(movements: List<VoucherMovement>, today: LocalDate) {
     var showAll by remember { mutableStateOf(false) }
     val shown = if (showAll) movements else movements.take(HISTORY_LIMIT)
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.history_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = 4.dp),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
         )
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.large)
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-        ) {
+        Column(Modifier.fillMaxWidth()) {
             if (movements.isEmpty()) {
                 Text(
                     stringResource(R.string.history_empty),
@@ -392,6 +353,15 @@ private fun MovementRow(movement: VoucherMovement, today: LocalDate) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        IconTile(
+            when (movement.kind) {
+                MovementKind.RECEIPT -> Lucide.Receipt
+                MovementKind.MANUAL, MovementKind.EDITED -> Lucide.Pencil
+                MovementKind.ADDED -> Lucide.Plus
+            },
+            container = TiketfuelTheme.palette.line,
+            content = TiketfuelTheme.palette.text,
+        )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 stringResource(R.string.history_row_label, day, label),
@@ -435,42 +405,6 @@ private fun GridCell(label: String, value: String, modifier: Modifier = Modifier
     Column(modifier.padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-    }
-}
-
-/** Pill button at least 56dp tall: filled uses the high-contrast pill colors, otherwise surface with a border. */
-@Composable
-private fun PillButton(
-    text: String,
-    filled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    contentColor: Color = Color.Unspecified,
-) {
-    val colors = TiketfuelTheme.statusColors
-    val background = if (filled) colors.pillSelected else MaterialTheme.colorScheme.surface
-    val content = when {
-        filled -> colors.onPillSelected
-        contentColor != Color.Unspecified -> contentColor
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(CircleShape)
-            .background(background)
-            .then(if (filled) Modifier else Modifier.border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), CircleShape))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = content,
-        )
     }
 }
 

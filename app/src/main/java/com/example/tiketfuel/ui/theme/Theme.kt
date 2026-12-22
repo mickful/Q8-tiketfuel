@@ -51,6 +51,10 @@ val LocalStatusColors = staticCompositionLocalOf { statusColorsOf(paletteOf(Acce
 object TiketfuelTheme {
     val statusColors: StatusColors
         @Composable @ReadOnlyComposable get() = LocalStatusColors.current
+
+    /** Every color of the app: screens read them from here instead of hard-coding them. */
+    val palette: TiketfuelPalette
+        @Composable @ReadOnlyComposable get() = LocalStatusColors.current.palette
 }
 
 private fun TiketfuelPalette.toColorScheme(): ColorScheme {
@@ -116,9 +120,9 @@ fun TiketfuelTheme(
     }
 }
 
-/** Top bar that blends with the page instead of using the card color. */
+/** Top bar of the form and scan screens, which sit on a panel-colored page: it blends with it. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun tiketfuelTopBarColors() = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-    containerColor = MaterialTheme.colorScheme.background,
+    containerColor = MaterialTheme.colorScheme.surface,
 )

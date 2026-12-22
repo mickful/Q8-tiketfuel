@@ -18,7 +18,7 @@ private fun sora(weight: Int) = Font(
     variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
 )
 
-/** Plus Jakarta Sans (OFL), bundled as one variable font: no download at runtime. */
+/** Sora (OFL), bundled as one variable font: no download at runtime. */
 val Sora = FontFamily(sora(400), sora(500), sora(600), sora(700), sora(800))
 
 private val base = Typography()
@@ -55,5 +55,24 @@ val CodePinStyle = TextStyle(
     fontWeight = FontWeight.ExtraBold,
     fontSize = 32.sp,
     lineHeight = 40.sp,
+    fontFeatureSettings = "tnum",
+)
+
+/** Big rotating message on the home and the titles of the choose screens: Sora 800, tight. */
+val HeroStyle = TextStyle(
+    fontFamily = Sora,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 34.sp,
+    lineHeight = 38.sp,
+    letterSpacing = (-0.03).em,
+)
+
+/** Huge remaining credit on the detail. */
+val HugeAmountStyle = TextStyle(
+    fontFamily = Sora,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 56.sp,
+    lineHeight = 62.sp,
+    letterSpacing = (-0.03).em,
     fontFeatureSettings = "tnum",
 )

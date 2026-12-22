@@ -13,7 +13,7 @@ sealed interface VoucherCodeUiState {
     data object Loading : VoucherCodeUiState
     data object NotFound : VoucherCodeUiState
     /** [pin] prints masked: the clear PIN is read explicitly through [VoucherPin.formatted]. */
-    data class Ready(val pin: VoucherPin) : VoucherCodeUiState
+    data class Ready(val voucherId: Long, val pin: VoucherPin) : VoucherCodeUiState
 }
 
 /**
@@ -23,6 +23,6 @@ sealed interface VoucherCodeUiState {
 class VoucherCodeViewModel(repository: VoucherRepository, voucherId: Long) : ViewModel() {
 
     val uiState: StateFlow<VoucherCodeUiState> = repository.observe(voucherId)
-        .map { voucher -> if (voucher == null) VoucherCodeUiState.NotFound else VoucherCodeUiState.Ready(voucher.pin) }
+        .map { voucher -> if (voucher == null) VoucherCodeUiState.NotFound else VoucherCodeUiState.Ready(voucher.id, voucher.pin) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VoucherCodeUiState.Loading)
 }
