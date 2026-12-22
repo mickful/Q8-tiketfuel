@@ -2,7 +2,9 @@ package com.example.tiketfuel.ui.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.tiketfuel.data.RemainingSource
 import com.example.tiketfuel.data.VoucherRepository
+import com.example.tiketfuel.data.db.VoucherMovement
 import com.example.tiketfuel.domain.AmountCheck
 import com.example.tiketfuel.domain.AmountError
 import com.example.tiketfuel.domain.Money
@@ -35,6 +37,10 @@ data class RemainingEdit(val input: String, val error: AmountError? = null)
 data class VoucherDetailUiState(
     val isLoading: Boolean = true,
     val details: VoucherDetails? = null,
+    /** History of the voucher ("Utilizzi"), most recent first. */
+    val movements: List<VoucherMovement> = emptyList(),
+    /** The current day, to show the year only for dates of other years. */
+    val today: LocalDate = LocalDate.now(),
     /** Non-null while the "update remaining" dialog is open. */
     val remainingEdit: RemainingEdit? = null,
     val confirmingDelete: Boolean = false,
@@ -60,7 +66,12 @@ class VoucherDetailViewModel(
     private val localUi = MutableStateFlow(LocalUi())
 
     val uiState: StateFlow<VoucherDetailUiState> =
-        combine(repository.observe(voucherId), currentDay, localUi) { voucher, day, ui ->
+        combine(
+            repository.observe(voucherId),
+            repository.observeMovements(voucherId),
+            currentDay,
+            localUi,
+        ) { voucher, movements, day, ui ->
             VoucherDetailUiState(
                 isLoading = false,
                 details = voucher?.let {
@@ -75,6 +86,8 @@ class VoucherDetailViewModel(
                         purchasedOn = it.purchasedOn,
                     )
                 },
+                movements = movements,
+                today = day,
                 remainingEdit = ui.remainingEdit,
                 confirmingDelete = ui.confirmingDelete,
                 deleted = ui.deleted,
@@ -101,7 +114,7 @@ class VoucherDetailViewModel(
         when (val check = checkRemaining(edit.input, details.valueCents)) {
             is AmountCheck.Invalid -> localUi.update { it.copy(remainingEdit = edit.copy(error = check.error)) }
             is AmountCheck.Ok -> viewModelScope.launch {
-                repository.updateRemaining(voucherId, check.cents)
+                repository.updateRemaining(voucherId, check.cents, RemainingSource.MANUAL)
                 localUi.update { it.copy(remainingEdit = null) }
             }
         }

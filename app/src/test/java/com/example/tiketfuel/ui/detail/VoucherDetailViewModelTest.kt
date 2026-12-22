@@ -1,5 +1,6 @@
 package com.example.tiketfuel.ui.detail
 
+import com.example.tiketfuel.data.db.MovementKind
 import com.example.tiketfuel.domain.AmountError
 import com.example.tiketfuel.domain.VoucherStatus
 import com.example.tiketfuel.testing.FakeVoucherRepository
@@ -109,5 +110,27 @@ class VoucherDetailViewModelTest {
     fun `missing voucher is reported as not found`() = runTest {
         val viewModel = detailOf(FakeVoucherRepository(), id = 99)
         assertTrue(viewModel.uiState.value.notFound)
+    }
+
+    @Test
+    fun `history is empty for a voucher without movements`() = runTest {
+        val viewModel = detailOf(FakeVoucherRepository(listOf(voucher(id = 1))))
+        assertTrue(viewModel.uiState.value.movements.isEmpty())
+    }
+
+    @Test
+    fun `a new remaining shows its movement on top`() = runTest {
+        val repository = FakeVoucherRepository(listOf(voucher(id = 1, valueCents = 5000)))
+        val viewModel = detailOf(repository)
+
+        viewModel.startRemainingEdit()
+        viewModel.onRemainingInput("32,40")
+        viewModel.saveRemaining()
+
+        val movements = viewModel.uiState.value.movements
+        assertEquals(1, movements.size)
+        assertEquals(MovementKind.MANUAL, movements.first().kind)
+        assertEquals(-1760L, movements.first().amountCents)
+        assertEquals(today, viewModel.uiState.value.today)
     }
 }
