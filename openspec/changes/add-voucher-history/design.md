@@ -44,7 +44,7 @@ Il repository riceve `TiketfuelDatabase` (per la transazione) e `today`/clock da
 `@ForeignKey(entity = Voucher::class, parentColumns = ["id"], childColumns = ["voucherId"], onDelete = CASCADE)`. Room abilita `foreign_keys` sulle connessioni che apre, quindi `deleteById` elimina anche i movimenti; un test del repository lo verifica.
 
 ### 4. UI "Utilizzi"
-`VoucherDetailViewModel` combina `observe(id)` e `observeMovements(id)` nello stato. La sezione sotto la card mostra righe `data · etichetta` a sinistra e importo a destra (`Money`, segno `−`/`+`, `amountStyle`), colori da `MaterialTheme.colorScheme`/`TiketfuelTheme`, testi in `strings.xml`. Data breve italiana ("21 dic"; con l'anno se diverso dall'anno corrente). Righe `EDITED`: vedi Open Questions. `@Preview` chiara e scura con movimenti inventati e con lista vuota.
+`VoucherDetailViewModel` combina `observe(id)` e `observeMovements(id)` nello stato. La sezione sotto la card mostra righe `data · etichetta` a sinistra e importo a destra (`Money`, segno `−`/`+`, `amountStyle`), colori da `MaterialTheme.colorScheme`/`TiketfuelTheme`, testi in `strings.xml`. Data breve italiana ("21 dic"; con l'anno se diverso dall'anno corrente). Righe `EDITED`: "campo vecchio → nuovo" (decisione 3). Ultimi 5 movimenti e "Mostra tutti" (decisione 2). `@Preview` chiara e scura con movimenti inventati e con lista vuota.
 
 ## Migration
 
@@ -63,11 +63,11 @@ Il repository riceve `TiketfuelDatabase` (per la transazione) e `today`/clock da
 - [Storico con dati sensibili] → nessuna colonna testo; PIN mai passato alla creazione del movimento; esclusione dal backup già attiva sull'intero DB.
 - [Ordinamento per data di acquisto nel passato] → il movimento "Aggiunto" con data d'acquisto può risultare dopo movimenti successivi solo se la data d'acquisto è futura; il form la limita, quindi l'ordine resta corretto.
 
-## Open Questions
+## Decisioni dell'utente
 
-Le specs adottano già le raccomandazioni; se l'utente sceglie diversamente si aggiornano specs e task prima dell'implementazione.
+Tutte le raccomandazioni sono state accettate:
 
-1. **Nessun movimento.** (a) messaggio "Nessun movimento registrato"; (b) sezione nascosta. **Raccomandazione: (a)**, rende chiaro che lo storico esiste e spiega i buoni vecchi.
-2. **Quanti movimenti mostrare.** (a) tutti; (b) ultimi 5 con "Mostra tutti". **Raccomandazione: (b)**: un buono ha di solito pochi movimenti, ma con 5 la card resta visibile senza scorrere; "Mostra tutti" espande sul posto, senza nuova schermata. (Le specs oggi richiedono solo l'ordine; il limite si aggiunge come scenario se approvato.)
-3. **Riga "Modificato" con vecchio→nuovo.** (a) solo "Modificato · scadenza"; (b) "Modificato · scadenza 16/12/2028 → 18/12/2028" e "valore 50,00 → 100,00 €". **Raccomandazione: (b)**, i valori sono già salvati e aiutano a capire la correzione; non contengono il PIN.
-4. **Ordinamento.** (a) più recente in alto; (b) cronologico. **Raccomandazione: (a)**, l'ultimo rifornimento è l'informazione più cercata.
+1. **Nessun movimento:** messaggio "Nessun movimento registrato" (la sezione non si nasconde).
+2. **Quanti movimenti mostrare:** gli ultimi 5 e un pulsante "Mostra tutti" che espande l'elenco sul posto, senza nuova schermata.
+3. **Riga "Modificato":** mostra vecchio → nuovo, per esempio "scadenza 16/12/2028 → 18/12/2028" e "valore 50,00 € → 100,00 €"; i valori non contengono il PIN.
+4. **Ordinamento:** il più recente in alto.

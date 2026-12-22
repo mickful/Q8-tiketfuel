@@ -17,7 +17,7 @@ Regola per tutti i gruppi: solo PIN, buoni e ricevute inventati in test, antepri
 ## 3. Sezione Utilizzi
 
 - [ ] 3.1 Esporre i movimenti nello stato di `VoucherDetailViewModel`; verificare con test JVM (ordine, aggiornamento dopo un nuovo residuo, lista vuota)
-- [ ] 3.2 Aggiungere in `VoucherDetailScreen` la sezione "Utilizzi" sotto la card (data breve, etichette "Aggiunto"/"Da ricevuta"/"A mano"/"Modificato", importo con segno via `Money`, messaggio "Nessun movimento registrato", eventuale limite e "Mostra tutti" secondo le Open Questions), stringhe in `strings.xml`, colori e testi solo dal tema; `@Preview` chiara e scura con movimenti inventati e vuota; verificare con `assembleDebug` e ricerca di colori/dimensioni fissi
+- [ ] 3.2 Aggiungere in `VoucherDetailScreen` la sezione "Utilizzi" sotto la card (data breve, etichette "Aggiunto"/"Da ricevuta"/"A mano"/"Modificato", importo con segno via `Money`, messaggio "Nessun movimento registrato", ultimi 5 movimenti con "Mostra tutti", righe "Modificato" con vecchio → nuovo), stringhe in `strings.xml`, colori e testi solo dal tema; `@Preview` chiara e scura con movimenti inventati e vuota; verificare con `assembleDebug` e ricerca di colori/dimensioni fissi
 - [ ] 3.3 Verificare sull'emulatore `emulator-5554`: installazione sopra la versione con schema 1 e buoni inventati (buoni conservati, "Nessun movimento registrato"), aggiunta, residuo a mano e da ricevuta, modifica di scadenza e valore, eliminazione, modalità chiara e scura
 
 ## 4. Chiusura

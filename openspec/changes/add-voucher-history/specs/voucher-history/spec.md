@@ -77,6 +77,28 @@ Il dettaglio di un buono MUST mostrare sotto la card una sezione "Utilizzi" con 
 - **WHEN** l'utente conferma un nuovo residuo dal dettaglio
 - **THEN** la sezione "Utilizzi" mostra subito il nuovo movimento in cima
 
+### Requirement: Elenco limitato con Mostra tutti
+La sezione "Utilizzi" MUST mostrare al massimo gli ultimi 5 movimenti. Se i movimenti sono più di 5, la sezione SHALL offrire "Mostra tutti", che espande l'elenco sul posto, senza una nuova schermata.
+
+#### Scenario: Più di cinque movimenti
+- **WHEN** un buono ha 7 movimenti e l'utente apre il dettaglio
+- **THEN** la sezione mostra i 5 più recenti e "Mostra tutti"
+
+#### Scenario: Espansione
+- **WHEN** l'utente tocca "Mostra tutti"
+- **THEN** la sezione mostra tutti i 7 movimenti nella stessa schermata
+
+### Requirement: Valori vecchio e nuovo nei movimenti Modificato
+Le righe "Modificato" MUST mostrare il campo cambiato con il valore precedente e il nuovo, nel formato italiano.
+
+#### Scenario: Scadenza modificata
+- **WHEN** la scadenza passa da 16/12/2028 a 18/12/2028
+- **THEN** la riga mostra "Modificato · scadenza 16/12/2028 → 18/12/2028"
+
+#### Scenario: Valore modificato
+- **WHEN** il valore nominale passa da 50,00 EUR a 100,00 EUR
+- **THEN** la riga mostra "Modificato · valore 50,00 € → 100,00 €"
+
 ### Requirement: Buono senza movimenti
 Se un buono non ha movimenti, la sezione "Utilizzi" MUST indicarlo con il messaggio "Nessun movimento registrato".
 
