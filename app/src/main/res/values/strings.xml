@@ -17,12 +17,20 @@
     <string name="status_exhausted">Esaurito</string>
 
     <!-- List -->
-    <string name="list_title">I miei buoni</string>
+    <string name="list_title">Disponibili</string>
     <string name="list_total">Credito utilizzabile</string>
     <string name="list_empty">Nessun buono salvato.\nTocca + per aggiungere il primo.</string>
     <string name="list_add">Aggiungi buono</string>
     <string name="list_remaining_of_value">%1$s su %2$s</string>
     <string name="list_expires">Scade il %1$s</string>
+    <string name="list_expires_short">scade %1$s</string>
+    <string name="list_filters">Filtri</string>
+    <string name="filter_all">Tutti</string>
+    <string name="filter_expiring">In scadenza</string>
+    <string name="filter_exhausted">Esauriti</string>
+    <string name="list_empty_expiring">Nessun buono in scadenza.</string>
+    <string name="list_empty_exhausted">Nessun buono esaurito.</string>
+    <string name="ticket_description">Buono da %1$s, residuo %2$s, scade il %3$s, %4$s</string>
 
     <!-- Form -->
     <string name="form_title_add">Nuovo buono</string>

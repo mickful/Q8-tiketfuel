@@ -1,6 +1,5 @@
 package com.example.tiketfuel.ui.common
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -9,12 +8,17 @@ import com.example.tiketfuel.domain.AmountError
 import com.example.tiketfuel.domain.Money
 import com.example.tiketfuel.domain.VoucherPin
 import com.example.tiketfuel.domain.VoucherStatus
+import com.example.tiketfuel.ui.theme.TiketfuelTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
+private val shortDateFormatter = DateTimeFormatter.ofPattern("dd/MM/yy")
+
 fun formatDate(date: LocalDate): String = date.format(dateFormatter)
+
+fun formatDateShort(date: LocalDate): String = date.format(shortDateFormatter)
 
 @Composable
 fun euro(cents: Long): String = stringResource(R.string.amount_eur, Money.format(cents))
@@ -29,12 +33,9 @@ fun statusLabel(status: VoucherStatus): String = stringResource(
     }
 )
 
+/** Color of the status label on a card (surface) background. */
 @Composable
-fun statusColor(status: VoucherStatus): Color = when (status) {
-    VoucherStatus.ACTIVE -> MaterialTheme.colorScheme.primary
-    VoucherStatus.EXPIRING -> MaterialTheme.colorScheme.error
-    VoucherStatus.EXPIRED, VoucherStatus.EXHAUSTED -> MaterialTheme.colorScheme.outline
-}
+fun statusColor(status: VoucherStatus): Color = TiketfuelTheme.statusColors.of(status).label
 
 @Composable
 fun pinErrorText(error: VoucherPin.PinError): String = stringResource(
