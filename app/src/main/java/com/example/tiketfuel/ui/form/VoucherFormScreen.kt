@@ -27,13 +27,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
+import com.example.tiketfuel.ui.theme.PlusJakartaSans
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tiketfuel.R
+import com.example.tiketfuel.ui.theme.tiketfuelTopBarColors
 import com.example.tiketfuel.domain.AmountCheck
 import com.example.tiketfuel.domain.checkValue
 import com.example.tiketfuel.ui.common.DateField
@@ -53,6 +54,7 @@ fun VoucherFormScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = tiketfuelTopBarColors(),
                 title = { Text(stringResource(if (state.isEdit) R.string.form_title_edit else R.string.form_title_add)) },
                 navigationIcon = {
                     IconButton(onClick = onDone) {
@@ -96,7 +98,7 @@ fun VoucherFormScreen(
                         autoCorrectEnabled = false,
                         imeAction = ImeAction.Next,
                     ),
-                    textStyle = TextStyle(fontFamily = FontFamily.Monospace),
+                    textStyle = TextStyle(fontFamily = PlusJakartaSans),
                     isError = pinError != null,
                     supportingText = pinError?.let { { Text(it) } },
                     singleLine = true,

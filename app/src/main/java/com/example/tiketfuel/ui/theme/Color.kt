@@ -73,6 +73,10 @@ val DarkPalette = TiketfuelPalette(
     onPillSelected = Color(0xFF141614),
 )
 
+/** Code screen: always light and high contrast, even with the system in dark mode (barcode scanners need it). */
+val CodeScreenBackground = Color(0xFFFFFFFF)
+val CodeScreenText = Color(0xFF000000)
+
 /** Opacity of a whole exhausted row; 0.6 would drop the text contrast below 4.5:1. */
 const val EXHAUSTED_ROW_ALPHA = 0.65f
 

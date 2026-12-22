@@ -99,3 +99,10 @@ fun TiketfuelTheme(
         )
     }
 }
+
+/** Top bar that blends with the page instead of using the card color. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun tiketfuelTopBarColors() = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+    containerColor = MaterialTheme.colorScheme.background,
+)

@@ -44,12 +44,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
+import com.example.tiketfuel.ui.theme.PlusJakartaSans
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tiketfuel.R
+import com.example.tiketfuel.ui.theme.tiketfuelTopBarColors
 import com.example.tiketfuel.domain.ocr.RemainingProposal
 import com.example.tiketfuel.ui.common.amountErrorText
 import com.example.tiketfuel.ui.common.euro
@@ -95,6 +96,7 @@ fun ReceiptScreen(viewModel: ReceiptViewModel, onDone: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = tiketfuelTopBarColors(),
                 title = { Text(stringResource(R.string.receipt_title)) },
                 navigationIcon = {
                     IconButton(onClick = onDone) {
@@ -121,7 +123,7 @@ fun ReceiptScreen(viewModel: ReceiptViewModel, onDone: () -> Unit) {
         ) {
             Row(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.detail_pin), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                Text(voucher.maskedPin, fontFamily = FontFamily.Monospace)
+                Text(voucher.maskedPin, fontFamily = PlusJakartaSans)
             }
             ValueRow(stringResource(R.string.receipt_current), euro(state.result?.currentCents ?: voucher.remainingCents))
 

@@ -8,6 +8,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.example.tiketfuel.R
 
 @OptIn(ExperimentalTextApi::class)
@@ -45,5 +46,14 @@ fun amountStyle(base: TextStyle): TextStyle = base.copy(
     fontFamily = PlusJakartaSans,
     fontWeight = FontWeight.ExtraBold,
     letterSpacing = (-0.02).em,
+    fontFeatureSettings = "tnum",
+)
+
+/** The clear PIN on the code screen: large, bold, tabular digits. */
+val CodePinStyle = TextStyle(
+    fontFamily = PlusJakartaSans,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 32.sp,
+    lineHeight = 40.sp,
     fontFeatureSettings = "tnum",
 )

@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tiketfuel.R
+import com.example.tiketfuel.ui.theme.tiketfuelTopBarColors
 
 /**
  * Chooses the source (system camera, photo picker, document picker for PDFs), shows the
@@ -121,6 +122,7 @@ fun ScanScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = tiketfuelTopBarColors(),
                 title = { Text(stringResource(R.string.scan_title)) },
                 navigationIcon = {
                     IconButton(onClick = back) {

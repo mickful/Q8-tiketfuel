@@ -20,13 +20,13 @@ Regola per tutti i gruppi: solo PIN, buoni e ricevute inventati in test, antepri
 
 ## 3. Dettaglio e altre schermate
 
-- [ ] 3.1 Riscrivere `VoucherDetailScreen` con indietro tondo, card unica (parte alta in accento, perforazione, griglia 2 colonne), pulsanti a pillola "Mostra codice alla colonnina" e "Aggiorna residuo da ricevuta", aggiornamento manuale, modifica ed eliminazione invariati, e punto di estensione per "Utilizzi" senza segnaposto; verificare sul telefono che PIN mascherato, codice, ricevuta e aggiornamento funzionino come prima
-- [ ] 3.2 Applicare il tema a form, acquisizione, revisione, ricevuta con adattamenti minimi; verificare sul telefono che le schermate siano leggibili e che revisione e codice mantengano `FLAG_SECURE`
+- [x] 3.1 Riscrivere `VoucherDetailScreen` con indietro tondo, card unica (parte alta in accento, perforazione, griglia 2 colonne), pulsanti a pillola "Mostra codice" e "Aggiorna residuo" (un solo pulsante con menu "Da ricevuta (foto)" / "A mano"), modifica ed eliminazione invariati, e punto di estensione per "Utilizzi" senza segnaposto; verificare sul telefono che PIN mascherato, codice, ricevuta e aggiornamento funzionino come prima
+- [x] 3.2 Applicare il tema a form, acquisizione, revisione, ricevuta con adattamenti minimi; verificare sul telefono che le schermate siano leggibili e che revisione e codice mantengano `FLAG_SECURE`
 - [ ] 3.3 Adeguare la schermata del codice: sempre chiara anche con il sistema in modalità scura, sfondo bianco, testo `#000000`, barcode nero su bianco con margine libero, font dell'app; verificare con un lettore di codici a barre che il barcode di un PIN inventato venga letto e che la schermata resti chiara in modalità scura
 
 ## 4. Chiusura
 
-- [ ] 4.1 Verificare l'accessibilità: target ≥48dp, `contentDescription` su "+", indietro e simboli, stato in testo, biglietti a 1,3x senza testo tagliato (prova manuale con dimensione del testo di sistema aumentata)
-- [ ] 4.2 Aggiornare `CLAUDE.md` (stato corrente: tema `ui/theme` chiaro e scuro secondo il sistema, font in `res/font`, filtri dell'elenco, schermata del codice sempre chiara)
-- [ ] 4.3 Eseguire `./gradlew lintDebug testDebugUnitTest assembleDebug` e verificare `BUILD SUCCESSFUL`
+- [x] 4.1 Verificare l'accessibilità: target ≥48dp, `contentDescription` su "+", indietro e simboli, stato in testo, biglietti a 1,3x senza testo tagliato (prova manuale con dimensione del testo di sistema aumentata)
+- [x] 4.2 Aggiornare `CLAUDE.md` (stato corrente: tema `ui/theme` chiaro e scuro secondo il sistema, font in `res/font`, filtri dell'elenco, schermata del codice sempre chiara)
+- [x] 4.3 Eseguire `./gradlew lintDebug testDebugUnitTest assembleDebug` e verificare `BUILD SUCCESSFUL`
 - [ ] 4.4 Provare l'app sul telefono con buoni inventati: tutti gli stati, filtri, dettaglio, acquisizione da documento, modalità aereo, modalità chiara e scura (cambio del tema di sistema con l'app aperta), schermata del codice (chiara anche in modalità scura)
