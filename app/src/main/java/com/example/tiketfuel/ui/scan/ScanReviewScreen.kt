@@ -38,7 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
-import com.example.tiketfuel.ui.theme.PlusJakartaSans
+import com.example.tiketfuel.ui.theme.Sora
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -145,7 +145,7 @@ private fun ReviewCard(item: ReviewItem, viewModel: ScanViewModel) {
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Next,
                 ),
-                textStyle = TextStyle(fontFamily = PlusJakartaSans),
+                textStyle = TextStyle(fontFamily = Sora),
                 isError = pinError != null,
                 supportingText = supporting(pinError, VoucherField.PIN in item.corrected),
                 singleLine = true,

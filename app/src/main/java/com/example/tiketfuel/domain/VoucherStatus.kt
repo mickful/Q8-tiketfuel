@@ -9,6 +9,11 @@ interface VoucherFacts {
     val expiresOn: LocalDate
 }
 
+/** A voucher that also has a stable identity, used to break ties deterministically. */
+interface VoucherWithId : VoucherFacts {
+    val id: Long
+}
+
 enum class VoucherStatus {
     ACTIVE,
     EXPIRING,

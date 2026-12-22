@@ -19,7 +19,7 @@ Riferimento visivo: mockup "J2 · Rifornimento" sul canvas di progetto (Home, Co
 ## Decisions
 
 ### Palette per accento
-Ogni accento definisce `accent` (sfondo della home e delle schermate di scelta, pulsante su card nera) e `onAccent` (testo su accento, sempre quasi nero `#111111`). Colori fissi: `ink #111111` (card e pulsanti principali), `panel #FFFFFF`, `muted #77736A`, `line #EEEBE3`.
+Ogni accento definisce `accent` (sfondo della home e delle schermate di scelta, pulsante su card nera) e `onAccent` (testo su accento, sempre quasi nero `#111111`). Colori fissi: `ink #111111` (card e pulsanti principali), `panel #FFFFFF`, `muted #6B675E` (era #77736A: scurito per avere margine sul 4,5:1), `line #EEEBE3`.
 
 | Accento | Chiaro (sfondo) | Scuro (accento su `#121212`) |
 |---|---|---|

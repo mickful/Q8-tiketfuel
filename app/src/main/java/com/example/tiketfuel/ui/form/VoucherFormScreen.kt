@@ -27,7 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.example.tiketfuel.ui.theme.PlusJakartaSans
+import com.example.tiketfuel.ui.theme.Sora
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.TextStyle
@@ -98,7 +98,7 @@ fun VoucherFormScreen(
                         autoCorrectEnabled = false,
                         imeAction = ImeAction.Next,
                     ),
-                    textStyle = TextStyle(fontFamily = PlusJakartaSans),
+                    textStyle = TextStyle(fontFamily = Sora),
                     isError = pinError != null,
                     supportingText = pinError?.let { { Text(it) } },
                     singleLine = true,

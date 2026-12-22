@@ -149,4 +149,21 @@
     <string name="history_edited_value">valore %1$s → %2$s</string>
     <string name="history_amount_plus">+%1$s</string>
     <string name="history_amount_minus">−%1$s</string>
+
+    <!-- Home messages (rotating) -->
+    <plurals name="home_msg_expiring">
+        <item quantity="one">Un buono scade tra %1$d giorno</item>
+        <item quantity="other">Un buono scade tra %1$d giorni</item>
+    </plurals>
+    <string name="home_msg_expiring_today">Un buono scade oggi</string>
+    <plurals name="home_msg_total">
+        <item quantity="one">%1$s € su %2$d buono</item>
+        <item quantity="other">%1$s € su %2$d buoni</item>
+    </plurals>
+    <string name="home_msg_none">Nessun buono utilizzabile: aggiungine uno</string>
+    <string name="home_phrase_1">Pronto per fare il pieno?</string>
+    <string name="home_phrase_2">Buon viaggio!</string>
+    <string name="home_phrase_3">Il serbatoio ringrazia</string>
+    <string name="home_phrase_4">Ogni litro conta</string>
+    <string name="home_phrase_5">Strada libera</string>
 </resources>

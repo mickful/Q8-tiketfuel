@@ -44,7 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.example.tiketfuel.ui.theme.PlusJakartaSans
+import com.example.tiketfuel.ui.theme.Sora
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -123,7 +123,7 @@ fun ReceiptScreen(viewModel: ReceiptViewModel, onDone: () -> Unit) {
         ) {
             Row(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.detail_pin), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                Text(voucher.maskedPin, fontFamily = PlusJakartaSans)
+                Text(voucher.maskedPin, fontFamily = Sora)
             }
             ValueRow(stringResource(R.string.receipt_current), euro(state.result?.currentCents ?: voucher.remainingCents))
 

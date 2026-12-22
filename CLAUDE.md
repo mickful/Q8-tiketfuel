@@ -19,7 +19,7 @@ Layout (under `com.example.tiketfuel`):
 - `ui/navigation/TiketfuelNavHost`: Navigation Compose with string routes `list`, `add`, `edit/{id}`, `detail/{id}`, `code/{id}`, `scan?source={source}`, `scan/review`; `MainActivity` only hosts it. Screens and ViewModels in `ui/list`, `ui/form`, `ui/detail`, `ui/code`. All UI text is in `res/values/strings.xml` (Italian only).
 - The clear PIN appears only in `ui/code` (`VoucherCodeScreen`, `FLAG_SECURE` plus keep-screen-on) and in the OCR review `ui/scan/ScanReviewScreen` (`FLAG_SECURE`), both through `ui/common/SecureWindow` while visible; everything else shows the masked PIN.
 
-Theme: `ui/theme` (`TiketfuelTheme`, light/dark palette following the system, `StatusColors`, `contrastRatio`). Font: Plus Jakarta Sans as one variable font in `res/font/plus_jakarta_sans.ttf` (SIL OFL 1.1, license text in `app/src/main/assets/licenses/OFL-PlusJakartaSans.txt`). The list uses `VoucherTicket` and filters (`VoucherFilter` in `VoucherListViewModel`).
+Theme: `ui/theme` (`TiketfuelTheme`, light/dark palette following the system, `StatusColors`, `contrastRatio`). Font: Sora as one variable font in `res/font/sora.ttf` (SIL OFL 1.1, license text in `app/src/main/assets/licenses/OFL-Sora.txt`). The list uses `VoucherTicket` and filters (`VoucherFilter` in `VoucherListViewModel`).
 
 PIN safety: a PIN is spendable money. Never log a PIN or a `Voucher`/UI state (none of the app code logs at all), keep backups excluded (`allowBackup="false"`, `res/xml/data_extraction_rules.xml`, `res/xml/backup_rules.xml`), and use only invented PINs in tests, previews and manual checks (`testing/TestVouchers`, `testing/FakeVoucherRepository` in the test sources). Real vouchers and receipts never enter the repository.
 

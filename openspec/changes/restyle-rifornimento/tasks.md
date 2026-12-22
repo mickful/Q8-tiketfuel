@@ -1,16 +1,16 @@
 ## 1. Tema e impostazioni
 
-- [ ] 1.1 Font Sora variabile in `res/font` con licenza OFL in `assets/licenses`; rimuovere Plus Jakarta Sans e la sua licenza
-- [ ] 1.2 Icone Lucide come `ImageVector` in `ui/icons/Lucide.kt`, licenza ISC in `assets/licenses`
-- [ ] 1.3 `ui/theme`: enum `AccentColor` (5 accenti), palette chiara e scura per accento, `TiketfuelTheme(accent, darkMode)`, colori di stato e riga esaurita
-- [ ] 1.4 Test di contrasto per ogni accento in chiaro e scuro (adattare i colori finché passano)
-- [ ] 1.5 Dipendenza DataStore Preferences, `SettingsRepository` (`Flow<AppSettings>`, predefiniti per valori assenti o sconosciuti) in `AppContainer`, test
-- [ ] 1.6 `MainActivity` osserva le impostazioni e applica il tema
+- [x] 1.1 Font Sora variabile in `res/font` con licenza OFL in `assets/licenses`; rimuovere Plus Jakarta Sans e la sua licenza
+- [x] 1.2 Icone Lucide come `ImageVector` in `ui/icons/Lucide.kt`, licenza ISC in `assets/licenses`
+- [x] 1.3 `ui/theme`: enum `AccentColor` (5 accenti), palette chiara e scura per accento, `TiketfuelTheme(accent, darkMode)`, colori di stato e riga esaurita
+- [x] 1.4 Test di contrasto per ogni accento in chiaro e scuro (adattare i colori finché passano)
+- [x] 1.5 Dipendenza DataStore Preferences, `SettingsRepository` (`Flow<AppSettings>`, predefiniti per valori assenti o sconosciuti) in `AppContainer`, test
+- [x] 1.6 `MainActivity` osserva le impostazioni e applica il tema
 
 ## 2. Dominio
 
-- [ ] 2.1 `suggestedVoucher(vouchers, today)` con test (scadenza, parità, nessuno utilizzabile)
-- [ ] 2.2 `homeMessages(vouchers, today)` come dati, con test (scadenza entro 30 giorni, totale, nessun PIN), stringhe con plurali
+- [x] 2.1 `suggestedVoucher(vouchers, today)` con test (scadenza, parità, nessuno utilizzabile)
+- [x] 2.2 `homeMessages(vouchers, today)` come dati, con test (scadenza entro 30 giorni, totale, nessun PIN), stringhe con plurali
 
 ## 3. Schermate
 
