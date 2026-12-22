@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -66,5 +67,56 @@ class VoucherListViewModelTest {
 
         assertEquals(VoucherStatus.EXPIRED, viewModel.uiState.value.items.single().status)
         assertEquals(0L, viewModel.uiState.value.usableTotalCents)
+    }
+
+    private fun mixedRepository() = FakeVoucherRepository(
+        listOf(
+            voucher(id = 1, code = TestVouchers.PIN_A, remainingCents = 5000, expiresOn = today.plusDays(400)),
+            voucher(id = 2, code = TestVouchers.PIN_B, remainingCents = 3240, expiresOn = today.plusDays(10)),
+            voucher(id = 3, code = TestVouchers.PIN_C, remainingCents = 0, expiresOn = today.plusDays(100)),
+            voucher(id = 4, code = "000011112222", remainingCents = 1500, expiresOn = today.minusDays(3)),
+        )
+    )
+
+    @Test
+    fun `filters show only the vouchers of that status and all shows expired too`() = runTest {
+        val viewModel = VoucherListViewModel(mixedRepository()) { today }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        assertEquals(VoucherFilter.ALL, viewModel.uiState.value.filter)
+        assertEquals(listOf(2L, 1L, 4L, 3L), viewModel.uiState.value.items.map { it.id })
+
+        viewModel.selectFilter(VoucherFilter.EXPIRING)
+        assertEquals(listOf(2L), viewModel.uiState.value.items.map { it.id })
+
+        viewModel.selectFilter(VoucherFilter.EXHAUSTED)
+        assertEquals(listOf(3L), viewModel.uiState.value.items.map { it.id })
+
+        viewModel.selectFilter(VoucherFilter.ALL)
+        assertEquals(listOf(2L, 1L, 4L, 3L), viewModel.uiState.value.items.map { it.id })
+    }
+
+    @Test
+    fun `total is unchanged by the filter`() = runTest {
+        val viewModel = VoucherListViewModel(mixedRepository()) { today }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val total = viewModel.uiState.value.usableTotalCents
+        assertEquals(8240L, total)
+
+        viewModel.selectFilter(VoucherFilter.EXPIRING)
+        assertEquals(total, viewModel.uiState.value.usableTotalCents)
+    }
+
+    @Test
+    fun `a filter without results is distinct from an empty archive`() = runTest {
+        val repository = FakeVoucherRepository(listOf(voucher(id = 1, expiresOn = today.plusDays(400))))
+        val viewModel = VoucherListViewModel(repository) { today }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.selectFilter(VoucherFilter.EXPIRING)
+        val state = viewModel.uiState.value
+        assertTrue(state.items.isEmpty())
+        assertTrue(state.isFilteredEmpty)
+        assertFalse(state.isEmpty)
     }
 }

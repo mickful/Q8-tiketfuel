@@ -17,12 +17,20 @@
     <string name="status_exhausted">Esaurito</string>
 
     <!-- List -->
-    <string name="list_title">I miei buoni</string>
+    <string name="list_title">Disponibili</string>
     <string name="list_total">Credito utilizzabile</string>
     <string name="list_empty">Nessun buono salvato.\nTocca + per aggiungere il primo.</string>
     <string name="list_add">Aggiungi buono</string>
     <string name="list_remaining_of_value">%1$s su %2$s</string>
     <string name="list_expires">Scade il %1$s</string>
+    <string name="list_expires_short">scade %1$s</string>
+    <string name="list_filters">Filtri</string>
+    <string name="filter_all">Tutti</string>
+    <string name="filter_expiring">In scadenza</string>
+    <string name="filter_exhausted">Esauriti</string>
+    <string name="list_empty_expiring">Nessun buono in scadenza.</string>
+    <string name="list_empty_exhausted">Nessun buono esaurito.</string>
+    <string name="ticket_description">Buono da %1$s, residuo %2$s, scade il %3$s, %4$s</string>
 
     <!-- Form -->
     <string name="form_title_add">Nuovo buono</string>
@@ -57,7 +65,7 @@
     <string name="detail_status">Stato</string>
     <string name="detail_serial">S/N</string>
     <string name="detail_purchased">Acquistato il</string>
-    <string name="detail_show_code">Mostra il codice</string>
+    <string name="detail_show_code">Mostra codice</string>
     <string name="detail_update_remaining">Aggiorna residuo</string>
     <string name="detail_edit">Modifica</string>
     <string name="detail_delete">Elimina</string>
@@ -101,7 +109,13 @@
     <string name="review_corrected">Verifica: letto con correzioni</string>
     <string name="review_missing">Non riconosciuto: va inserito</string>
     <string name="review_done">Torna all\'elenco</string>
-    <string name="detail_receipt">Aggiorna residuo da ricevuta</string>
+    <string name="detail_card_title">Buono %1$s</string>
+    <string name="detail_remaining_expires">residuo, scade il %1$s</string>
+    <string name="detail_purchased_short">Acquistato</string>
+    <string name="detail_empty_value">-</string>
+    <string name="detail_card_description">Buono da %1$s, residuo %2$s, scade il %3$s, %4$s</string>
+    <string name="detail_receipt">Da ricevuta (foto)</string>
+    <string name="detail_remaining_manual">A mano</string>
     <string name="receipt_title">Residuo dalla ricevuta</string>
     <string name="receipt_intro">Fotografa la ricevuta del distributore: l\'app propone il nuovo residuo, che salvi solo dopo averlo confermato.</string>
     <string name="receipt_current">Residuo attuale</string>

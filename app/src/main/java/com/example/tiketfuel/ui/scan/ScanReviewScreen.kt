@@ -38,12 +38,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import com.example.tiketfuel.ui.theme.PlusJakartaSans
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tiketfuel.R
+import com.example.tiketfuel.ui.theme.tiketfuelTopBarColors
 import com.example.tiketfuel.domain.VoucherPin
 import com.example.tiketfuel.domain.ocr.VoucherField
 import com.example.tiketfuel.ui.common.DateField
@@ -75,6 +76,7 @@ fun ScanReviewScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = tiketfuelTopBarColors(),
                 title = { Text(stringResource(R.string.review_title)) },
                 navigationIcon = {
                     IconButton(onClick = leave) {
@@ -143,7 +145,7 @@ private fun ReviewCard(item: ReviewItem, viewModel: ScanViewModel) {
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Next,
                 ),
-                textStyle = TextStyle(fontFamily = FontFamily.Monospace),
+                textStyle = TextStyle(fontFamily = PlusJakartaSans),
                 isError = pinError != null,
                 supportingText = supporting(pinError, VoucherField.PIN in item.corrected),
                 singleLine = true,
