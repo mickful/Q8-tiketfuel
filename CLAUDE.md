@@ -27,7 +27,7 @@ Planned but not yet created: Google sign-in (`play-services-auth` is in the depe
 
 ## Git flow
 
-Full rules in `CONTRIBUTING.md`; specs in `openspec/specs/` (`git-branching-workflow`, `ci-pipeline`, `release-versioning`, `voucher-wallet`, `voucher-ocr`). The essentials:
+Full rules in `CONTRIBUTING.md`; specs in `openspec/specs/` (`git-branching-workflow`, `ci-pipeline`, `release-versioning`, `voucher-wallet`, `voucher-ocr`, `app-theme`). The essentials:
 
 - Never commit or push to `main` or `develop`: they are protected and only change through pull requests. Start work on `feature/<slug>` (lowercase, digits, hyphens) created from an up-to-date `develop`.
 - PR titles must follow Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf`, `revert`); with squash merge the title becomes the commit on `develop`. Branch commits are not checked.
