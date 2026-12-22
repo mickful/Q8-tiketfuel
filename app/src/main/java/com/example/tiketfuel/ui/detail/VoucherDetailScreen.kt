@@ -24,6 +24,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -57,6 +58,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tiketfuel.R
+import com.example.tiketfuel.data.db.MovementField
+import com.example.tiketfuel.data.db.MovementKind
+import com.example.tiketfuel.data.db.VoucherMovement
 import com.example.tiketfuel.domain.Money
 import com.example.tiketfuel.domain.VoucherStatus
 import com.example.tiketfuel.ui.common.amountErrorText
@@ -67,6 +71,8 @@ import com.example.tiketfuel.ui.common.statusLabel
 import com.example.tiketfuel.ui.theme.TiketfuelTheme
 import com.example.tiketfuel.ui.theme.amountStyle
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun VoucherDetailScreen(
@@ -131,8 +137,7 @@ fun VoucherDetailContent(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     VoucherCard(details)
-                    // Extension point: the "Utilizzi" section (add-voucher-history) goes right here,
-                    // below the card, without changing the structure.
+                    HistorySection(state.movements, state.today)
 
                     PillButton(
                         text = stringResource(R.string.detail_show_code),
@@ -313,6 +318,118 @@ private fun VoucherCard(details: VoucherDetails) {
     }
 }
 
+/** At most this many movements are shown until "Mostra tutti". */
+private const val HISTORY_LIMIT = 5
+
+private val shortDayFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.ITALIAN)
+private val shortDayYearFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ITALIAN)
+
+/** "Utilizzi": the history of the voucher, most recent first, last 5 until "Mostra tutti". */
+@Composable
+private fun HistorySection(movements: List<VoucherMovement>, today: LocalDate) {
+    var showAll by remember { mutableStateOf(false) }
+    val shown = if (showAll) movements else movements.take(HISTORY_LIMIT)
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.history_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(start = 4.dp),
+        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+        ) {
+            if (movements.isEmpty()) {
+                Text(
+                    stringResource(R.string.history_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 12.dp),
+                )
+            }
+            shown.forEachIndexed { index, movement ->
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                MovementRow(movement, today)
+            }
+            if (movements.size > HISTORY_LIMIT) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                TextButton(
+                    onClick = { showAll = !showAll },
+                    modifier = Modifier.heightIn(min = 48.dp).fillMaxWidth(),
+                ) {
+                    Text(stringResource(if (showAll) R.string.history_show_less else R.string.history_show_all))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MovementRow(movement: VoucherMovement, today: LocalDate) {
+    val label = stringResource(
+        when (movement.kind) {
+            MovementKind.ADDED -> R.string.history_added
+            MovementKind.RECEIPT -> R.string.history_receipt
+            MovementKind.MANUAL -> R.string.history_manual
+            MovementKind.EDITED -> R.string.history_edited
+        }
+    )
+    val day = movement.occurredOn.format(if (movement.occurredOn.year == today.year) shortDayFormatter else shortDayYearFormatter)
+    val change = if (movement.kind == MovementKind.EDITED) editedText(movement) else null
+    val amount = movement.amountCents?.let { cents ->
+        when {
+            movement.kind == MovementKind.ADDED -> euro(cents)
+            cents < 0 -> stringResource(R.string.history_amount_minus, euro(-cents))
+            else -> stringResource(R.string.history_amount_plus, euro(cents))
+        }
+    }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                stringResource(R.string.history_row_label, day, label),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (change != null) {
+                Text(change, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (amount != null) {
+            Text(
+                amount,
+                style = amountStyle(MaterialTheme.typography.titleSmall),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+    }
+}
+
+/** "scadenza 16/12/2028 → 18/12/2028" or "valore 50,00 € → 100,00 €"; null if the data is incomplete. */
+@Composable
+private fun editedText(movement: VoucherMovement): String? {
+    val old = movement.oldValue ?: return null
+    val new = movement.newValue ?: return null
+    return when (movement.field) {
+        MovementField.EXPIRY -> stringResource(
+            R.string.history_edited_expiry,
+            formatDate(LocalDate.ofEpochDay(old)),
+            formatDate(LocalDate.ofEpochDay(new)),
+        )
+        MovementField.VALUE -> stringResource(R.string.history_edited_value, euro(old), euro(new))
+        null -> null
+    }
+}
+
 @Composable
 private fun GridCell(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier.padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -362,12 +479,16 @@ private fun PillButton(
 @Composable
 private fun VoucherDetailLightPreview() = DetailPreview(dark = false)
 
+@Preview(showBackground = true, widthDp = 360, heightDp = 780)
+@Composable
+private fun VoucherDetailEmptyHistoryPreview() = DetailPreview(dark = false, withMovements = false)
+
 @Preview(showBackground = true, widthDp = 360, heightDp = 780, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun VoucherDetailDarkPreview() = DetailPreview(dark = true)
 
 @Composable
-private fun DetailPreview(dark: Boolean) {
+private fun DetailPreview(dark: Boolean, withMovements: Boolean = true) {
     TiketfuelTheme(darkTheme = dark) {
         VoucherDetailContent(
             VoucherDetailUiState(
@@ -382,7 +503,20 @@ private fun DetailPreview(dark: Boolean) {
                     serialNumber = "SN-0001",
                     purchasedOn = null,
                 ),
+                movements = if (withMovements) previewMovements else emptyList(),
+                today = LocalDate.of(2026, 12, 22),
             ),
         )
     }
 }
+
+private val previewMovements = listOf(
+    VoucherMovement(5, 1, MovementKind.EDITED, LocalDate.of(2026, 12, 22), 5, field = MovementField.EXPIRY,
+        oldValue = LocalDate.of(2027, 6, 10).toEpochDay(), newValue = LocalDate.of(2027, 6, 11).toEpochDay()),
+    VoucherMovement(4, 1, MovementKind.MANUAL, LocalDate.of(2026, 12, 22), 4, amountCents = 760),
+    VoucherMovement(3, 1, MovementKind.RECEIPT, LocalDate.of(2026, 12, 21), 3, amountCents = -3501),
+    VoucherMovement(2, 1, MovementKind.EDITED, LocalDate.of(2026, 12, 20), 2, field = MovementField.VALUE,
+        oldValue = 5000, newValue = 10000),
+    VoucherMovement(1, 1, MovementKind.ADDED, LocalDate.of(2026, 12, 19), 1, amountCents = 5000),
+    VoucherMovement(0, 1, MovementKind.ADDED, LocalDate.of(2025, 11, 2), 0, amountCents = 5000),
+)

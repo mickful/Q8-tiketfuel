@@ -2,6 +2,7 @@ package com.example.tiketfuel.ui.scan
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.tiketfuel.data.RemainingSource
 import com.example.tiketfuel.data.VoucherRepository
 import com.example.tiketfuel.data.ocr.ScanProgress
 import com.example.tiketfuel.data.ocr.ScanSource
@@ -156,7 +157,7 @@ class ReceiptViewModel(
             is AmountCheck.Ok -> {
                 _uiState.update { it.copy(isSaving = true) }
                 viewModelScope.launch {
-                    val updated = repository.updateRemaining(voucherId, check.cents)
+                    val updated = repository.updateRemaining(voucherId, check.cents, RemainingSource.RECEIPT)
                     _uiState.update {
                         if (updated) it.copy(isSaving = false, saved = true)
                         else it.copy(isSaving = false, voucher = null)

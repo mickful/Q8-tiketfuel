@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.example.tiketfuel.data.RoomVoucherRepository
 import com.example.tiketfuel.data.VoucherRepository
+import com.example.tiketfuel.data.db.MIGRATION_1_2
 import com.example.tiketfuel.data.db.TiketfuelDatabase
 import com.example.tiketfuel.data.ocr.DocumentTextSource
 import com.example.tiketfuel.data.ocr.MlKitTextRecognizer
@@ -18,11 +19,13 @@ class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
     val database: TiketfuelDatabase by lazy {
-        Room.databaseBuilder(appContext, TiketfuelDatabase::class.java, "tiketfuel.db").build()
+        Room.databaseBuilder(appContext, TiketfuelDatabase::class.java, "tiketfuel.db")
+            .addMigrations(MIGRATION_1_2)
+            .build()
     }
 
     val voucherRepository: VoucherRepository by lazy {
-        RoomVoucherRepository(database.voucherDao())
+        RoomVoucherRepository(database, today, clockMillis)
     }
 
     /** On-device text recognition (ML Kit, Latin model bundled in the APK). */
