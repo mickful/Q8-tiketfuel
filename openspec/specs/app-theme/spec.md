@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change restyle-biglietto. Update Purpose after archive.
+Definire l'aspetto dell'app: palette chiara e scura, colori di stato, font e stili degli importi, con contrasto verificato su ogni coppia testo/sfondo.
 
 ## Requirements
 

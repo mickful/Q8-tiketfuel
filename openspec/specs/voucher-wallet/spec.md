@@ -177,12 +177,20 @@ L'utente MUST poter impostare a mano il credito residuo di un buono, con valori 
 - **WHEN** l'utente fotografa la ricevuta dal dettaglio del buono e conferma il residuo proposto
 - **THEN** il dettaglio e l'elenco mostrano il nuovo residuo
 
+#### Scenario: Movimento registrato
+- **WHEN** l'utente salva un nuovo residuo, a mano o da ricevuta
+- **THEN** il residuo e il movimento corrispondente nello storico del buono sono salvati insieme
+
 ### Requirement: Modifica di un buono
 L'utente MUST poter modificare tutti i dati di un buono, con le stesse regole dell'inserimento.
 
 #### Scenario: Correzione della scadenza
 - **WHEN** l'utente corregge la scadenza di un buono da 16/12/2028 a 18/12/2028
 - **THEN** il buono mostra la nuova scadenza e lo stato viene ricalcolato
+
+#### Scenario: Modifica registrata nello storico
+- **WHEN** l'utente cambia il valore nominale o la scadenza di un buono
+- **THEN** il buono modificato e il movimento "Modificato" sono salvati insieme, senza il PIN
 
 ### Requirement: Eliminazione con conferma
 L'eliminazione di un buono MUST richiedere una conferma esplicita che mostri il PIN mascherato e il residuo. Senza conferma il buono MUST restare nell'archivio.
@@ -194,6 +202,10 @@ L'eliminazione di un buono MUST richiedere una conferma esplicita che mostri il 
 #### Scenario: Eliminazione confermata
 - **WHEN** l'utente conferma l'eliminazione
 - **THEN** il buono scompare dall'elenco e il totale si aggiorna
+
+#### Scenario: Storico eliminato con il buono
+- **WHEN** l'utente conferma l'eliminazione di un buono con movimenti
+- **THEN** anche tutti i movimenti di quel buono vengono eliminati
 
 ### Requirement: Nessuna diffusione del PIN
 Il PIN MUST NOT comparire nei log dell'app né essere incluso nel backup automatico di Android. Lo stesso vale per le immagini, i PDF e il testo riconosciuto durante l'acquisizione, che MUST NOT essere conservati dall'app.
