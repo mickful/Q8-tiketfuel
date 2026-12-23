@@ -19,7 +19,7 @@ sealed interface SaveResult {
 }
 
 /** Where a new remaining credit comes from; it labels the history entry. */
-enum class RemainingSource { RECEIPT, MANUAL }
+enum class RemainingSource { RECEIPT, MANUAL, EXHAUSTED }
 
 /**
  * Every change to a voucher goes through here, and so does its history: a voucher change and
@@ -31,6 +31,8 @@ interface VoucherRepository {
     suspend fun get(id: Long): Voucher?
     /** The history of a voucher, most recent first. */
     fun observeMovements(voucherId: Long): Flow<List<VoucherMovement>>
+    /** Decreases of the remaining credit of all vouchers between two days (both included), most recent first. */
+    fun observeDecreases(from: LocalDate, to: LocalDate): Flow<List<VoucherMovement>>
     suspend fun insert(voucher: Voucher): SaveResult
     suspend fun update(voucher: Voucher): SaveResult
     /** Returns false if the voucher no longer exists. */
@@ -56,6 +58,9 @@ class RoomVoucherRepository(
 
     override fun observeMovements(voucherId: Long): Flow<List<VoucherMovement>> =
         movements.observeForVoucher(voucherId)
+
+    override fun observeDecreases(from: LocalDate, to: LocalDate): Flow<List<VoucherMovement>> =
+        movements.observeDecreasesBetween(from.toEpochDay(), to.toEpochDay())
 
     override suspend fun insert(voucher: Voucher): SaveResult = database.withTransaction {
         if (dao.findByCode(voucher.code) != null) return@withTransaction SaveResult.Duplicate
@@ -106,7 +111,11 @@ class RoomVoucherRepository(
             val previous = dao.getById(id) ?: return@withTransaction false
             if (previous.remainingCents != remainingCents) {
                 dao.updateRemaining(id, remainingCents)
-                val kind = if (source == RemainingSource.RECEIPT) MovementKind.RECEIPT else MovementKind.MANUAL
+                val kind = when (source) {
+                    RemainingSource.RECEIPT -> MovementKind.RECEIPT
+                    RemainingSource.MANUAL -> MovementKind.MANUAL
+                    RemainingSource.EXHAUSTED -> MovementKind.EXHAUSTED
+                }
                 record(id, kind, today(), amountCents = remainingCents - previous.remainingCents)
             }
             true

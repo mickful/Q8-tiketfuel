@@ -9,7 +9,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -125,6 +129,7 @@ fun RemainingChooseScreen(
     val details = state.details
     // True once "Salva" was tapped: when the dialog closes after that, the amount was saved.
     var saving by remember { mutableStateOf(false) }
+    var confirmingExhausted by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.remainingEdit) { if (saving && state.remainingEdit == null) onDone() }
     LaunchedEffect(state.remainingEdit?.error) { if (state.remainingEdit?.error != null) saving = false }
 
@@ -136,15 +141,43 @@ fun RemainingChooseScreen(
             euro(details.remainingCents),
         ),
         onClose = onClose,
-        choices = listOf(
-            Choice(Lucide.Camera, R.string.remaining_receipt, R.string.remaining_receipt_sub) {
+        choices = buildList {
+            add(Choice(Lucide.Camera, R.string.remaining_receipt, R.string.remaining_receipt_sub) {
                 details?.let { onReceipt(it.id) }
-            },
-            Choice(Lucide.Pencil, R.string.remaining_manual, R.string.remaining_manual_sub) {
+            })
+            add(Choice(Lucide.Pencil, R.string.remaining_manual, R.string.remaining_manual_sub) {
                 viewModel.startRemainingEdit()
-            },
-        ),
+            })
+            // Nothing to use up when the remaining credit is already zero.
+            if (details != null && details.remainingCents > 0) {
+                add(Choice(Lucide.Check, R.string.remaining_exhausted, R.string.remaining_exhausted_sub) {
+                    confirmingExhausted = true
+                })
+            }
+        },
     )
+
+    if (confirmingExhausted && details != null) {
+        AlertDialog(
+            onDismissRequest = { confirmingExhausted = false },
+            title = { Text(stringResource(R.string.exhausted_confirm_title)) },
+            text = {
+                Text(stringResource(R.string.exhausted_confirm_text, euro(details.remainingCents), euro(0)))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { confirmingExhausted = false; viewModel.markExhausted(onDone) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.exhausted_confirm)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { confirmingExhausted = false },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.exhausted_cancel)) }
+            },
+        )
+    }
 
     val edit = state.remainingEdit
     if (edit != null && details != null) {

@@ -64,6 +64,7 @@ import java.time.LocalDate
 fun HomeScreen(
     viewModel: HomeViewModel,
     onSettings: () -> Unit,
+    onConsumption: () -> Unit,
     onAdd: () -> Unit,
     onOpen: (Long) -> Unit,
     onShowCode: (Long) -> Unit,
@@ -74,6 +75,7 @@ fun HomeScreen(
     HomeContent(
         state = state,
         onSettings = onSettings,
+        onConsumption = onConsumption,
         onAdd = onAdd,
         onOpen = onOpen,
         onShowCode = onShowCode,
@@ -85,6 +87,7 @@ fun HomeScreen(
 fun HomeContent(
     state: VoucherListUiState,
     onSettings: () -> Unit,
+    onConsumption: () -> Unit,
     onAdd: () -> Unit,
     onOpen: (Long) -> Unit,
     onShowCode: (Long) -> Unit,
@@ -96,7 +99,7 @@ fun HomeContent(
             // The panel is tall enough to reach the bottom of the screen even with few vouchers.
             val panelMinHeight = (maxHeight - 200.dp).coerceAtLeast(200.dp)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                TopRow(state, onSettings, onAdd)
+                TopRow(state, onSettings, onConsumption, onAdd)
                 Message(state.message)
                 Spacer(Modifier.height(20.dp))
                 Box(Modifier.padding(horizontal = 20.dp)) {
@@ -111,7 +114,7 @@ fun HomeContent(
 }
 
 @Composable
-private fun TopRow(state: VoucherListUiState, onSettings: () -> Unit, onAdd: () -> Unit) {
+private fun TopRow(state: VoucherListUiState, onSettings: () -> Unit, onConsumption: () -> Unit, onAdd: () -> Unit) {
     val palette = TiketfuelTheme.palette
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp),
@@ -127,6 +130,13 @@ private fun TopRow(state: VoucherListUiState, onSettings: () -> Unit, onAdd: () 
             style = MaterialTheme.typography.labelLarge,
             color = palette.onBackground,
             modifier = Modifier.weight(1f),
+        )
+        RoundIconButton(
+            icon = Lucide.Chart,
+            contentDescription = stringResource(R.string.home_consumption),
+            onClick = onConsumption,
+            container = palette.onBackground.copy(alpha = TRANSLUCENT_ALPHA),
+            content = palette.onBackground,
         )
         RoundIconButton(
             icon = Lucide.Settings,
@@ -341,13 +351,13 @@ private fun previewState(): VoucherListUiState {
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
 private fun HomeLightPreview() = TiketfuelTheme(darkTheme = false) {
-    HomeContent(previewState(), onSettings = {}, onAdd = {}, onOpen = {}, onShowCode = {})
+    HomeContent(previewState(), onSettings = {}, onConsumption = {}, onAdd = {}, onOpen = {}, onShowCode = {})
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun HomeDarkPreview() = TiketfuelTheme(darkTheme = true) {
-    HomeContent(previewState(), onSettings = {}, onAdd = {}, onOpen = {}, onShowCode = {})
+    HomeContent(previewState(), onSettings = {}, onConsumption = {}, onAdd = {}, onOpen = {}, onShowCode = {})
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
@@ -355,6 +365,6 @@ private fun HomeDarkPreview() = TiketfuelTheme(darkTheme = true) {
 private fun HomeEmptyPreview() = TiketfuelTheme(darkTheme = false) {
     HomeContent(
         VoucherListUiState(isLoading = false, message = HomeMessage.Phrase(0)),
-        onSettings = {}, onAdd = {}, onOpen = {}, onShowCode = {},
+        onSettings = {}, onConsumption = {}, onAdd = {}, onOpen = {}, onShowCode = {},
     )
 }

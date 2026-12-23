@@ -118,6 +118,40 @@ class VoucherRepositoryTest {
     }
 
     @Test
+    fun `exhausting records Exhausted with the previous remaining`() = runTest {
+        val id = (repository.insert(voucher(remainingCents = 1240)) as SaveResult.Saved).id
+        assertTrue(repository.updateRemaining(id, 0, RemainingSource.EXHAUSTED))
+        val m = movements(id).first()
+        assertEquals(MovementKind.EXHAUSTED, m.kind)
+        assertEquals(-1240L, m.amountCents)
+        assertEquals(0L, repository.get(id)!!.remainingCents)
+    }
+
+    @Test
+    fun `exhausting an already empty voucher records nothing`() = runTest {
+        val id = (repository.insert(voucher(remainingCents = 0)) as SaveResult.Saved).id
+        repository.updateRemaining(id, 0, RemainingSource.EXHAUSTED)
+        assertEquals(1, movements(id).size)
+    }
+
+    @Test
+    fun `observeDecreases returns only decreases in the range, all vouchers`() = runTest {
+        val a = (repository.insert(voucher(code = TestVouchers.PIN_A, valueCents = 5000)) as SaveResult.Saved).id
+        val b = (repository.insert(voucher(code = TestVouchers.PIN_B, valueCents = 3000)) as SaveResult.Saved).id
+        today = LocalDate.of(2026, 11, 30)
+        repository.updateRemaining(a, 4000, RemainingSource.MANUAL)      // -1000, November
+        today = LocalDate.of(2026, 12, 1)
+        repository.updateRemaining(a, 4500, RemainingSource.MANUAL)      // +500: not a decrease
+        repository.updateRemaining(b, 0, RemainingSource.EXHAUSTED)      // -3000
+        today = LocalDate.of(2026, 10, 31)
+        repository.updateRemaining(a, 4400, RemainingSource.RECEIPT)     // -100, October: out of range
+
+        val found = repository.observeDecreases(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 31)).first()
+
+        assertEquals(listOf(-3000L, -1000L), found.map { it.amountCents })
+    }
+
+    @Test
     fun `unchanged remaining records nothing`() = runTest {
         val id = (repository.insert(voucher()) as SaveResult.Saved).id
         repository.updateRemaining(id, 5000, RemainingSource.MANUAL)

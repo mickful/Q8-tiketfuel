@@ -10,6 +10,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.tiketfuel.ui.AppViewModelProvider
 import com.example.tiketfuel.ui.code.VoucherCodeScreen
+import com.example.tiketfuel.ui.consumption.ConsumptionScreen
 import com.example.tiketfuel.ui.detail.VoucherDetailScreen
 import com.example.tiketfuel.ui.form.VoucherFormScreen
 import com.example.tiketfuel.ui.choose.AddChooseScreen
@@ -28,6 +29,8 @@ object Routes {
     const val ARG_ID = "id"
     const val HOME = "home"
     const val SETTINGS = "settings"
+    /** Monthly consumption, computed from the decreases of the remaining credit. */
+    const val CONSUMPTION = "consumption"
     /** Where to take a new voucher from: photo, image, PDF or by hand. */
     const val ADD_CHOOSE = "add/choose"
     const val ADD = "add"
@@ -62,9 +65,16 @@ fun TiketfuelNavHost() {
             HomeScreen(
                 viewModel = viewModel(factory = AppViewModelProvider.Factory),
                 onSettings = { navController.navigate(Routes.SETTINGS) },
+                onConsumption = { navController.navigate(Routes.CONSUMPTION) },
                 onAdd = { navController.navigate(Routes.ADD_CHOOSE) },
                 onOpen = { id -> navController.navigate(Routes.detail(id)) },
                 onShowCode = { id -> navController.navigate(Routes.code(id)) },
+            )
+        }
+        composable(Routes.CONSUMPTION) {
+            ConsumptionScreen(
+                viewModel = viewModel(factory = AppViewModelProvider.Factory),
+                onBack = { navController.popBackStack() },
             )
         }
         composable(Routes.SETTINGS) {

@@ -13,6 +13,8 @@ enum class MovementKind {
     RECEIPT,
     /** The remaining credit was changed by hand: signed difference. */
     MANUAL,
+    /** The voucher was marked as used up ("L'ho esaurito"): signed difference, always negative. */
+    EXHAUSTED,
     /** Face value or expiry corrected: see [VoucherMovement.field], old and new values. */
     EDITED,
 }

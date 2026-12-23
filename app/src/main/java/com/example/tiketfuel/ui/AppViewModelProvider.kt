@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.tiketfuel.AppContainer
 import com.example.tiketfuel.TiketfuelApplication
 import com.example.tiketfuel.ui.code.VoucherCodeViewModel
+import com.example.tiketfuel.ui.consumption.ConsumptionViewModel
 import com.example.tiketfuel.ui.detail.VoucherDetailViewModel
 import com.example.tiketfuel.ui.form.VoucherFormViewModel
 import com.example.tiketfuel.ui.home.HomeViewModel
@@ -52,6 +53,9 @@ object AppViewModelProvider {
                 read = { source -> container.documentTextSource.read(source) },
                 newPhotoFile = container.scanFiles::newPhotoFile,
             )
+        }
+        initializer {
+            ConsumptionViewModel(container().voucherRepository, container().today)
         }
         initializer {
             VoucherCodeViewModel(container().voucherRepository, requiredId())

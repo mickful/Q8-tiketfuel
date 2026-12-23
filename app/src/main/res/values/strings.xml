@@ -138,6 +138,7 @@
     <string name="history_added">Aggiunto</string>
     <string name="history_receipt">Da ricevuta</string>
     <string name="history_manual">A mano</string>
+    <string name="history_exhausted">Esaurito</string>
     <string name="history_edited">Modificato</string>
     <string name="history_row_label">%1$s · %2$s</string>
     <string name="history_edited_expiry">scadenza %1$s → %2$s</string>
@@ -207,6 +208,24 @@
     <string name="remaining_choose_subtitle">%1$s · prima %2$s</string>
     <string name="remaining_receipt">Fotografa la ricevuta</string>
     <string name="remaining_receipt_sub">Leggo io il residuo</string>
+    <string name="remaining_exhausted">L\'ho esaurito</string>
+    <string name="remaining_exhausted_sub">Residuo a zero</string>
+    <string name="exhausted_confirm_title">Segnare il buono come esaurito?</string>
+    <string name="exhausted_confirm_text">Il residuo passa da %1$s a %2$s.</string>
+    <string name="exhausted_confirm">Esaurito</string>
+    <string name="exhausted_cancel">Annulla</string>
+    <string name="consumption_title">Consumo</string>
+    <string name="home_consumption">Consumo mensile</string>
+    <string name="consumption_month_label">%1$s %2$s</string>
+    <string name="consumption_vs_previous">%1$s rispetto a %2$s</string>
+    <string name="consumption_percent">%1$s %%</string>
+    <string name="consumption_first_month">Primo mese con consumi</string>
+    <string name="consumption_average">media %1$s</string>
+    <string name="consumption_note">Calcolato dai cali del residuo registrati</string>
+    <string name="consumption_chart_bar">%1$s %2$s, %3$s euro</string>
+    <string name="consumption_usages_title">Utilizzi di %1$s</string>
+    <string name="consumption_empty">Nessun consumo registrato in questo mese</string>
+    <string name="consumption_item_subtitle">%1$s · %2$s</string>
     <string name="remaining_manual">Scrivo il residuo</string>
     <string name="remaining_manual_sub">Inserisci il nuovo importo</string>
 
