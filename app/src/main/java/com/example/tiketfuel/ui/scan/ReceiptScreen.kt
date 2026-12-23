@@ -2,6 +2,7 @@ package com.example.tiketfuel.ui.scan
 
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,21 +56,32 @@ import com.example.tiketfuel.ui.common.amountErrorText
 import com.example.tiketfuel.ui.common.euro
 
 /**
- * Remaining credit from the pump receipt: opens the system camera at once (closing it
- * without a photo goes back), then shows the proposal to confirm or correct. Cancel and
- * back save nothing.
+ * Remaining credit from the pump receipt: opens the system camera or image picker at once,
+ * according to [source] (closing it without a receipt goes back), then shows the proposal to
+ * confirm or correct. Cancel and back save nothing.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReceiptScreen(viewModel: ReceiptViewModel, onDone: () -> Unit) {
+fun ReceiptScreen(
+    viewModel: ReceiptViewModel,
+    source: ReceiptSource,
+    /** The image picker was closed without choosing: back to the choice screen. */
+    onPickerDismissed: () -> Unit,
+    onDone: () -> Unit,
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var cameraMissing by rememberSaveable { mutableStateOf(false) }
 
+    // Closing the camera or the picker goes back, unless an earlier attempt is still on screen.
+    val nothingToShow = { viewModel.uiState.value.let { it.result == null && !it.unreadable } }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
         viewModel.onPhotoResult(taken)
-        val s = viewModel.uiState.value
-        if (!taken && s.result == null && !s.unreadable) onDone()
+        if (!taken && nothingToShow()) onDone()
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        viewModel.onImagePicked(uri)
+        if (uri == null && nothingToShow()) onPickerDismissed()
     }
     val takePhoto = {
         cameraMissing = false
@@ -82,12 +94,20 @@ fun ReceiptScreen(viewModel: ReceiptViewModel, onDone: () -> Unit) {
             cameraMissing = true
         }
     }
+    val acquire = {
+        when (source) {
+            ReceiptSource.CAMERA -> takePhoto()
+            ReceiptSource.IMAGE ->
+                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+    }
+    val fromImage = source == ReceiptSource.IMAGE
 
     var launched by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.isLoading, state.voucher != null) {
         if (!launched && !state.isLoading && state.voucher != null) {
             launched = true
-            takePhoto()
+            acquire()
         }
     }
     LaunchedEffect(state.saved) { if (state.saved) onDone() }
@@ -139,9 +159,12 @@ fun ReceiptScreen(viewModel: ReceiptViewModel, onDone: () -> Unit) {
             val result = state.result
             when {
                 cameraMissing -> Notice(stringResource(R.string.scan_camera_unavailable), error = true)
-                state.unreadable -> Notice(stringResource(R.string.receipt_unreadable), error = true)
+                state.unreadable -> Notice(
+                    stringResource(if (fromImage) R.string.receipt_image_unreadable else R.string.receipt_unreadable),
+                    error = true,
+                )
                 result != null -> Proposal(result, onChoose = viewModel::choose)
-                else -> Text(stringResource(R.string.receipt_intro))
+                else -> Text(stringResource(if (fromImage) R.string.receipt_image_intro else R.string.receipt_intro))
             }
 
             if (result != null) {
@@ -159,8 +182,13 @@ fun ReceiptScreen(viewModel: ReceiptViewModel, onDone: () -> Unit) {
                     Text(stringResource(R.string.receipt_confirm))
                 }
             }
-            OutlinedButton(onClick = takePhoto, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (result != null || state.unreadable) R.string.receipt_retake else R.string.receipt_take))
+            OutlinedButton(onClick = acquire, modifier = Modifier.fillMaxWidth()) {
+                val again = result != null || state.unreadable
+                val label = when {
+                    fromImage -> if (again) R.string.receipt_image_again else R.string.receipt_image_choose
+                    else -> if (again) R.string.receipt_retake else R.string.receipt_take
+                }
+                Text(stringResource(label))
             }
             TextButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.cancel))

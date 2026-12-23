@@ -1,5 +1,6 @@
 package com.example.tiketfuel.ui.scan
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tiketfuel.data.RemainingSource
@@ -23,6 +24,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Where the receipt comes from: [argument] is the value of the route's `source`. */
+enum class ReceiptSource(val argument: String) {
+    CAMERA("camera"),
+    IMAGE("image"),
+    ;
+
+    companion object {
+        fun fromArgument(argument: String?) = entries.find { it.argument == argument } ?: CAMERA
+    }
+}
+
 /** The voucher whose remaining credit is updated. The PIN is only ever masked here. */
 data class ReceiptVoucher(val maskedPin: String, val valueCents: Long, val remainingCents: Long)
 
@@ -38,7 +50,7 @@ data class ReceiptUiState(
     val isLoading: Boolean = true,
     val voucher: ReceiptVoucher? = null,
     val reading: Boolean = false,
-    /** The photo could not be read. */
+    /** The photo or image could not be read. */
     val unreadable: Boolean = false,
     /** Non-null once a receipt was read: the proposal screen. */
     val result: ReceiptResult? = null,
@@ -52,9 +64,10 @@ data class ReceiptUiState(
 }
 
 /**
- * Route `receipt/{id}`: photographs the pump receipt (photo only), proposes the new
- * remaining credit with [proposeRemaining] and saves it only on confirmation, with the
- * rules of the remaining credit. The photo is deleted by the reader in every case.
+ * Route `receipt/{id}`: reads the pump receipt from a photo or an existing image (no PDF),
+ * proposes the new remaining credit with [proposeRemaining] and saves it only on confirmation,
+ * with the rules of the remaining credit. The photo is deleted by the reader in every case; a
+ * picked image is read from its URI, neither copied nor deleted.
  */
 class ReceiptViewModel(
     private val repository: VoucherRepository,
@@ -91,15 +104,21 @@ class ReceiptViewModel(
     fun onPhotoResult(taken: Boolean) {
         val file = pendingPhoto ?: return
         pendingPhoto = null
-        if (taken && file.length() > 0 && _uiState.value.voucher != null) start(file) else file.delete()
+        if (taken && file.length() > 0 && _uiState.value.voucher != null) start(ScanSource.Photo(file)) else file.delete()
     }
 
-    private fun start(file: File) {
+    /** Result of the image picker; null (closed without choosing) changes nothing. */
+    fun onImagePicked(uri: Uri?) {
+        // Not guarded by the voucher: after a recreation the result can arrive before it is loaded.
+        if (uri != null) start(ScanSource.Image(uri))
+    }
+
+    private fun start(source: ScanSource) {
         job?.cancel()
         _uiState.update { it.copy(reading = true, unreadable = false, result = null, input = "", inputError = null) }
         job = viewModelScope.launch {
             try {
-                read(ScanSource.Photo(file)).collect { progress ->
+                read(source).collect { progress ->
                     if (progress is ScanProgress.Done) propose(progress.pages.flatten())
                 }
             } catch (e: CancellationException) {

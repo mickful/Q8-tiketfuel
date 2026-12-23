@@ -19,6 +19,7 @@ import com.example.tiketfuel.ui.detail.VoucherDetailViewModel
 import com.example.tiketfuel.ui.home.HomeScreen
 import com.example.tiketfuel.ui.settings.SettingsScreen
 import com.example.tiketfuel.ui.scan.ReceiptScreen
+import com.example.tiketfuel.ui.scan.ReceiptSource
 import com.example.tiketfuel.ui.scan.ReceiptViewModel
 import com.example.tiketfuel.ui.scan.ScanReviewScreen
 import com.example.tiketfuel.ui.scan.ScanScreen
@@ -42,15 +43,15 @@ object Routes {
     const val SCAN = "scan?$ARG_SOURCE={$ARG_SOURCE}"
     /** Review of the vouchers found, sharing the [ScanViewModel] of [SCAN]. */
     const val SCAN_REVIEW = "scan/review"
-    /** Remaining credit of a voucher from a photo of the pump receipt. */
-    const val RECEIPT = "receipt/{$ARG_ID}"
+    /** Remaining credit of a voucher from the pump receipt: camera (default) or an existing image. */
+    const val RECEIPT = "receipt/{$ARG_ID}?$ARG_SOURCE={$ARG_SOURCE}"
     /** How to update the remaining credit: receipt or by hand. */
     const val REMAINING = "remaining/{$ARG_ID}"
 
     fun edit(id: Long) = "edit/$id"
     fun detail(id: Long) = "detail/$id"
     fun code(id: Long) = "code/$id"
-    fun receipt(id: Long) = "receipt/$id"
+    fun receipt(id: Long, source: ReceiptSource) = "receipt/$id?$ARG_SOURCE=${source.argument}"
     fun remaining(id: Long) = "remaining/$id"
     fun scan(source: ScanSourceKind) = "scan?$ARG_SOURCE=${source.name}"
 }
@@ -141,13 +142,21 @@ fun TiketfuelNavHost() {
             RemainingChooseScreen(
                 viewModel = viewModel<VoucherDetailViewModel>(factory = AppViewModelProvider.Factory),
                 onClose = { navController.popBackStack() },
-                onReceipt = { id -> navController.navigate(Routes.receipt(id)) },
+                onReceipt = { id, source -> navController.navigate(Routes.receipt(id, source)) },
                 onDone = { navController.popBackStack() },
             )
         }
-        composable(Routes.RECEIPT, arguments = idArgument) {
+        composable(
+            Routes.RECEIPT,
+            arguments = idArgument + navArgument(Routes.ARG_SOURCE) {
+                type = NavType.StringType
+                defaultValue = ReceiptSource.CAMERA.argument
+            },
+        ) { entry ->
             ReceiptScreen(
                 viewModel = viewModel<ReceiptViewModel>(factory = AppViewModelProvider.Factory),
+                source = ReceiptSource.fromArgument(entry.arguments?.getString(Routes.ARG_SOURCE)),
+                onPickerDismissed = { navController.popBackStack() },
                 // Closes the receipt and the choice screen under it.
                 onDone = { navController.popBackStack(Routes.REMAINING, inclusive = true) },
             )

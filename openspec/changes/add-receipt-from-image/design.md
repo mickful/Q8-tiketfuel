@@ -16,7 +16,7 @@
 `receipt/{id}?source=camera|image`, predefinito `camera`, sul modello di `scan?source=`. All'apertura `ReceiptScreen` lancia `TakePicture` o `PickVisualMedia(ImageOnly)` secondo la sorgente, una sola volta (stesso flag `launched` di oggi). Alternativa scartata: una scelta dentro la schermata della ricevuta, che aggiungerebbe un passaggio.
 
 ### Lettura dell'immagine
-`ReceiptViewModel.onImagePicked(uri: Uri?)`: `null` (selettore annullato) chiude la schermata senza modifiche, come l'annullamento della foto; altrimenti legge l'immagine con `DocumentTextSource` come fa la scansione dei buoni. L'immagine non viene copiata nell'app: si legge dall'`Uri` concesso dal selettore.
+`ReceiptViewModel.onImagePicked(uri: Uri?)`: `null` (selettore annullato) chiude la schermata della ricevuta senza modifiche e riporta alla scelta; altrimenti legge l'immagine con `DocumentTextSource` come fa la scansione dei buoni. L'immagine non viene copiata nell'app: si legge dall'`Uri` concesso dal selettore.
 
 ## Risks / Trade-offs
 
