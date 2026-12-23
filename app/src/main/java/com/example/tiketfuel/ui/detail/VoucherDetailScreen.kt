@@ -336,6 +336,7 @@ private fun MovementRow(movement: VoucherMovement, today: LocalDate) {
             MovementKind.ADDED -> R.string.history_added
             MovementKind.RECEIPT -> R.string.history_receipt
             MovementKind.MANUAL -> R.string.history_manual
+            MovementKind.EXHAUSTED -> R.string.history_exhausted
             MovementKind.EDITED -> R.string.history_edited
         }
     )
@@ -356,6 +357,7 @@ private fun MovementRow(movement: VoucherMovement, today: LocalDate) {
         IconTile(
             when (movement.kind) {
                 MovementKind.RECEIPT -> Lucide.Receipt
+                MovementKind.EXHAUSTED -> Lucide.Check
                 MovementKind.MANUAL, MovementKind.EDITED -> Lucide.Pencil
                 MovementKind.ADDED -> Lucide.Plus
             },

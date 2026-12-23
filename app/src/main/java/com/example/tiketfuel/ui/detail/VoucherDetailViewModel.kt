@@ -120,6 +120,14 @@ class VoucherDetailViewModel(
         }
     }
 
+    /** "L'ho esaurito": remaining to zero, recorded as an Exhausted movement; [onDone] runs once saved. */
+    fun markExhausted(onDone: () -> Unit) {
+        viewModelScope.launch {
+            repository.updateRemaining(voucherId, 0, RemainingSource.EXHAUSTED)
+            onDone()
+        }
+    }
+
     fun requestDelete() = localUi.update { it.copy(confirmingDelete = true) }
 
     fun cancelDelete() = localUi.update { it.copy(confirmingDelete = false) }

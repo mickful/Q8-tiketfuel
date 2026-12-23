@@ -36,6 +36,14 @@ class FakeVoucherRepository(
                 .sortedWith(compareByDescending<VoucherMovement> { it.occurredOn }.thenByDescending { it.id })
         }
 
+    override fun observeDecreases(from: LocalDate, to: LocalDate): Flow<List<VoucherMovement>> =
+        movements.map { list ->
+            list.filter {
+                it.kind in setOf(MovementKind.RECEIPT, MovementKind.MANUAL, MovementKind.EXHAUSTED) &&
+                    (it.amountCents ?: 0) < 0 && it.occurredOn >= from && it.occurredOn <= to
+            }.sortedWith(compareByDescending<VoucherMovement> { it.occurredOn }.thenByDescending { it.id })
+        }
+
     private fun record(voucherId: Long, kind: MovementKind, on: LocalDate, amountCents: Long) {
         movements.update { it + VoucherMovement(nextMovementId++, voucherId, kind, on, 0, amountCents) }
     }
@@ -60,7 +68,11 @@ class FakeVoucherRepository(
     override suspend fun updateRemaining(id: Long, remainingCents: Long, source: RemainingSource): Boolean {
         val previous = vouchers.value.find { it.id == id } ?: return false
         if (previous.remainingCents != remainingCents) {
-            val kind = if (source == RemainingSource.RECEIPT) MovementKind.RECEIPT else MovementKind.MANUAL
+            val kind = when (source) {
+                RemainingSource.RECEIPT -> MovementKind.RECEIPT
+                RemainingSource.MANUAL -> MovementKind.MANUAL
+                RemainingSource.EXHAUSTED -> MovementKind.EXHAUSTED
+            }
             record(id, kind, today(), remainingCents - previous.remainingCents)
         }
         vouchers.update { list -> list.map { if (it.id == id) it.copy(remainingCents = remainingCents) else it } }
