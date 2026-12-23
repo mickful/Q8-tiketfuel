@@ -151,10 +151,6 @@
         <item quantity="other">Un buono scade tra %1$d giorni</item>
     </plurals>
     <string name="home_msg_expiring_today">Un buono scade oggi</string>
-    <plurals name="home_msg_total">
-        <item quantity="one">%1$s € su %2$d buono</item>
-        <item quantity="other">%1$s € su %2$d buoni</item>
-    </plurals>
     <string name="home_msg_none">Nessun buono utilizzabile: aggiungine uno</string>
     <string name="home_phrase_1">Pronto per fare il pieno?</string>
     <string name="home_phrase_2">Buon viaggio!</string>

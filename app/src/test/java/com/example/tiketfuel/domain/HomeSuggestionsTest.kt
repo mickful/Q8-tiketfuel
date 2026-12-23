@@ -70,12 +70,12 @@ class HomeSuggestionsTest {
     }
 
     @Test
-    fun `total counts only usable vouchers`() {
+    fun `no total message, the total is already in the header`() {
         val a = voucher(code = TestVouchers.PIN_A, id = 1, remainingCents = 5000, expiresOn = LocalDate.of(2028, 1, 1))
         val b = voucher(code = TestVouchers.PIN_B, id = 2, remainingCents = 3240, expiresOn = LocalDate.of(2028, 2, 1))
         val gone = voucher(code = TestVouchers.PIN_C, id = 3, remainingCents = 0)
         val m = homeMessages(listOf(a, b, gone), today)
-        assertTrue(HomeMessage.Total(8240, 2) in m)
+        assertEquals(phrases(), m)
         assertFalse(HomeMessage.NoUsable in m)
     }
 

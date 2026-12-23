@@ -83,6 +83,8 @@ fun VoucherRow(item: VoucherListItem, onClick: () -> Unit, modifier: Modifier = 
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = labelColor,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }

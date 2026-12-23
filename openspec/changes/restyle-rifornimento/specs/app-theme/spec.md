@@ -77,7 +77,7 @@ Le icone dell'app MUST essere icone vettoriali a tratto (Lucide) nel colore del 
 - **THEN** l'icona della fotocamera è monocromatica, nel colore del testo o dell'accento, non un'immagine a colori
 
 ### Requirement: Messaggi a rotazione della home
-La home MUST mostrare in alto un messaggio scelto a ogni apertura tra frasi fisse e messaggi calcolati dai dati locali (buoni in scadenza entro 30 giorni con i giorni mancanti, totale e numero di buoni, assenza di buoni utilizzabili). Il messaggio MUST cambiare rispetto all'apertura precedente quando ce n'è più di uno disponibile. I messaggi MUST NOT contenere il PIN né parti di esso e MUST NOT richiedere la rete.
+La home MUST mostrare in alto un messaggio scelto a ogni apertura tra frasi fisse e messaggi calcolati dai dati locali (buoni in scadenza entro 30 giorni con i giorni mancanti, assenza di buoni utilizzabili; non il totale, già mostrato in alto). Il messaggio MUST cambiare rispetto all'apertura precedente quando ce n'è più di uno disponibile. I messaggi MUST NOT contenere il PIN né parti di esso e MUST NOT richiedere la rete.
 
 #### Scenario: Buono in scadenza
 - **WHEN** un buono utilizzabile scade tra 23 giorni

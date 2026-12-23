@@ -169,8 +169,6 @@ private fun homeMessageText(message: HomeMessage): String = when (message) {
     is HomeMessage.ExpiringSoon ->
         if (message.days == 0) stringResource(R.string.home_msg_expiring_today)
         else pluralStringResource(R.plurals.home_msg_expiring, message.days, message.days)
-    is HomeMessage.Total ->
-        pluralStringResource(R.plurals.home_msg_total, message.count, Money.format(message.cents), message.count)
     HomeMessage.NoUsable -> stringResource(R.string.home_msg_none)
     is HomeMessage.Phrase -> stringResource(
         when (message.index) {

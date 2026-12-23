@@ -23,7 +23,6 @@ sealed class HomeMessage {
     data class ExpiringSoon(val days: Int) : HomeMessage()
 
     /** Usable credit [cents] over [count] vouchers. */
-    data class Total(val cents: Long, val count: Int) : HomeMessage()
 
     /** No voucher can be used. */
     data object NoUsable : HomeMessage()
@@ -46,7 +45,6 @@ fun homeMessages(vouchers: List<VoucherFacts>, today: LocalDate): List<HomeMessa
             val days = ChronoUnit.DAYS.between(today, nearest)
             if (days <= EXPIRING_WITHIN_DAYS) messages += HomeMessage.ExpiringSoon(days.toInt())
         }
-        messages += HomeMessage.Total(usable.sumOf { it.remainingCents }, usable.size)
     }
     for (i in 0 until PHRASE_COUNT) messages += HomeMessage.Phrase(i)
     return messages
