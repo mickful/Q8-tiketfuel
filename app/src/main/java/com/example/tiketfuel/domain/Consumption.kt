@@ -1,7 +1,5 @@
 package com.example.tiketfuel.domain
 
-import com.example.tiketfuel.data.db.MovementKind
-import com.example.tiketfuel.data.db.VoucherMovement
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -11,27 +9,23 @@ data class MonthConsumption(val month: YearMonth, val cents: Long)
 /** Number of months shown by the consumption chart. */
 const val CONSUMPTION_MONTHS = 6
 
-private val DECREASE_KINDS = setOf(MovementKind.RECEIPT, MovementKind.MANUAL, MovementKind.EXHAUSTED)
-
-/** True for the movements that count as consumption: a decrease of the remaining credit. */
-fun VoucherMovement.isDecrease(): Boolean =
-    kind in DECREASE_KINDS && (amountCents ?: 0) < 0
+/** Credit used on one day, in positive euro cents: a decrease of the remaining credit. */
+data class Spend(val on: LocalDate, val cents: Long)
 
 /**
  * Consumption of the last [months] months up to the month of [today], oldest first, zero for months
- * without movements. Only decreases of the remaining credit count (receipt, by hand, exhausted):
- * additions, increases and edits do not.
+ * without spends. Which movements count as spends is decided by the data layer
+ * (`VoucherMovement.toSpendOrNull`).
  */
 fun monthlyConsumption(
-    movements: List<VoucherMovement>,
+    spends: List<Spend>,
     today: LocalDate,
     months: Int = CONSUMPTION_MONTHS,
 ): List<MonthConsumption> {
     val current = YearMonth.from(today)
-    val totals = movements
-        .filter { it.isDecrease() }
-        .groupBy { YearMonth.from(it.occurredOn) }
-        .mapValues { (_, list) -> list.sumOf { -(it.amountCents ?: 0) } }
+    val totals = spends
+        .groupBy { YearMonth.from(it.on) }
+        .mapValues { (_, list) -> list.sumOf { it.cents } }
     return (months - 1 downTo 0).map { back ->
         val month = current.minusMonths(back.toLong())
         MonthConsumption(month, totals[month] ?: 0L)

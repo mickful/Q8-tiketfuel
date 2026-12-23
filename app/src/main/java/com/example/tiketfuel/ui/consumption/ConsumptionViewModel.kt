@@ -6,6 +6,7 @@ import com.example.tiketfuel.data.VoucherRepository
 import com.example.tiketfuel.data.db.MovementKind
 import com.example.tiketfuel.domain.CONSUMPTION_MONTHS
 import com.example.tiketfuel.domain.MonthConsumption
+import com.example.tiketfuel.data.db.toSpendOrNull
 import com.example.tiketfuel.domain.averageConsumption
 import com.example.tiketfuel.domain.monthlyConsumption
 import com.example.tiketfuel.domain.percentChange
@@ -60,7 +61,7 @@ class ConsumptionViewModel(
             val first = YearMonth.from(day).minusMonths((CONSUMPTION_MONTHS - 1).toLong()).atDay(1)
             val last = YearMonth.from(day).atEndOfMonth()
             combine(repository.observeDecreases(first, last), repository.observeAll(), selection) { movements, vouchers, chosen ->
-                val months = monthlyConsumption(movements, day)
+                val months = monthlyConsumption(movements.mapNotNull { it.toSpendOrNull() }, day)
                 val selected = chosen?.takeIf { m -> months.any { it.month == m } } ?: YearMonth.from(day)
                 val index = months.indexOfFirst { it.month == selected }
                 val pins = vouchers.associate { it.id to it.pin.masked }

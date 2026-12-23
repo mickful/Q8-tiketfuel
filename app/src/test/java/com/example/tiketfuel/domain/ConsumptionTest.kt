@@ -2,6 +2,7 @@ package com.example.tiketfuel.domain
 
 import com.example.tiketfuel.data.db.MovementKind
 import com.example.tiketfuel.data.db.VoucherMovement
+import com.example.tiketfuel.data.db.toSpendOrNull
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
@@ -15,10 +16,13 @@ class ConsumptionTest {
     private fun move(kind: MovementKind, on: LocalDate, cents: Long?) =
         VoucherMovement(voucherId = 1, kind = kind, occurredOn = on, createdAtMillis = 0, amountCents = cents)
 
+    private fun consumption(moves: List<VoucherMovement>, today: LocalDate) =
+        monthlyConsumption(moves.mapNotNull { it.toSpendOrNull() }, today)
+
     @Test
     fun `only decreases count`() {
         val dec = LocalDate.of(2026, 12, 10)
-        val list = monthlyConsumption(
+        val list = consumption(
             listOf(
                 move(MovementKind.ADDED, dec, 5000),
                 move(MovementKind.RECEIPT, dec, -3501),
@@ -33,7 +37,7 @@ class ConsumptionTest {
 
     @Test
     fun `month boundaries`() {
-        val list = monthlyConsumption(
+        val list = consumption(
             listOf(
                 move(MovementKind.MANUAL, LocalDate.of(2026, 11, 30), -1000),
                 move(MovementKind.MANUAL, LocalDate.of(2026, 12, 1), -500),

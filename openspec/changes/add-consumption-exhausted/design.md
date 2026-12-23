@@ -21,7 +21,7 @@ Rischio: una versione precedente dell'app che legge un movimento EXHAUSTED andre
 "L'ho esaurito" apre una finestra di conferma ("Segnare il buono come esaurito? Il residuo passa da 12,40 € a 0,00 €") prima del salvataggio: un tocco per sbaglio azzererebbe credito vero.
 
 ### Calcolo del consumo
-`monthlyConsumption(movements, today, months = 6): List<MonthConsumption(yearMonth, cents)>` in `domain`, pura. Considera solo i movimenti di tipo RECEIPT, MANUAL ed EXHAUSTED con importo negativo, e somma il valore assoluto per `YearMonth` di `occurredOn`. Restituisce sempre gli ultimi `months` mesi fino al mese di `today`, con zero per i mesi senza movimenti. Il confronto percentuale con il mese precedente è `null` se il mese precedente è zero (si mostra "Primo mese con consumi" invece della percentuale). La media è sui mesi con consumo maggiore di zero tra gli ultimi 6.
+`monthlyConsumption(spends, today, months = 6): List<MonthConsumption(yearMonth, cents)>` in `domain`, pura, su `Spend(on, cents)`. La scelta dei movimenti che contano (RECEIPT, MANUAL ed EXHAUSTED con importo negativo) sta nel livello dati, `VoucherMovement.toSpendOrNull()`, così il dominio non dipende dalle entità Room; le spese si sommano per `YearMonth`. Restituisce sempre gli ultimi `months` mesi fino al mese di `today`, con zero per i mesi senza movimenti. Il confronto percentuale con il mese precedente è `null` se il mese precedente è zero (si mostra "Primo mese con consumi" invece della percentuale). La media è sui mesi con consumo maggiore di zero tra gli ultimi 6.
 
 Alternativa scartata: saldo netto (cali meno aumenti), su scelta dell'utente: un residuo corretto al rialzo non è "consumo negativo".
 
