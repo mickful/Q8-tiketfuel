@@ -7,7 +7,10 @@ import org.junit.Test
 
 class ContrastTest {
 
-    private val palettes = listOf("light" to LightPalette, "dark" to DarkPalette)
+    /** Every accent in light and dark: (name, palette). */
+    private val palettes = AccentColor.entries.flatMap { a ->
+        listOf("${a.name} light" to paletteOf(a, dark = false), "${a.name} dark" to paletteOf(a, dark = true))
+    }
 
     private fun assertAtLeast(min: Double, name: String, fg: Color, bg: Color) {
         val ratio = contrastRatio(fg, bg)
@@ -22,42 +25,56 @@ class ContrastTest {
     }
 
     @Test
-    fun `text pairs reach 4_5 in both palettes`() {
+    fun `there are 5 accents and 10 palettes`() {
+        assertEquals(5, AccentColor.entries.size)
+        assertEquals(10, palettes.size)
+    }
+
+    @Test
+    fun `text pairs reach 4_5 for every accent in light and dark`() {
         for ((n, p) in palettes) {
-            assertAtLeast(4.5, "$n text/background", p.text, p.background)
+            // Page
+            assertAtLeast(4.5, "$n onBackground/background", p.onBackground, p.background)
+            assertAtLeast(4.5, "$n onBackgroundSecondary/background", p.onBackgroundSecondary, p.background)
+            // Panels
             assertAtLeast(4.5, "$n text/surface", p.text, p.surface)
             assertAtLeast(4.5, "$n secondary/surface", p.textSecondary, p.surface)
-            assertAtLeast(4.5, "$n secondary/background", p.textSecondary, p.background)
-            assertAtLeast(4.5, "$n onAccent/accent", p.onAccent, p.accent)
-            assertAtLeast(4.5, "$n accent/surface", p.accent, p.surface)
-            assertAtLeast(4.5, "$n accent/background", p.accent, p.background)
-            assertAtLeast(4.5, "$n onMatrixActive", p.onMatrixActive, p.matrixActive)
-            assertAtLeast(4.5, "$n onMatrixExpiring", p.onMatrixExpiring, p.matrixExpiring)
-            assertAtLeast(4.5, "$n onMatrixDim", p.onMatrixDim, p.matrixDim)
             assertAtLeast(4.5, "$n label active/surface", p.labelActive, p.surface)
             assertAtLeast(4.5, "$n label expiring/surface", p.labelExpiring, p.surface)
             assertAtLeast(4.5, "$n label dim/surface", p.labelDim, p.surface)
+            // Accent and buttons
+            assertAtLeast(4.5, "$n onAccent/accent", p.onAccent, p.accent)
+            assertAtLeast(4.5, "$n onButton/button", p.onButton, p.button)
+            // Suggested-voucher card
+            assertAtLeast(4.5, "$n onCard/card", p.onCard, p.card)
+            assertAtLeast(4.5, "$n onCardSecondary/card", p.onCardSecondary, p.card)
+            assertAtLeast(4.5, "$n onCardButton/cardButton", p.onCardButton, p.cardButton)
+            // The card must stand out of the page it sits on
+            assertAtLeast(1.5, "$n card/background", p.card, p.background)
+            assertAtLeast(3.0, "$n cardButton/card", p.cardButton, p.card)
+            // Ticket matrices and pills
+            assertAtLeast(4.5, "$n onMatrixActive", p.onMatrixActive, p.matrixActive)
+            assertAtLeast(4.5, "$n onMatrixExpiring", p.onMatrixExpiring, p.matrixExpiring)
+            assertAtLeast(4.5, "$n onMatrixDim", p.onMatrixDim, p.matrixDim)
             assertAtLeast(4.5, "$n pill selected", p.onPillSelected, p.pillSelected)
         }
     }
 
     @Test
-    fun `light palette matches the design table`() {
-        val p = LightPalette
-        assertEquals(14.4, contrastRatio(p.text, p.background), 0.1)
-        assertEquals(5.8, contrastRatio(p.textSecondary, p.surface), 0.1)
-        assertEquals(7.5, contrastRatio(p.onAccent, p.accent), 0.1)
-        assertEquals(6.2, contrastRatio(p.labelExpiring, p.surface), 0.1)
-        assertEquals(9.8, contrastRatio(p.text, p.matrixDim), 0.1)
+    fun `default palette is yellow on the page and black on the card`() {
+        val p = paletteOf(AccentColor.GIALLO, dark = false)
+        assertEquals(Color(0xFFFFD23F), p.background)
+        assertEquals(Color(0xFF111111), p.card)
+        assertEquals(Color(0xFF121212), paletteOf(AccentColor.GIALLO, dark = true).background)
+        assertEquals(Color(0xFF1E1E1E), paletteOf(AccentColor.LILLA, dark = true).surface)
     }
 
     @Test
-    fun `exhausted row at opacity 0_65 keeps 4_5 in both palettes`() {
+    fun `exhausted row at opacity 0_65 keeps 4_5 for every accent in light and dark`() {
         for ((n, p) in palettes) {
             val a = EXHAUSTED_ROW_ALPHA
             val text = blend(p.text, p.background, a)
             assertAtLeast(4.5, "$n exhausted text/card", text, blend(p.surface, p.background, a))
-            assertAtLeast(4.5, "$n exhausted text/page", text, p.background)
         }
     }
 
@@ -68,11 +85,5 @@ class ContrastTest {
             val a = EXHAUSTED_ROW_ALPHA
             assertAtLeast(3.0, "$n exhausted matrix text", blend(p.onMatrixDim, p.background, a), blend(p.matrixDim, p.background, a))
         }
-    }
-
-    @Test
-    fun `opacity 0_6 would not be enough in the light palette`() {
-        val p = LightPalette
-        assertTrue(contrastRatio(blend(p.text, p.background, 0.6f), blend(p.surface, p.background, 0.6f)) < 4.5)
     }
 }

@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import com.example.tiketfuel.data.RoomVoucherRepository
 import com.example.tiketfuel.data.VoucherRepository
+import com.example.tiketfuel.data.settings.SettingsRepository
+import com.example.tiketfuel.data.settings.createSettingsRepository
 import com.example.tiketfuel.data.db.MIGRATION_1_2
 import com.example.tiketfuel.data.db.TiketfuelDatabase
 import com.example.tiketfuel.data.ocr.DocumentTextSource
@@ -27,6 +29,9 @@ class AppContainer(context: Context) {
     val voucherRepository: VoucherRepository by lazy {
         RoomVoucherRepository(database, today, clockMillis)
     }
+
+    /** Accent color and dark mode, persisted with DataStore. */
+    val settingsRepository: SettingsRepository by lazy { createSettingsRepository(appContext) }
 
     /** On-device text recognition (ML Kit, Latin model bundled in the APK). */
     val textRecognizer: TextRecognizer by lazy { MlKitTextRecognizer() }

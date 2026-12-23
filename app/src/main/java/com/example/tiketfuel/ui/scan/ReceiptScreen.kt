@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,12 +42,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.example.tiketfuel.ui.theme.PlusJakartaSans
+import com.example.tiketfuel.ui.theme.Sora
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tiketfuel.R
+import com.example.tiketfuel.ui.icons.Lucide
 import com.example.tiketfuel.ui.theme.tiketfuelTopBarColors
 import com.example.tiketfuel.domain.ocr.RemainingProposal
 import com.example.tiketfuel.ui.common.amountErrorText
@@ -94,13 +93,14 @@ fun ReceiptScreen(viewModel: ReceiptViewModel, onDone: () -> Unit) {
     LaunchedEffect(state.saved) { if (state.saved) onDone() }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
                 colors = tiketfuelTopBarColors(),
                 title = { Text(stringResource(R.string.receipt_title)) },
                 navigationIcon = {
                     IconButton(onClick = onDone) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Lucide.ChevronLeft, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -123,7 +123,7 @@ fun ReceiptScreen(viewModel: ReceiptViewModel, onDone: () -> Unit) {
         ) {
             Row(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.detail_pin), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                Text(voucher.maskedPin, fontFamily = PlusJakartaSans)
+                Text(voucher.maskedPin, fontFamily = Sora)
             }
             ValueRow(stringResource(R.string.receipt_current), euro(state.result?.currentCents ?: voucher.remainingCents))
 

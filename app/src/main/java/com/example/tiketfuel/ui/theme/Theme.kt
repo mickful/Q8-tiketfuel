@@ -46,21 +46,25 @@ fun statusColorsOf(p: TiketfuelPalette) = StatusColors(
     punch = p.background,
 )
 
-val LocalStatusColors = staticCompositionLocalOf { statusColorsOf(LightPalette) }
+val LocalStatusColors = staticCompositionLocalOf { statusColorsOf(paletteOf(AccentColor.GIALLO, dark = false)) }
 
 object TiketfuelTheme {
     val statusColors: StatusColors
         @Composable @ReadOnlyComposable get() = LocalStatusColors.current
+
+    /** Every color of the app: screens read them from here instead of hard-coding them. */
+    val palette: TiketfuelPalette
+        @Composable @ReadOnlyComposable get() = LocalStatusColors.current.palette
 }
 
 private fun TiketfuelPalette.toColorScheme(): ColorScheme {
     return if (isDark) {
         darkColorScheme(
-            primary = accent, onPrimary = onAccent,
+            primary = button, onPrimary = onButton,
             primaryContainer = accent, onPrimaryContainer = onAccent,
-            secondary = accent, onSecondary = onAccent,
-            secondaryContainer = background, onSecondaryContainer = text,
-            background = background, onBackground = text,
+            secondary = button, onSecondary = onButton,
+            secondaryContainer = accent, onSecondaryContainer = onAccent,
+            background = background, onBackground = onBackground,
             surface = surface, onSurface = text,
             surfaceVariant = surface, onSurfaceVariant = textSecondary,
             surfaceContainerLowest = surface, surfaceContainerLow = surface, surfaceContainer = surface,
@@ -69,11 +73,11 @@ private fun TiketfuelPalette.toColorScheme(): ColorScheme {
         )
     } else {
         lightColorScheme(
-            primary = accent, onPrimary = onAccent,
+            primary = button, onPrimary = onButton,
             primaryContainer = accent, onPrimaryContainer = onAccent,
-            secondary = accent, onSecondary = onAccent,
-            secondaryContainer = background, onSecondaryContainer = text,
-            background = background, onBackground = text,
+            secondary = button, onSecondary = onButton,
+            secondaryContainer = accent, onSecondaryContainer = onAccent,
+            background = background, onBackground = onBackground,
             surface = surface, onSurface = text,
             surfaceVariant = surface, onSurfaceVariant = textSecondary,
             surfaceContainerLowest = surface, surfaceContainerLow = surface, surfaceContainer = surface,
@@ -83,13 +87,29 @@ private fun TiketfuelPalette.toColorScheme(): ColorScheme {
     }
 }
 
-/** Follows the system setting; there is no in-app switch. */
+/** Accent and light/dark choice come from the settings; [DarkModePref.SYSTEM] follows the phone. */
 @Composable
 fun TiketfuelTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    accent: AccentColor = AccentColor.GIALLO,
+    darkMode: DarkModePref = DarkModePref.SYSTEM,
     content: @Composable () -> Unit,
 ) {
-    val palette = if (darkTheme) DarkPalette else LightPalette
+    val dark = when (darkMode) {
+        DarkModePref.SYSTEM -> isSystemInDarkTheme()
+        DarkModePref.LIGHT -> false
+        DarkModePref.DARK -> true
+    }
+    TiketfuelTheme(darkTheme = dark, accent = accent, content = content)
+}
+
+/** Explicit light/dark, for the code screen and previews. */
+@Composable
+fun TiketfuelTheme(
+    darkTheme: Boolean,
+    accent: AccentColor = AccentColor.GIALLO,
+    content: @Composable () -> Unit,
+) {
+    val palette = paletteOf(accent, darkTheme)
     CompositionLocalProvider(LocalStatusColors provides statusColorsOf(palette)) {
         MaterialTheme(
             colorScheme = palette.toColorScheme(),
@@ -100,9 +120,9 @@ fun TiketfuelTheme(
     }
 }
 
-/** Top bar that blends with the page instead of using the card color. */
+/** Top bar of the form and scan screens, which sit on a panel-colored page: it blends with it. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun tiketfuelTopBarColors() = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-    containerColor = MaterialTheme.colorScheme.background,
+    containerColor = MaterialTheme.colorScheme.surface,
 )

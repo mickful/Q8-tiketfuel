@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tiketfuel.R
+import com.example.tiketfuel.ui.icons.Lucide
 import com.example.tiketfuel.ui.theme.tiketfuelTopBarColors
 
 /**
@@ -120,13 +119,14 @@ fun ScanScreen(
     BackHandler(onBack = back)
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
                 colors = tiketfuelTopBarColors(),
                 title = { Text(stringResource(R.string.scan_title)) },
                 navigationIcon = {
                     IconButton(onClick = back) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Lucide.ChevronLeft, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -176,16 +176,16 @@ fun ScanScreen(
             }
 
             Button(onClick = { launch(ScanSourceKind.PHOTO) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.add_photo))
+                Text(stringResource(R.string.choose_photo))
             }
             OutlinedButton(onClick = { launch(ScanSourceKind.IMAGE) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.add_image))
+                Text(stringResource(R.string.choose_image))
             }
             OutlinedButton(onClick = { launch(ScanSourceKind.PDF) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.add_pdf))
+                Text(stringResource(R.string.choose_pdf))
             }
             TextButton(onClick = onManualEntry, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.add_manual))
+                Text(stringResource(R.string.choose_manual))
             }
         }
     }

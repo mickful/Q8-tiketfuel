@@ -3,18 +3,47 @@ package com.example.tiketfuel.ui.theme
 import androidx.compose.ui.graphics.Color
 import kotlin.math.pow
 
+/** The accent colors the user can pick in the settings. */
+enum class AccentColor(val light: Color, val dark: Color) {
+    GIALLO(Color(0xFFFFD23F), Color(0xFFFFD23F)),
+    SALVIA(Color(0xFFB9D3C2), Color(0xFF9CC5AE)),
+    AZZURRO(Color(0xFFB8D4F0), Color(0xFF8FBCEB)),
+    CORALLO(Color(0xFFFFB4A2), Color(0xFFFF9C85)),
+    LILLA(Color(0xFFD3C4F0), Color(0xFFB9A3EB)),
+}
+
+/** Light, dark, or follow the phone. */
+enum class DarkModePref { SYSTEM, LIGHT, DARK }
+
 /**
- * Every color of the app, in one place (design tokens of "Biglietto in Salvia").
+ * Every color of the app, in one place (design tokens of "Rifornimento").
  * Screens never hard-code colors: they read them from the theme.
  */
 data class TiketfuelPalette(
     val isDark: Boolean,
+    /** Page: the accent in light mode, near black in dark mode. */
     val background: Color,
+    val onBackground: Color,
+    /** Secondary text on the page, in the primary color with controlled opacity. */
+    val onBackgroundSecondary: Color,
+    /** Panels. */
     val surface: Color,
     val text: Color,
     val textSecondary: Color,
+    /** Hairlines and dividers on panels. */
+    val line: Color,
     val accent: Color,
     val onAccent: Color,
+    /** Main buttons outside the card: black in light, accent in dark. */
+    val button: Color,
+    val onButton: Color,
+    /** Suggested-voucher card: black in light, accent in dark. */
+    val card: Color,
+    val onCard: Color,
+    val onCardSecondary: Color,
+    /** Button drawn on the card. */
+    val cardButton: Color,
+    val onCardButton: Color,
     // Ticket matrix and status label, per status family.
     val matrixActive: Color,
     val onMatrixActive: Color,
@@ -30,48 +59,80 @@ data class TiketfuelPalette(
     val onPillSelected: Color,
 )
 
-val LightPalette = TiketfuelPalette(
+private val Ink = Color(0xFF111111)
+private val White = Color(0xFFFFFFFF)
+
+/** Opacity of the secondary text drawn in the primary color over the page or the card. */
+private const val SECONDARY_ALPHA = 0.7f
+
+fun paletteOf(accent: AccentColor, dark: Boolean): TiketfuelPalette =
+    if (dark) darkPaletteOf(accent.dark) else lightPaletteOf(accent.light)
+
+private fun lightPaletteOf(accent: Color): TiketfuelPalette = TiketfuelPalette(
     isDark = false,
-    background = Color(0xFFF2F1EC),
-    surface = Color(0xFFFFFFFF),
-    text = Color(0xFF22201D),
-    textSecondary = Color(0xFF6B645B),
-    accent = Color(0xFF2F5D50),
-    onAccent = Color(0xFFFFFFFF),
-    matrixActive = Color(0xFF2F5D50),
-    onMatrixActive = Color(0xFFFFFFFF),
+    background = accent,
+    onBackground = Ink,
+    onBackgroundSecondary = blend(Ink, accent, SECONDARY_ALPHA),
+    surface = White,
+    text = Ink,
+    textSecondary = Color(0xFF6B675E),
+    line = Color(0xFFEEEBE3),
+    accent = accent,
+    onAccent = Ink,
+    button = Ink,
+    onButton = White,
+    card = Ink,
+    onCard = White,
+    onCardSecondary = blend(White, Ink, SECONDARY_ALPHA),
+    cardButton = accent,
+    onCardButton = Ink,
+    matrixActive = accent,
+    onMatrixActive = Ink,
     labelActive = Color(0xFF2F6B3A),
-    matrixExpiring = Color(0xFF22201D),
-    onMatrixExpiring = Color(0xFFFFFFFF),
+    matrixExpiring = Ink,
+    onMatrixExpiring = White,
     labelExpiring = Color(0xFFA1460F),
-    matrixDim = Color(0xFFCFC8BD),
-    onMatrixDim = Color(0xFF22201D),
-    labelDim = Color(0xFF6B645B),
-    pillSelected = Color(0xFF22201D),
-    onPillSelected = Color(0xFFFFFFFF),
+    matrixDim = Color(0xFFE6E2D8),
+    onMatrixDim = Ink,
+    labelDim = Color(0xFF6B675E),
+    pillSelected = Ink,
+    onPillSelected = White,
 )
 
-/** "Salvia scura". */
-val DarkPalette = TiketfuelPalette(
-    isDark = true,
-    background = Color(0xFF141614),
-    surface = Color(0xFF1E211E),
-    text = Color(0xFFECEAE4),
-    textSecondary = Color(0xFFA8A398),
-    accent = Color(0xFF8FBFAE),
-    onAccent = Color(0xFF10201A),
-    matrixActive = Color(0xFF8FBFAE),
-    onMatrixActive = Color(0xFF10201A),
-    labelActive = Color(0xFF8FD19E),
-    matrixExpiring = Color(0xFFECEAE4),
-    onMatrixExpiring = Color(0xFF141614),
-    labelExpiring = Color(0xFFF2B66D),
-    matrixDim = Color(0xFF3A3D39),
-    onMatrixDim = Color(0xFFECEAE4),
-    labelDim = Color(0xFFA8A398),
-    pillSelected = Color(0xFFECEAE4),
-    onPillSelected = Color(0xFF141614),
-)
+private fun darkPaletteOf(accent: Color): TiketfuelPalette {
+    val background = Color(0xFF121212)
+    val text = Color(0xFFF2F0EA)
+    return TiketfuelPalette(
+        isDark = true,
+        background = background,
+        onBackground = text,
+        onBackgroundSecondary = blend(text, background, SECONDARY_ALPHA),
+        surface = Color(0xFF1E1E1E),
+        text = text,
+        textSecondary = Color(0xFFA8A398),
+        line = Color(0xFF2C2C2C),
+        accent = accent,
+        onAccent = Ink,
+        button = accent,
+        onButton = Ink,
+        card = accent,
+        onCard = Ink,
+        onCardSecondary = blend(Ink, accent, SECONDARY_ALPHA),
+        cardButton = Ink,
+        onCardButton = accent,
+        matrixActive = accent,
+        onMatrixActive = Ink,
+        labelActive = Color(0xFF8FD19E),
+        matrixExpiring = text,
+        onMatrixExpiring = Ink,
+        labelExpiring = Color(0xFFF2B66D),
+        matrixDim = Color(0xFF3A3A3A),
+        onMatrixDim = text,
+        labelDim = Color(0xFFA8A398),
+        pillSelected = accent,
+        onPillSelected = Ink,
+    )
+}
 
 /** Code screen: always light and high contrast, even with the system in dark mode (barcode scanners need it). */
 val CodeScreenBackground = Color(0xFFFFFFFF)

@@ -3,7 +3,7 @@ package com.example.tiketfuel.data.db
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.example.tiketfuel.domain.VoucherFacts
+import com.example.tiketfuel.domain.VoucherWithId
 import com.example.tiketfuel.domain.VoucherPin
 import java.time.LocalDate
 
@@ -16,7 +16,7 @@ import java.time.LocalDate
     indices = [Index(value = ["code"], unique = true)],
 )
 data class Voucher(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @PrimaryKey(autoGenerate = true) override val id: Long = 0,
     /** The 12-digit PIN, digits only. */
     val code: String,
     /** Nominal value of the voucher. */
@@ -28,7 +28,7 @@ data class Voucher(
     val serialNumber: String? = null,
     val purchasedOn: LocalDate? = null,
     val createdAtMillis: Long,
-) : VoucherFacts {
+) : VoucherWithId {
 
     val pin: VoucherPin get() = VoucherPin.fromStored(code)
 

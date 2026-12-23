@@ -57,3 +57,11 @@ fun amountErrorText(error: AmountError, maxCents: Long? = null): String = when (
     AmountError.NEGATIVE -> stringResource(R.string.error_remaining_negative)
     AmountError.ABOVE_VALUE -> stringResource(R.string.error_remaining_above_value, euro(maxCents ?: 0))
 }
+
+/** "•••• 1234" from a masked PIN: only the last four digits, never the whole PIN. */
+fun shortPin(masked: String): String = "•••• " + masked.takeLast(4)
+
+private val longDateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.ITALIAN)
+
+/** "31 maggio 2027". */
+fun formatDateLong(date: LocalDate): String = date.format(longDateFormatter)

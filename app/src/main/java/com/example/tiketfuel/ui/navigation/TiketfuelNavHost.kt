@@ -12,7 +12,11 @@ import com.example.tiketfuel.ui.AppViewModelProvider
 import com.example.tiketfuel.ui.code.VoucherCodeScreen
 import com.example.tiketfuel.ui.detail.VoucherDetailScreen
 import com.example.tiketfuel.ui.form.VoucherFormScreen
-import com.example.tiketfuel.ui.list.VoucherListScreen
+import com.example.tiketfuel.ui.choose.AddChooseScreen
+import com.example.tiketfuel.ui.choose.RemainingChooseScreen
+import com.example.tiketfuel.ui.detail.VoucherDetailViewModel
+import com.example.tiketfuel.ui.home.HomeScreen
+import com.example.tiketfuel.ui.settings.SettingsScreen
 import com.example.tiketfuel.ui.scan.ReceiptScreen
 import com.example.tiketfuel.ui.scan.ReceiptViewModel
 import com.example.tiketfuel.ui.scan.ScanReviewScreen
@@ -22,7 +26,10 @@ import com.example.tiketfuel.ui.scan.ScanViewModel
 
 object Routes {
     const val ARG_ID = "id"
-    const val LIST = "list"
+    const val HOME = "home"
+    const val SETTINGS = "settings"
+    /** Where to take a new voucher from: photo, image, PDF or by hand. */
+    const val ADD_CHOOSE = "add/choose"
     const val ADD = "add"
     const val EDIT = "edit/{$ARG_ID}"
     const val DETAIL = "detail/{$ARG_ID}"
@@ -34,11 +41,14 @@ object Routes {
     const val SCAN_REVIEW = "scan/review"
     /** Remaining credit of a voucher from a photo of the pump receipt. */
     const val RECEIPT = "receipt/{$ARG_ID}"
+    /** How to update the remaining credit: receipt or by hand. */
+    const val REMAINING = "remaining/{$ARG_ID}"
 
     fun edit(id: Long) = "edit/$id"
     fun detail(id: Long) = "detail/$id"
     fun code(id: Long) = "code/$id"
     fun receipt(id: Long) = "receipt/$id"
+    fun remaining(id: Long) = "remaining/$id"
     fun scan(source: ScanSourceKind) = "scan?$ARG_SOURCE=${source.name}"
 }
 
@@ -47,13 +57,28 @@ fun TiketfuelNavHost() {
     val navController = rememberNavController()
     val idArgument = listOf(navArgument(Routes.ARG_ID) { type = NavType.LongType })
 
-    NavHost(navController = navController, startDestination = Routes.LIST) {
-        composable(Routes.LIST) {
-            VoucherListScreen(
+    NavHost(navController = navController, startDestination = Routes.HOME) {
+        composable(Routes.HOME) {
+            HomeScreen(
                 viewModel = viewModel(factory = AppViewModelProvider.Factory),
-                onAdd = { navController.navigate(Routes.ADD) },
-                onScan = { source -> navController.navigate(Routes.scan(source)) },
+                onSettings = { navController.navigate(Routes.SETTINGS) },
+                onAdd = { navController.navigate(Routes.ADD_CHOOSE) },
                 onOpen = { id -> navController.navigate(Routes.detail(id)) },
+                onShowCode = { id -> navController.navigate(Routes.code(id)) },
+            )
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                viewModel = viewModel(factory = AppViewModelProvider.Factory),
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Routes.ADD_CHOOSE) {
+            AddChooseScreen(
+                onClose = { navController.popBackStack() },
+                // The choice screen is replaced by the destination, so back returns to the home.
+                onScan = { source -> navController.navigate(Routes.scan(source)) { popUpTo(Routes.ADD_CHOOSE) { inclusive = true } } },
+                onManual = { navController.navigate(Routes.ADD) { popUpTo(Routes.ADD_CHOOSE) { inclusive = true } } },
             )
         }
         composable(Routes.ADD) {
@@ -74,7 +99,7 @@ fun TiketfuelNavHost() {
                 onBack = { navController.popBackStack() },
                 onOpenReview = { navController.navigate(Routes.SCAN_REVIEW) },
                 onManualEntry = {
-                    navController.navigate(Routes.ADD) { popUpTo(Routes.LIST) }
+                    navController.navigate(Routes.ADD) { popUpTo(Routes.HOME) }
                 },
             )
         }
@@ -84,7 +109,7 @@ fun TiketfuelNavHost() {
             val scanEntry = remember(entry) { navController.getBackStackEntry(Routes.SCAN) }
             ScanReviewScreen(
                 viewModel = viewModel<ScanViewModel>(viewModelStoreOwner = scanEntry, factory = AppViewModelProvider.Factory),
-                onDone = { navController.popBackStack(Routes.LIST, inclusive = false) },
+                onDone = { navController.popBackStack(Routes.HOME, inclusive = false) },
             )
         }
         composable(Routes.EDIT, arguments = idArgument) {
@@ -99,19 +124,29 @@ fun TiketfuelNavHost() {
                 onBack = { navController.popBackStack() },
                 onShowCode = { id -> navController.navigate(Routes.code(id)) },
                 onEdit = { id -> navController.navigate(Routes.edit(id)) },
+                onRemaining = { id -> navController.navigate(Routes.remaining(id)) },
+            )
+        }
+        composable(Routes.REMAINING, arguments = idArgument) {
+            RemainingChooseScreen(
+                viewModel = viewModel<VoucherDetailViewModel>(factory = AppViewModelProvider.Factory),
+                onClose = { navController.popBackStack() },
                 onReceipt = { id -> navController.navigate(Routes.receipt(id)) },
+                onDone = { navController.popBackStack() },
             )
         }
         composable(Routes.RECEIPT, arguments = idArgument) {
             ReceiptScreen(
                 viewModel = viewModel<ReceiptViewModel>(factory = AppViewModelProvider.Factory),
-                onDone = { navController.popBackStack() },
+                // Closes the receipt and the choice screen under it.
+                onDone = { navController.popBackStack(Routes.REMAINING, inclusive = true) },
             )
         }
         composable(Routes.CODE, arguments = idArgument) {
             VoucherCodeScreen(
                 viewModel = viewModel(factory = AppViewModelProvider.Factory),
                 onBack = { navController.popBackStack() },
+                onUpdateRemaining = { id -> navController.navigate(Routes.remaining(id)) },
             )
         }
     }

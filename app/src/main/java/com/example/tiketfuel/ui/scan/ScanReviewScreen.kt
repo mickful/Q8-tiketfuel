@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,12 +35,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
-import com.example.tiketfuel.ui.theme.PlusJakartaSans
+import com.example.tiketfuel.ui.theme.Sora
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tiketfuel.R
+import com.example.tiketfuel.ui.icons.Lucide
 import com.example.tiketfuel.ui.theme.tiketfuelTopBarColors
 import com.example.tiketfuel.domain.VoucherPin
 import com.example.tiketfuel.domain.ocr.VoucherField
@@ -74,13 +72,14 @@ fun ScanReviewScreen(
     BackHandler(onBack = leave)
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
                 colors = tiketfuelTopBarColors(),
                 title = { Text(stringResource(R.string.review_title)) },
                 navigationIcon = {
                     IconButton(onClick = leave) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Lucide.ChevronLeft, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -145,7 +144,7 @@ private fun ReviewCard(item: ReviewItem, viewModel: ScanViewModel) {
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Next,
                 ),
-                textStyle = TextStyle(fontFamily = PlusJakartaSans),
+                textStyle = TextStyle(fontFamily = Sora),
                 isError = pinError != null,
                 supportingText = supporting(pinError, VoucherField.PIN in item.corrected),
                 singleLine = true,
@@ -225,7 +224,7 @@ private fun CorrectedNote() {
         modifier = Modifier.clearAndSetSemantics { contentDescription = text },
     ) {
         Icon(
-            Icons.Filled.Warning,
+            Lucide.TriangleAlert,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.size(16.dp),

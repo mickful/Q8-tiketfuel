@@ -11,3 +11,12 @@ val TiketfuelShapes = Shapes(
     large = RoundedCornerShape(22.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )
+
+/** White panel that slides up from the bottom of the page: only the top corners are round. */
+val PanelTopShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+
+/** Suggested-voucher card and the rows of the choose screens. */
+val BigCardShape = RoundedCornerShape(24.dp)
+
+/** Icon tile of a row (history, voucher list, choices). */
+val TileShape = RoundedCornerShape(12.dp)
