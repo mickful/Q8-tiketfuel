@@ -25,5 +25,5 @@
 
 ## 4. Verifica
 
-- [ ] 4.1 `./gradlew lintDebug testDebugUnitTest assembleDebug`
-- [ ] 4.2 Verifica sull'emulatore: ogni accento in chiaro e scuro, testo a 1,3×, lettore di schermo sulle icone, impostazioni dopo il riavvio, codice sempre nero su bianco
+- [x] 4.1 `./gradlew lintDebug testDebugUnitTest assembleDebug`
+- [x] 4.2 Verifica sull'emulatore: ogni accento in chiaro e scuro, testo a 1,3×, lettore di schermo sulle icone, impostazioni dopo il riavvio, codice sempre nero su bianco
