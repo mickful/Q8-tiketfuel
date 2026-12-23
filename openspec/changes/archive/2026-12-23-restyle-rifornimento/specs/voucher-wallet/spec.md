@@ -46,6 +46,10 @@ L'utente MUST poter aggiornare il residuo dal dettaglio del buono o dalla scherm
 - **WHEN** l'utente fotografa la ricevuta dal dettaglio del buono e conferma il residuo proposto
 - **THEN** il dettaglio e la home mostrano il nuovo residuo
 
+#### Scenario: Movimento registrato
+- **WHEN** l'utente salva un nuovo residuo, a mano o da ricevuta
+- **THEN** il residuo e il movimento corrispondente nello storico del buono sono salvati insieme
+
 #### Scenario: Dalla schermata del codice
 - **WHEN** l'utente, dalla schermata del codice, tocca "Aggiorna il residuo"
 - **THEN** si apre la scelta tra ricevuta e inserimento a mano per quel buono
