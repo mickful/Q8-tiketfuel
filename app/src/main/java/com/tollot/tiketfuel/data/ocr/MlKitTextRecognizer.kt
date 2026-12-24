@@ -17,14 +17,15 @@ class MlKitTextRecognizer : TextRecognizer {
 
     private val client by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
-    override suspend fun recognize(bitmap: Bitmap): List<String> =
+    override suspend fun recognize(bitmap: Bitmap): Recognized =
         suspendCancellableCoroutine { cont ->
             client.process(InputImage.fromBitmap(bitmap, 0))
                 .addOnSuccessListener { text ->
                     val all = text.textBlocks.flatMap { it.lines }
                     val (boxed, unboxed) = all.partition { it.boundingBox != null }
-                    val rows = OcrLayout.toRows(boxed.map { it.toOcrLine() })
-                    cont.resume(rows + unboxed.map { it.text })
+                    val lines = boxed.map { it.toOcrLine() }
+                    val rows = OcrLayout.toRows(lines) + unboxed.map { it.text }
+                    cont.resume(Recognized(rows, lines))
                 }
                 .addOnFailureListener { cont.resumeWithException(it) }
         }

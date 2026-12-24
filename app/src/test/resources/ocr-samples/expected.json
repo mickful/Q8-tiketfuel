@@ -225,6 +225,13 @@
     "outcome": "Inconsistent",
     "note": "residuo + erogato = 60,00 > 50,00 del buono"
   },
+  "C4": {
+    "kind": "receipt",
+    "remainingCents": 1299,
+    "dispensedCents": 3701,
+    "currentCents": 5000,
+    "outcome": "Read"
+  },
   "D1": {
     "kind": "receipt",
     "remainingCents": 1499,

@@ -122,6 +122,8 @@ samples["C1"] = pump_old("50,00", "0,00"); expected["C1"] = rexp(0, 5000, 5000, 
 samples["C2"] = pump_old("26,60", "23,40", litri="16,03"); expected["C2"] = rexp(2340, 2660, 5000, "Read")
 samples["C3"] = pump_old("30,00", "30,00", litri="18,08")
 expected["C3"] = rexp(3000, 3000, 5000, "Inconsistent", "residuo + erogato = 60,00 > 50,00 del buono")
+samples["C4"] = pump_old("37,01", "12,99", litri="22,31")  # foto stropicciata e inclinata
+expected["C4"] = rexp(1299, 3701, 5000, "Read")
 samples["D1"] = easy("35,01", "14,99"); expected["D1"] = rexp(1499, 3501, 5000, "Read")
 samples["D2"] = easy("100,00", "0,00", vol="49,53"); expected["D2"] = rexp(0, 10000, 10000, "Read")
 samples["D3"] = easy("35,01", None)

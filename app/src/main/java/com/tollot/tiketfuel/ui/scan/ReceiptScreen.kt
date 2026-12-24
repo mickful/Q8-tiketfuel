@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -167,6 +171,8 @@ fun ReceiptScreen(
                 else -> Text(stringResource(if (fromImage) R.string.receipt_image_intro else R.string.receipt_intro))
             }
 
+            result?.crop?.let { RemainingArea(it) }
+
             if (result != null) {
                 OutlinedTextField(
                     value = state.input,
@@ -194,6 +200,24 @@ fun ReceiptScreen(
                 Text(stringResource(R.string.cancel))
             }
         }
+    }
+}
+
+/** The row of the receipt with the remaining credit that could not be read, to type it in. */
+@Composable
+private fun RemainingArea(crop: ImageBitmap) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.receipt_crop_caption),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Image(
+            bitmap = crop,
+            contentDescription = stringResource(R.string.receipt_crop_description),
+            contentScale = ContentScale.FillWidth,
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline),
+        )
     }
 }
 

@@ -8,6 +8,7 @@ import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.media.ExifInterface
 import android.net.Uri
+import com.example.tiketfuel.domain.ocr.CropBand
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -16,6 +17,7 @@ import java.io.IOException
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -37,10 +39,26 @@ sealed interface ScanProgress {
     /** Page [page] (1-based) of [total] is being read. */
     data class Page(val page: Int, val total: Int) : ScanProgress
 
-    class Done(val pages: List<List<String>>) : ScanProgress {
+    class Done(val pages: List<List<String>>, val retry: CropReading? = null) : ScanProgress {
         // The text may contain PINs: never print it.
         override fun toString(): String = "Done(pages=${pages.size})"
     }
+}
+
+/**
+ * Chooses, from the first reading of an image of [width] x [height] pixels, a band to be
+ * recognized again; `null` when the first reading is enough.
+ */
+fun interface CropSelector {
+    fun select(first: Recognized, width: Int, height: Int): CropBand?
+}
+
+/**
+ * The second reading, of the chosen band only: [image] is the straightened and enlarged crop,
+ * in memory only, owned by the receiver; [rows] is empty when nothing was recognized.
+ */
+class CropReading(val image: Bitmap, val rows: List<String>) {
+    override fun toString(): String = "CropReading(rows=${rows.size})"
 }
 
 /** The document cannot be read; nothing has been recognized. */
@@ -55,7 +73,9 @@ sealed class DocumentReadException(message: String, cause: Throwable? = null) :
  * PdfBox-Android when present, otherwise the page is rendered with [PdfRenderer] and
  * recognized. One page at a time, each bitmap recycled before the next, so memory does not
  * grow with the number of pages; cancelling the collector closes the document. A photo file
- * is deleted at the end, on error and on cancellation too.
+ * is deleted at the end, on error and on cancellation too. For a photo or an image a
+ * [CropSelector] can ask for a second reading of a part of it, done while the decoded bitmap
+ * is still in memory: nothing is decoded twice and the crop is never written to disk.
  */
 class DocumentTextSource(
     private val contentResolver: ContentResolver,
@@ -63,13 +83,13 @@ class DocumentTextSource(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
 
-    fun read(source: ScanSource): Flow<ScanProgress> = flow {
+    fun read(source: ScanSource, selector: CropSelector? = null): Flow<ScanProgress> = flow {
         try {
             when (source) {
-                is ScanSource.Photo -> readImage(source.file.absolutePath) {
+                is ScanSource.Photo -> readImage(source.file.absolutePath, selector) {
                     source.file.inputStream()
                 }
-                is ScanSource.Image -> readImage(null) { open(source.uri) }
+                is ScanSource.Image -> readImage(null, selector) { open(source.uri) }
                 is ScanSource.Pdf -> readPdf(source.uri)
             }
         } finally {
@@ -82,16 +102,32 @@ class DocumentTextSource(
 
     private suspend fun FlowCollector<ScanProgress>.readImage(
         path: String?,
+        selector: CropSelector?,
         openStream: () -> java.io.InputStream,
     ) {
         emit(ScanProgress.Page(1, 1))
         val bitmap = decodeImage(path, openStream)
-        val lines = try {
-            recognizer.recognize(bitmap)
+        val done = try {
+            val first = recognizer.recognize(bitmap)
+            val band = selector?.select(first, bitmap.width, bitmap.height)
+            ScanProgress.Done(listOf(first.rows), band?.let { readCrop(bitmap, it) })
         } finally {
             bitmap.recycle()
         }
-        emit(ScanProgress.Done(listOf(lines)))
+        emit(done)
+    }
+
+    private suspend fun readCrop(bitmap: Bitmap, band: CropBand): CropReading {
+        val crop = BitmapCropper.crop(bitmap, band)
+        val rows = try {
+            recognizer.recognize(crop).rows
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The first reading stands: the user still sees the crop.
+            emptyList()
+        }
+        return CropReading(crop, rows)
     }
 
     private fun decodeImage(path: String?, openStream: () -> java.io.InputStream): Bitmap {
@@ -193,7 +229,7 @@ class DocumentTextSource(
             }
         }
         return try {
-            recognizer.recognize(bitmap)
+            recognizer.recognize(bitmap).rows
         } finally {
             bitmap.recycle()
         }

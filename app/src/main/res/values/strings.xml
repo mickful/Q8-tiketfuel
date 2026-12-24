@@ -126,6 +126,8 @@
     <string name="receipt_nothing">Nella ricevuta non sono stati riconosciuti né il residuo né l\'importo erogato: inserisci il residuo a mano.</string>
     <string name="receipt_unreadable">La foto non si può leggere. Riprova.</string>
     <string name="receipt_new_remaining">Nuovo residuo (€)</string>
+    <string name="receipt_crop_caption">Zona del residuo sulla ricevuta</string>
+    <string name="receipt_crop_description">Ritaglio della ricevuta attorno all\'etichetta del residuo</string>
     <string name="receipt_confirm">Conferma</string>
     <string name="receipt_take">Fotografa la ricevuta</string>
     <string name="receipt_retake">Rifai la foto</string>

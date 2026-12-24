@@ -9,8 +9,10 @@ import com.tollot.tiketfuel.data.ocr.DocumentTextSource
 import com.tollot.tiketfuel.data.ocr.ScanProgress
 import com.tollot.tiketfuel.data.ocr.ScanSource
 import com.tollot.tiketfuel.data.ocr.FakeTextRecognizer
+import com.tollot.tiketfuel.data.ocr.Recognized
 import com.tollot.tiketfuel.data.ocr.ScanFiles
 import com.tollot.tiketfuel.domain.AmountError
+import com.tollot.tiketfuel.domain.ocr.OcrLine
 import com.tollot.tiketfuel.domain.ocr.RemainingProposal
 import com.tollot.tiketfuel.testing.FakeVoucherRepository
 import com.tollot.tiketfuel.testing.MainDispatcherRule
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -199,6 +202,63 @@ class ReceiptViewModelTest {
         assertNull(vm.uiState.value.result)
     }
 
+    private fun recognizedLabel(text: String) =
+        Recognized(listOf(text), listOf(OcrLine(text, 2f, 6f, 20f, 10f)))
+
+    private fun setupRetry(vararg readings: Recognized): Pair<ReceiptViewModel, FakeTextRecognizer> {
+        val repository = FakeVoucherRepository(listOf(voucher(id = 1, code = TestVouchers.PIN_A, valueCents = 5000, remainingCents = 5000)))
+        val recognizer = FakeTextRecognizer(*readings)
+        val source = DocumentTextSource(context.contentResolver, recognizer, UnconfinedTestDispatcher())
+        return ReceiptViewModel(repository, 1, source::read, scanFiles::newPhotoFile) to recognizer
+    }
+
+    @Test
+    fun `second attempt reads the missing remaining credit`() {
+        val (vm, recognizer) = setupRetry(
+            recognizedLabel("Residuo codice:"),
+            Recognized(listOf("Residuo codice:  12,99")),
+        )
+        vm.takePhoto()
+        val result = vm.uiState.value.result
+        assertEquals(2, recognizer.calls)
+        assertEquals(RemainingProposal.Read(1299), result?.proposal)
+        assertEquals("12,99", vm.uiState.value.input)
+        assertNull(result?.crop)
+        assertFalse(vm.uiState.value.saved)
+    }
+
+    @Test
+    fun `failed second attempt shows the crop and keeps the first proposal`() {
+        val first = Recognized(
+            listOf("Totale  Eur 30,00", "Residuo codice:"),
+            listOf(OcrLine("Residuo codice:", 2f, 6f, 20f, 10f)),
+        )
+        val (vm, recognizer) = setupRetry(first, Recognized(listOf("Residuo codice:")))
+        vm.onImagePicked(Uri.fromFile(imageFile()))
+        val result = vm.uiState.value.result
+        assertEquals(2, recognizer.calls)
+        assertEquals(RemainingProposal.Computed(2000), result?.proposal)
+        assertNotNull(result?.crop)
+    }
+
+    @Test
+    fun `label with its amount needs no second attempt`() {
+        val (vm, recognizer) = setupRetry(recognizedLabel("Residuo codice:  23,40"))
+        vm.takePhoto()
+        assertEquals(1, recognizer.calls)
+        assertEquals(RemainingProposal.Read(2340), vm.uiState.value.result?.proposal)
+        assertNull(vm.uiState.value.result?.crop)
+    }
+
+    @Test
+    fun `no label needs no second attempt`() {
+        val (vm, recognizer) = setupRetry(recognizedLabel("GRAZIE E ARRIVEDERCI"))
+        vm.takePhoto()
+        assertEquals(1, recognizer.calls)
+        assertEquals(RemainingProposal.Unavailable, vm.uiState.value.result?.proposal)
+        assertNull(vm.uiState.value.result?.crop)
+    }
+
     @Test
     fun `route source defaults to the camera`() {
         assertEquals(ReceiptSource.IMAGE, ReceiptSource.fromArgument("image"))
@@ -209,7 +269,7 @@ class ReceiptViewModelTest {
     @Test
     fun `unreadable photo is reported and deleted`() {
         val repository = FakeVoucherRepository(listOf(voucher(id = 1)))
-        val vm = ReceiptViewModel(repository, 1, { source ->
+        val vm = ReceiptViewModel(repository, 1, { source, _ ->
             flow<ScanProgress> {
                 (source as ScanSource.Photo).file.delete()
                 throw DocumentReadException.Unreadable()
