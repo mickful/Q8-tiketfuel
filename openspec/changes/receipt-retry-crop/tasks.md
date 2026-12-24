@@ -13,4 +13,4 @@
 ## 3. Verifica
 
 - [x] 3.1 `./gradlew lintDebug testDebugUnitTest assembleDebug`
-- [ ] 3.2 Emulatore: esempio sintetico nuovo e foto vera dell'utente (solo in locale, mai nel repository)
+- [x] 3.2 Emulatore: esempio sintetico nuovo e foto vera dell'utente (solo in locale, mai nel repository)
