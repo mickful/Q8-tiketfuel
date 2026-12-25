@@ -86,7 +86,7 @@ L'utente MUST poter confermare, correggere o scartare ciascun buono proposto. Un
 - **THEN** nessun buono proposto viene salvato
 
 ### Requirement: Residuo dalla ricevuta del distributore
-Dal dettaglio di un buono l'utente MUST poter fotografare la ricevuta della colonnina; per la ricevuta è accettata solo la foto. Se l'app riconosce il credito residuo lo MUST proporre; se riconosce solo l'importo erogato MUST proporre il residuo attuale meno l'importo. Il residuo proposto MUST essere salvato solo dopo conferma, con le regole del residuo.
+Dal dettaglio di un buono l'utente MUST poter acquisire la ricevuta della colonnina fotografandola o scegliendo un'immagine dal dispositivo con il selettore di sistema; per la ricevuta il PDF non è accettato. Se l'app riconosce il credito residuo lo MUST proporre; se riconosce solo l'importo erogato MUST proporre il residuo attuale meno l'importo. Il residuo proposto MUST essere salvato solo dopo conferma, con le regole del residuo.
 
 #### Scenario: Residuo riconosciuto
 - **WHEN** la ricevuta riporta residuo 32,40 EUR
@@ -103,6 +103,14 @@ Dal dettaglio di un buono l'utente MUST poter fotografare la ricevuta della colo
 #### Scenario: Importo maggiore del residuo
 - **WHEN** l'importo erogato riconosciuto supera il residuo attuale
 - **THEN** l'app non propone un residuo negativo e chiede di inserirlo a mano
+
+#### Scenario: Ricevuta dalla galleria
+- **WHEN** l'utente sceglie dalla galleria la foto di una ricevuta che riporta residuo 32,40 EUR
+- **THEN** l'app propone 32,40 EUR come nuovo residuo e lo salva solo dopo conferma
+
+#### Scenario: Selettore annullato
+- **WHEN** l'utente apre il selettore di immagini per la ricevuta e torna indietro senza scegliere
+- **THEN** il residuo resta invariato e non viene registrato alcun movimento
 
 ### Requirement: Incoerenza della ricevuta
 Se la ricevuta riporta sia il residuo sia l'importo erogato e il residuo non è uguale al residuo attuale meno l'importo, l'app MUST segnalare l'incoerenza prima della conferma, proponendo il residuo letto sulla ricevuta.
