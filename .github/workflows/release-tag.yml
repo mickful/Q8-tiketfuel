@@ -1,6 +1,9 @@
 # Creates the annotated tag vX.Y.Z when a release/* or hotfix/* branch is merged into main.
 # The ruleset only lets release/hotfix PRs into main, so every push here is a release.
 # An existing tag is never moved or overwritten: the run fails instead.
+# Then builds the signed APK of the tagged commit and attaches it to the GitHub Release vX.Y.Z.
+# These are jobs of this workflow because a tag pushed with GITHUB_TOKEN does not start
+# other workflows.
 name: Release tag
 
 on:
@@ -8,7 +11,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-tag
@@ -19,6 +22,10 @@ jobs:
     name: release-tag
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,6 +33,7 @@ jobs:
           fetch-tags: true
 
       - name: Crea il tag di rilascio
+        id: tag
         run: |
           version=$(sed -n 's/^VERSION_NAME=\([^[:space:]]*\).*$/\1/p' gradle.properties | tr -d '\r' | head -n 1)
           if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]]; then
@@ -42,4 +50,89 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$tag" -m "Release $version" "$GITHUB_SHA"
           git push origin "refs/tags/$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "Creato il tag $tag su $GITHUB_SHA"
+
+  # The only job that sees the signing secrets; it cannot write to the repository.
+  apk:
+    name: release-apk
+    needs: tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Prepara il keystore
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          for name in SIGNING_KEYSTORE_BASE64 SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Manca il segreto $name (vedi CONTRIBUTING.md, sezione Firma dell'APK)"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+
+      - name: Build dell'APK firmato
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/release.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon --console=plain
+
+      - name: Verifica la firma
+        env:
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$apksigner" verify --print-certs "$apk"
+          mkdir -p dist
+          cp "$apk" "dist/tiketfuel-$TAG.apk"
+
+      - name: Cancella il keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-apk
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: github-release
+    needs: [tag, apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-apk
+          path: dist
+
+      - name: Crea la GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          gh release create "$TAG" dist/*.apk --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$TAG" --notes "APK firmato della versione ${TAG#v}."
