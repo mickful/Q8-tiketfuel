@@ -1,0 +1,71 @@
+SUPERMERCATI ALFA S.p.A.
+Via dei Tigli 7
+00000 Borgo Fiorito (XX)
+P.I: 00000000000
+
+DOCUMENTO COMMERCIALE
+DI VENDITA O PRESTAZIONE
+
+                              IVA      EURO
+NP EGIFT CARD Q8 50E        *NS    42,50
+R 1280000000011
+
+TOTALE EURO                        42,50 *
+di cui IVA                         0,00
+PAGAMENTO CARTA PREPAGATA          42,50
+
+*NS = NON SOGGETTA
+
+19-12-2026 18:17
+DOCUMENTO N. 0001-0001
+MATRICOLA SERVER RT 99ZZZ000000
+MATRICOLA CASSA N. 0035 99ZZZ000035
+N. CARTA FEDELTA : 000********00
+ART 6 TRANSAZIONE 00001
+ Op. 30001 Cassa 0035 Neg. 1/068 
+
+********************************************
+**** RICEVUTA SERVIZIO VIRTUALE ****
+EGIFT CARD Q8 50E
+PIN:
+9000 0000 0011
+S/N 00000001539011
+Scadenza: 18/12/2028
+Utilizza il codice Q8 Ticket Fuel
+relativo alla tua Gift Card in
+tutte
+le stazioni Q8 abilitate in
+modalit
+servito oppure sui punti vendita
+Q8easy inserendo il codice
+nell'accettatore esterno. Ricorda
+di
+utilizzare il tuo codice Q8 Ticket
+Fuel entro la data di scadenza.
+Informativa completa su www.Q8.it
+Questa gift card non
+n rimborsabile, n riutilizzabile.
+Per assistenza 800 000000
+"servizio non rimborsabile".
+Cod.Aut.: 77000000011
+R. 1280000000011
+Term.: 1.68.35
+19/12/2026 18:17:27
+**** RICEVUTA SERVIZIO VIRTUALE ****
+********************************************
+
+**** RICEVUTA DI PAGAMENTO ****
+SUPERMERCATI ALFA S.p.A.
+Prepagate Virtuali
+S/E-CE 1068
+CASSA: 035 ID 00100001
+OPER: 30001 STAN 000100
+C 400000******0000 typed
+COD.AUT. 700003
+RESIDUO: 57,50
+ACQ.ID 00000000029
+Mod. Online
+19/12/2026 18:17
+EURO 100,00
+TRANSAZIONE AUTORIZZATA
+

@@ -11,3 +11,6 @@ build/
 *.keystore
 *.jks
 google-services.json
+
+# Documenti reali (buoni, scontrini, ricevute): solo in locale, mai nel repository
+examples/

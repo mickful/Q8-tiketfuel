@@ -1,0 +1,46 @@
+P.V. Q8 9998
+Via delle Rondini 3
+00000 Valfresca (XX)
+
+Data e Ora :
+29/12/22 17:13
+Scontr. N.:
+100001
+----------------------------------------
+Pompa
+4
+Prodotto
+Diesel
+Prezzo Eur/L
+1,659
+Quantita' L
+30,14
+Totale
+Eur 50,00
+----------------------------------------
+PAGAMENTO :
+CODICE Q8
+Doc.Acquisto:
+31
+MODALITA':
+PREPAY
+DATA
+29/12/22 17:09
+Cassa N. :
+55000001
+STAN :
+12345
+N.Batch :
+1667
+CRO :
+90000000000012345
+COD.AUT :
+700001
+CODICE    :
+Residuo codice:
+0,00
+Utilizzi disponibili: 29
+Scade il:
+19/12/2024
+Il residuo e' spendibile solo su
+questo punto vendita

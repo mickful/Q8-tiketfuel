@@ -60,7 +60,7 @@ git push -u origin release/1.3.0
 ```
 
 1. Aprire la PR `release/1.3.0` → `main` con titolo `chore(release): 1.3.0`. Sul ramo release vanno solo correzioni e l'aggiornamento della versione.
-2. Unire la PR con **Create a merge commit**. Il workflow `release-tag` crea il tag `v1.3.0`.
+2. Unire la PR con **Create a merge commit**. Il workflow `release-tag` crea il tag `v1.3.0` e pubblica la [GitHub Release](#firma-dellapk-e-github-release) con l'APK firmato.
 3. Aprire la PR `main` → `develop` (titolo, ad esempio, `chore: rientro della release 1.3.0`) e unirla con **Create a merge commit**.
 
 Si può anche riportare una correzione su `develop` prima della chiusura del rilascio, con una PR `release/X.Y.Z` → `develop`. Attenzione: con la cancellazione automatica dei rami, GitHub potrebbe cancellare il ramo release dopo quel merge. In quel caso va ripristinato con "Restore branch" nella PR.
@@ -75,7 +75,7 @@ git commit -am "fix: descrizione della correzione"
 git push -u origin hotfix/1.3.1
 ```
 
-PR verso `main` con merge commit (viene creato il tag `v1.3.1`), poi PR `main` → `develop` con merge commit.
+PR verso `main` con merge commit (vengono creati il tag `v1.3.1` e la GitHub Release con l'APK firmato), poi PR `main` → `develop` con merge commit.
 
 ## Versione dell'app
 
@@ -88,17 +88,58 @@ PR verso `main` con merge commit (viene creato il tag `v1.3.1`), poi PR `main` �
   - senza tag precedenti va bene qualsiasi versione.
 - **Tag:** ogni merge su `main` crea automaticamente il tag annotato `vX.Y.Z` sul commit di merge. Se il tag esiste già, il workflow fallisce e non lo sovrascrive. Si corregge con un nuovo hotfix o una nuova release; il workflow si può rieseguire dalla scheda Actions se è fallito per altri motivi.
 
+## Firma dell'APK e GitHub Release
+
+Dopo il tag, il workflow `release-tag` compila l'APK di release (con R8), lo firma e lo allega alla GitHub Release `vX.Y.Z`. L'APK si scarica dalla pagina **Releases** del repository, con il nome `tiketfuel-vX.Y.Z.apk`.
+
+### Segreti da creare (una volta sola)
+
+In **Settings → Secrets and variables → Actions → New repository secret**:
+
+| Segreto | Valore |
+|---|---|
+| `SIGNING_KEYSTORE_BASE64` | il file del keystore codificato in base64 |
+| `SIGNING_STORE_PASSWORD` | la password del keystore |
+| `SIGNING_KEY_ALIAS` | l'alias della chiave scelto in Android Studio |
+| `SIGNING_KEY_PASSWORD` | la password della chiave |
+
+Il valore di `SIGNING_KEYSTORE_BASE64` si ottiene in Git Bash, scrivendo il file temporaneo **fuori dal repository**:
+
+```bash
+base64 -w0 /c/percorso/chiave.jks > /c/percorso/chiave.b64
+# copiare il contenuto nel segreto, poi:
+rm /c/percorso/chiave.b64
+```
+
+In alternativa, con la CLI `gh`: `base64 -w0 /c/percorso/chiave.jks | gh secret set SIGNING_KEYSTORE_BASE64`.
+
+**Conservare il keystore e le password in un posto sicuro, fuori dal repository.** Android aggiorna un'app installata solo con un APK firmato con la stessa chiave: se la chiave va persa, gli utenti devono disinstallare l'app, e con lei i buoni salvati. `*.jks` e `*.keystore` sono in `.gitignore`.
+
+### Se la pubblicazione fallisce
+
+Il tag è già stato creato, quindi **non** usare "Re-run all jobs": il job del tag fallirebbe perché il tag esiste. Correggere la causa (per esempio un segreto mancante) e usare **Re-run failed jobs**. Se serve una modifica al codice o al workflow, va fatta con un hotfix.
+
+### Build di release in locale
+
+```bash
+export SIGNING_STORE_FILE=C:/percorso/chiave.jks SIGNING_KEY_ALIAS=alias
+read -rs SIGNING_STORE_PASSWORD; read -rs SIGNING_KEY_PASSWORD; export SIGNING_STORE_PASSWORD SIGNING_KEY_PASSWORD
+./gradlew assembleRelease
+```
+
+L'APK è in `app/build/outputs/apk/release/`. Senza variabili si ottiene `app-release-unsigned.apk`; con solo alcune la build fallisce indicando quelle mancanti.
+
 ## Controlli automatici
 
 | Controllo | Workflow | Quando | Cosa verifica |
 |---|---|---|---|
 | `conventions` | `.github/workflows/pr-conventions.yml` | PR verso `develop`/`main`: apertura, nuovi push, modifica del titolo | Test dello script, nome del ramo, combinazione di rami, titolo, versione per release/hotfix → `main` |
 | `build` | `.github/workflows/ci.yml` | PR verso `develop`/`main`, e ogni push su `develop`/`main` | `./gradlew lintDebug testDebugUnitTest assembleDebug` |
-| `release-tag` | `.github/workflows/release-tag.yml` | Push su `main` | Crea il tag `vX.Y.Z` |
+| `release-tag` | `.github/workflows/release-tag.yml` | Push su `main` | Crea il tag `vX.Y.Z`, compila e firma l'APK, crea la GitHub Release |
 
 - `conventions` e `build` sono **controlli obbligatori** nel ruleset. **Non rinominare quei job:** il controllo obbligatorio è legato al nome, e con un nome diverso ogni PR resterebbe bloccata in attesa.
 - Se `build` fallisce, report di lint e test sono scaricabili come artifact `reports` dalla pagina dell'esecuzione. Se riesce, l'APK debug è nell'artifact `app-debug`.
-- I controlli non usano segreti: niente keystore né chiavi di servizi Google.
+- I controlli delle pull request non usano segreti: niente keystore né chiavi di servizi Google. I segreti di firma sono letti solo dal workflow `release-tag`.
 
 Per eseguire gli stessi controlli in locale (Git Bash):
 

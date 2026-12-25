@@ -1,4 +1,258 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tiketfuel</string>
+
+    <!-- Common -->
+    <string name="amount_eur">%1$s €</string>
+    <string name="back">Indietro</string>
+    <string name="cancel">Annulla</string>
+    <string name="save">Salva</string>
+    <string name="ok">OK</string>
+    <string name="voucher_not_found">Buono non trovato.</string>
+
+    <!-- Status -->
+    <string name="status_active">Attivo</string>
+    <string name="status_expiring">In scadenza</string>
+    <string name="status_expired">Scaduto</string>
+    <string name="status_exhausted">Esaurito</string>
+
+    <!-- List -->
+    <string name="list_title">Disponibili</string>
+    <string name="list_total">Credito utilizzabile</string>
+    <string name="list_empty">Nessun buono salvato.\nTocca + per aggiungere il primo.</string>
+    <string name="list_add">Aggiungi buono</string>
+    <string name="list_remaining_of_value">%1$s su %2$s</string>
+    <string name="list_expires">Scade il %1$s</string>
+    <string name="list_expires_short">scade %1$s</string>
+    <string name="list_filters">Filtri</string>
+    <string name="filter_all">Tutti</string>
+    <string name="filter_expiring">In scadenza</string>
+    <string name="filter_exhausted">Esauriti</string>
+    <string name="list_empty_expiring">Nessun buono in scadenza.</string>
+    <string name="list_empty_exhausted">Nessun buono esaurito.</string>
+    <string name="ticket_description">Buono da %1$s, residuo %2$s, scade il %3$s, %4$s</string>
+
+    <!-- Form -->
+    <string name="form_title_add">Nuovo buono</string>
+    <string name="form_title_edit">Modifica buono</string>
+    <string name="form_pin">PIN (12 cifre)</string>
+    <string name="form_value">Valore nominale (€)</string>
+    <string name="form_remaining">Credito residuo (€)</string>
+    <string name="form_expires">Scadenza</string>
+    <string name="form_purchased">Data d\'acquisto (facoltativa)</string>
+    <string name="form_serial">Numero di serie S/N (facoltativo)</string>
+    <string name="form_pick_date">Tocca per scegliere</string>
+    <string name="form_clear_date">Togli la data</string>
+    <string name="error_pin_required">Il PIN è obbligatorio</string>
+    <string name="error_pin_length">Il PIN deve avere esattamente 12 cifre</string>
+    <string name="error_pin_digits">Il PIN può contenere solo cifre</string>
+    <string name="error_pin_duplicate">Questo buono è già nell\'archivio</string>
+    <string name="error_expires_required">La scadenza è obbligatoria</string>
+    <string name="error_amount_required">L\'importo è obbligatorio</string>
+    <string name="error_amount_not_a_number">Importo non valido, ad esempio 32,40</string>
+    <string name="error_amount_decimals">Al massimo due decimali</string>
+    <string name="error_amount_too_large">Importo troppo grande</string>
+    <string name="error_value_not_positive">Il valore deve essere maggiore di zero</string>
+    <string name="error_remaining_negative">Il residuo non può essere negativo</string>
+    <string name="error_remaining_above_value">Il residuo non può superare il valore: massimo %1$s</string>
+
+    <!-- Detail -->
+    <string name="detail_title">Dettaglio buono</string>
+    <string name="detail_pin">PIN</string>
+    <string name="detail_remaining">Residuo</string>
+    <string name="detail_value">Valore</string>
+    <string name="detail_expires">Scadenza</string>
+    <string name="detail_status">Stato</string>
+    <string name="detail_serial">S/N</string>
+    <string name="detail_purchased">Acquistato il</string>
+    <string name="detail_show_code">Mostra codice</string>
+    <string name="detail_update_remaining">Aggiorna residuo</string>
+    <string name="detail_edit">Modifica</string>
+    <string name="detail_delete">Elimina</string>
+    <string name="detail_delete_title">Eliminare il buono?</string>
+    <string name="detail_delete_message">Buono %1$s con residuo %2$s. L\'eliminazione non si può annullare.</string>
+    <string name="detail_delete_confirm">Elimina</string>
+    <string name="detail_remaining_title">Credito residuo</string>
+
+    <!-- Code -->
+    <string name="code_title">Codice del buono</string>
+    <string name="code_barcode_description">Codice a barre del PIN</string>
+    <string name="code_experimental">Codice a barre sperimentale: se la colonnina non lo legge, il PIN si può sempre digitare.</string>
+
+
+    <!-- Scan -->
+    <string name="scan_title">Acquisisci da documento</string>
+    <string name="scan_intro">Scegli da dove leggere i buoni. Il riconoscimento avviene sul telefono, senza rete; prima di salvare potrai controllare ogni buono.</string>
+    <string name="scan_reading">Lettura in corso…</string>
+    <string name="scan_page">Pagina %1$d di %2$d</string>
+    <string name="scan_error_protected">Il PDF è protetto da password e non si può leggere.</string>
+    <string name="scan_error_unreadable">Il file non si può leggere. Prova con un\'altra foto o un altro file.</string>
+    <string name="scan_error_no_vouchers">Nessun buono trovato nel documento. Puoi riprovare o inserire il buono a mano.</string>
+    <string name="scan_camera_unavailable">Nessuna app fotocamera disponibile.</string>
+
+    <!-- Review -->
+    <string name="review_title">Controlla i buoni</string>
+    <plurals name="review_intro">
+        <item quantity="one">Trovato %1$d buono. Controlla i campi e confermalo per salvarlo: uscendo senza conferma viene scartato.</item>
+        <item quantity="other">Trovati %1$d buoni. Controlla i campi e conferma quelli da salvare: uscendo, quelli non confermati vengono scartati.</item>
+    </plurals>
+    <string name="review_voucher">Buono %1$d</string>
+    <string name="review_confirm">Conferma</string>
+    <string name="review_discard">Scarta</string>
+    <string name="review_saved">Salvato: %1$s</string>
+    <string name="review_discarded">Scartato</string>
+    <string name="review_corrected">Verifica: letto con correzioni</string>
+    <string name="review_missing">Non riconosciuto: va inserito</string>
+    <string name="review_done">Torna all\'elenco</string>
+    <string name="detail_card_title">Buono %1$s</string>
+    <string name="detail_remaining_expires">residuo, scade il %1$s</string>
+    <string name="detail_purchased_short">Acquistato</string>
+    <string name="detail_empty_value">-</string>
+    <string name="detail_card_description">Buono da %1$s, residuo %2$s, scade il %3$s, %4$s</string>
+    <string name="detail_receipt">Da ricevuta (foto)</string>
+    <string name="detail_remaining_manual">A mano</string>
+    <string name="receipt_title">Residuo dalla ricevuta</string>
+    <string name="receipt_intro">Fotografa la ricevuta del distributore: l\'app propone il nuovo residuo, che salvi solo dopo averlo confermato.</string>
+    <string name="receipt_current">Residuo attuale</string>
+    <string name="receipt_read">Residuo letto</string>
+    <string name="receipt_computed">Residuo calcolato</string>
+    <string name="receipt_how_read">Letto dalla ricevuta.</string>
+    <string name="receipt_how_computed">Calcolato: residuo attuale %1$s meno erogato %2$s.</string>
+    <string name="receipt_inconsistent">Attenzione: la ricevuta riporta residuo %1$s, ma il residuo attuale %3$s meno l\'erogato %4$s dà %2$s. Scegli o correggi il valore.</string>
+    <string name="receipt_inconsistent_above">Attenzione: la ricevuta riporta residuo %1$s, ma l\'erogato %2$s supera il residuo attuale %3$s. Controlla il valore.</string>
+    <string name="receipt_use_read">Usa letto %1$s</string>
+    <string name="receipt_use_computed">Usa calcolato %1$s</string>
+    <string name="receipt_above_remaining">L\'importo erogato %1$s supera il residuo attuale %2$s: inserisci il residuo a mano.</string>
+    <string name="receipt_nothing">Nella ricevuta non sono stati riconosciuti né il residuo né l\'importo erogato: inserisci il residuo a mano.</string>
+    <string name="receipt_unreadable">La foto non si può leggere. Riprova.</string>
+    <string name="receipt_new_remaining">Nuovo residuo (€)</string>
+    <string name="receipt_crop_caption">Zona del residuo sulla ricevuta</string>
+    <string name="receipt_crop_description">Ritaglio della ricevuta attorno all\'etichetta del residuo</string>
+    <string name="receipt_confirm">Conferma</string>
+    <string name="receipt_take">Fotografa la ricevuta</string>
+    <string name="receipt_retake">Rifai la foto</string>
+    <string name="receipt_image_intro">Scegli l\'immagine della ricevuta del distributore: l\'app propone il nuovo residuo, che salvi solo dopo averlo confermato.</string>
+    <string name="receipt_image_unreadable">L\'immagine non si può leggere. Scegline un\'altra.</string>
+    <string name="receipt_image_choose">Scegli dalla galleria</string>
+    <string name="receipt_image_again">Scegli un\'altra immagine</string>
+
+    <!-- Detail: history ("Utilizzi") -->
+    <string name="history_title">Utilizzi</string>
+    <string name="history_empty">Nessun movimento registrato</string>
+    <string name="history_show_all">Mostra tutti</string>
+    <string name="history_show_less">Mostra meno</string>
+    <string name="history_added">Aggiunto</string>
+    <string name="history_receipt">Da ricevuta</string>
+    <string name="history_manual">A mano</string>
+    <string name="history_exhausted">Esaurito</string>
+    <string name="history_edited">Modificato</string>
+    <string name="history_row_label">%1$s · %2$s</string>
+    <string name="history_edited_expiry">scadenza %1$s → %2$s</string>
+    <string name="history_edited_value">valore %1$s → %2$s</string>
+    <string name="history_amount_plus">+%1$s</string>
+    <string name="history_amount_minus">−%1$s</string>
+
+    <!-- Home messages (rotating) -->
+    <plurals name="home_msg_expiring">
+        <item quantity="one">Un buono scade tra %1$d giorno</item>
+        <item quantity="other">Un buono scade tra %1$d giorni</item>
+    </plurals>
+    <string name="home_msg_expiring_today">Un buono scade oggi</string>
+    <string name="home_msg_none">Nessun buono utilizzabile: aggiungine uno</string>
+    <string name="home_phrase_1">Pronto per fare il pieno?</string>
+    <string name="home_phrase_2">Buon viaggio!</string>
+    <string name="home_phrase_3">Il serbatoio ringrazia</string>
+    <string name="home_phrase_4">Ogni litro conta</string>
+    <string name="home_phrase_5">Strada libera</string>
+    <!-- Home -->
+    <string name="home_settings">Impostazioni</string>
+    <plurals name="home_total">
+        <item quantity="one">Hai %1$s € in %2$d buono</item>
+        <item quantity="other">Hai %1$s € in %2$d buoni</item>
+    </plurals>
+    <string name="home_total_none">Nessun buono utilizzabile</string>
+    <string name="home_card_today">Usa prima questo · scade oggi</string>
+    <plurals name="home_card_expires">
+        <item quantity="one">Usa prima questo · scade tra %1$d giorno</item>
+        <item quantity="other">Usa prima questo · scade tra %1$d giorni</item>
+    </plurals>
+    <string name="home_card_pin_value">%1$s · buono da %2$s</string>
+    <string name="home_card_empty_title">Nessun buono da usare</string>
+    <string name="home_card_empty_body">Aggiungi un buono e lo trovi qui, pronto per il rifornimento.</string>
+    <string name="home_all_vouchers">Tutti i buoni</string>
+    <string name="home_row_value">da %1$s</string>
+    <string name="home_row_pin_expires">%1$s · scade %2$s</string>
+    <string name="home_row_description">Buono da %1$s, residuo %2$s, scade il %3$s, %4$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_color">Colore</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_color_description">Colore %1$s</string>
+    <string name="accent_giallo">Giallo</string>
+    <string name="accent_salvia">Salvia</string>
+    <string name="accent_azzurro">Azzurro</string>
+    <string name="accent_corallo">Corallo</string>
+    <string name="accent_lilla">Lilla</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+
+    <!-- Choose screens -->
+    <string name="close">Chiudi</string>
+    <string name="add_choose_title">Nuovo buono.\nDa dove lo prendo?</string>
+    <string name="add_choose_subtitle">Il riconoscimento avviene sul telefono, senza rete.</string>
+    <string name="choose_photo">Fotografa il buono</string>
+    <string name="choose_photo_sub">Anche più buoni insieme</string>
+    <string name="choose_image">Da immagine</string>
+    <string name="choose_image_sub">Foto o screenshot salvato</string>
+    <string name="choose_pdf">Da PDF</string>
+    <string name="choose_pdf_sub">Anche con più pagine</string>
+    <string name="choose_manual">A mano</string>
+    <string name="choose_manual_sub">Scrivo PIN e scadenza</string>
+    <string name="remaining_choose_title">Quanto è rimasto\nsul buono?</string>
+    <string name="remaining_choose_subtitle">%1$s · prima %2$s</string>
+    <string name="remaining_receipt">Fotografa la ricevuta</string>
+    <string name="remaining_receipt_sub">Leggo io il residuo</string>
+    <string name="remaining_image">Ricevuta dalla galleria</string>
+    <string name="remaining_image_sub">Foto o screenshot già salvati</string>
+    <string name="remaining_exhausted">L\'ho esaurito</string>
+    <string name="remaining_exhausted_sub">Residuo a zero</string>
+    <string name="exhausted_confirm_title">Segnare il buono come esaurito?</string>
+    <string name="exhausted_confirm_text">Il residuo passa da %1$s a %2$s.</string>
+    <string name="exhausted_confirm">Esaurito</string>
+    <string name="exhausted_cancel">Annulla</string>
+    <string name="consumption_title">Consumo</string>
+    <string name="home_consumption">Consumo mensile</string>
+    <string name="consumption_month_label">%1$s %2$s</string>
+    <string name="consumption_vs_previous">%1$s rispetto a %2$s</string>
+    <string name="consumption_percent">%1$s %%</string>
+    <string name="consumption_first_month">Primo mese con consumi</string>
+    <string name="consumption_average">media %1$s</string>
+    <string name="consumption_note">Calcolato dai cali del residuo registrati</string>
+    <string name="consumption_chart_bar">%1$s %2$s, %3$s euro</string>
+    <string name="consumption_usages_title">Utilizzi di %1$s</string>
+    <string name="consumption_empty">Nessun consumo registrato in questo mese</string>
+    <string name="consumption_item_subtitle">%1$s · %2$s</string>
+    <string name="remaining_manual">Scrivo il residuo</string>
+    <string name="remaining_manual_sub">Inserisci il nuovo importo</string>
+
+    <!-- Detail (Rifornimento) -->
+    <string name="detail_more">Altre azioni</string>
+    <string name="detail_title_line">Buono da %1$s · %2$s</string>
+    <plurals name="detail_expires_in">
+        <item quantity="one">Scade il %1$s · tra %2$d giorno</item>
+        <item quantity="other">Scade il %1$s · tra %2$d giorni</item>
+    </plurals>
+    <string name="detail_expires_today">Scade oggi · %1$s</string>
+    <string name="detail_expired_on">Scaduto il %1$s</string>
+    <string name="detail_exhausted_expires">Esaurito · scade il %1$s</string>
+    <string name="detail_code_button">Codice</string>
+    <string name="detail_remaining_button">Residuo</string>
+    <string name="detail_progress_description">Residuo %1$s su %2$s</string>
+    <string name="detail_details_title">Dettagli</string>
+
+    <!-- Code: bottom -->
+    <string name="code_after">Finito il rifornimento?</string>
+    <string name="code_update_remaining">Aggiorna il residuo</string>
 </resources>
