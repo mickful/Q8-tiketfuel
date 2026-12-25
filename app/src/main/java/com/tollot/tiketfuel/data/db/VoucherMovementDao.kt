@@ -18,6 +18,22 @@ interface VoucherMovementDao {
     )
     fun observeForVoucher(voucherId: Long): Flow<List<VoucherMovement>>
 
+    @Query("SELECT * FROM voucher_movements WHERE id = :id")
+    suspend fun getById(id: Long): VoucherMovement?
+
+    /** Oldest first, the reverse of [observeForVoucher]. */
+    @Query(
+        "SELECT * FROM voucher_movements WHERE voucherId = :voucherId " +
+            "ORDER BY occurredOn ASC, createdAtMillis ASC, id ASC"
+    )
+    suspend fun getForVoucherOldestFirst(voucherId: Long): List<VoucherMovement>
+
+    @Query("UPDATE voucher_movements SET amountCents = :amountCents WHERE id = :id")
+    suspend fun updateAmount(id: Long, amountCents: Long): Int
+
+    @Query("DELETE FROM voucher_movements WHERE id = :id")
+    suspend fun deleteById(id: Long): Int
+
     /**
      * Decreases of the remaining credit (receipt, by hand, exhausted) between two epoch days,
      * both included, most recent first. The PIN never appears here: only the voucher id.

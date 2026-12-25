@@ -255,4 +255,23 @@
     <!-- Code: bottom -->
     <string name="code_after">Finito il rifornimento?</string>
     <string name="code_update_remaining">Aggiorna il residuo</string>
+
+    <!-- Remaining credit going up -->
+    <string name="increase_confirm_title">Il residuo aumenta</string>
+    <string name="increase_confirm_text">Il residuo aumenta di %1$s: confermi?</string>
+    <string name="increase_confirm">Conferma</string>
+
+    <!-- Correction of a history movement -->
+    <string name="correction_row_description">Correggi l\'operazione del %1$s</string>
+    <string name="correction_choose_title">Operazione del %1$s</string>
+    <string name="correction_choose_text">%1$s, %2$s</string>
+    <string name="correction_edit">Modifica</string>
+    <string name="correction_delete">Elimina</string>
+    <string name="correction_edit_title">Modifica l\'operazione</string>
+    <string name="correction_edit_label">Residuo dopo questa operazione</string>
+    <string name="correction_preview">Residuo del buono: da %1$s a %2$s</string>
+    <string name="correction_delete_title">Eliminare l\'operazione?</string>
+    <string name="correction_delete_text">L\'operazione del %1$s di %2$s viene eliminata. Il residuo del buono passa da %3$s a %4$s.</string>
+    <string name="correction_error_below_zero">Con questa correzione il residuo andrebbe sotto zero</string>
+    <string name="correction_error_above_value">Con questa correzione il residuo supererebbe il valore del buono</string>
 </resources>

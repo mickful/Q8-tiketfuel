@@ -1,6 +1,11 @@
 package com.tollot.tiketfuel.testing
 
+import com.tollot.tiketfuel.data.CorrectionResult
 import com.tollot.tiketfuel.data.RemainingSource
+import com.tollot.tiketfuel.data.canDeleteRemaining
+import com.tollot.tiketfuel.data.canEditRemaining
+import com.tollot.tiketfuel.data.correctMovement
+import com.tollot.tiketfuel.domain.Correction
 import com.tollot.tiketfuel.data.SaveResult
 import com.tollot.tiketfuel.data.VoucherRepository
 import com.tollot.tiketfuel.data.db.MovementKind
@@ -82,5 +87,32 @@ class FakeVoucherRepository(
     override suspend fun delete(id: Long) {
         vouchers.update { list -> list.filterNot { it.id == id } }
         movements.update { list -> list.filterNot { it.voucherId == id } }
+    }
+
+    override suspend fun editRemainingMovement(movementId: Long, remainingAfterCents: Long): CorrectionResult =
+        correct(movementId, remainingAfterCents)
+
+    override suspend fun deleteRemainingMovement(movementId: Long): CorrectionResult = correct(movementId, null)
+
+    private fun correct(movementId: Long, remainingAfterCents: Long?): CorrectionResult {
+        val movement = movements.value.find { it.id == movementId } ?: return CorrectionResult.NotFound
+        val allowed = if (remainingAfterCents == null) movement.canDeleteRemaining() else movement.canEditRemaining()
+        if (!allowed) return CorrectionResult.NotFound
+        val voucher = vouchers.value.find { it.id == movement.voucherId } ?: return CorrectionResult.NotFound
+        val history = movements.value.filter { it.voucherId == voucher.id }
+        return when (val c = correctMovement(voucher.remainingCents, voucher.initialValueCents, history, movementId, remainingAfterCents)) {
+            null -> CorrectionResult.NotFound
+            Correction.BelowZero -> CorrectionResult.BelowZero
+            Correction.AboveValue -> CorrectionResult.AboveValue
+            is Correction.Ok -> {
+                val newDelta = (movement.amountCents ?: 0L) + (c.remainingCents - voucher.remainingCents)
+                movements.update { list ->
+                    if (remainingAfterCents == null || newDelta == 0L) list.filterNot { it.id == movementId }
+                    else list.map { if (it.id == movementId) it.copy(amountCents = newDelta) else it }
+                }
+                vouchers.update { list -> list.map { if (it.id == voucher.id) it.copy(remainingCents = c.remainingCents) else it } }
+                CorrectionResult.Saved(c.remainingCents)
+            }
+        }
     }
 }

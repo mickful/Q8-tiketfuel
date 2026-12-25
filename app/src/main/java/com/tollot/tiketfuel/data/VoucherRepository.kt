@@ -7,6 +7,7 @@ import com.tollot.tiketfuel.data.db.MovementKind
 import com.tollot.tiketfuel.data.db.TiketfuelDatabase
 import com.tollot.tiketfuel.data.db.Voucher
 import com.tollot.tiketfuel.data.db.VoucherMovement
+import com.tollot.tiketfuel.domain.Correction
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
@@ -39,6 +40,17 @@ interface VoucherRepository {
     suspend fun updateRemaining(id: Long, remainingCents: Long, source: RemainingSource): Boolean
     /** Also deletes the history of the voucher (foreign key cascade). */
     suspend fun delete(id: Long)
+
+    /**
+     * Changes a "Da ricevuta" or "A mano" movement so that the remaining credit right after it is
+     * [remainingAfterCents]; later movements keep their amounts and the voucher's remaining credit moves
+     * by the same difference. A movement whose amount becomes zero is deleted. Nothing changes unless
+     * the result is [CorrectionResult.Saved].
+     */
+    suspend fun editRemainingMovement(movementId: Long, remainingAfterCents: Long): CorrectionResult
+
+    /** Deletes a "Da ricevuta", "A mano" or "Esaurito" movement, with the same recalculation. */
+    suspend fun deleteRemainingMovement(movementId: Long): CorrectionResult
 }
 
 class RoomVoucherRepository(
@@ -124,6 +136,38 @@ class RoomVoucherRepository(
     override suspend fun delete(id: Long) {
         dao.deleteById(id)
     }
+
+    override suspend fun editRemainingMovement(movementId: Long, remainingAfterCents: Long): CorrectionResult =
+        correct(movementId, remainingAfterCents)
+
+    override suspend fun deleteRemainingMovement(movementId: Long): CorrectionResult = correct(movementId, null)
+
+    /** [remainingAfterCents] null deletes the movement. */
+    private suspend fun correct(movementId: Long, remainingAfterCents: Long?): CorrectionResult =
+        database.withTransaction {
+            val movement = movements.getById(movementId) ?: return@withTransaction CorrectionResult.NotFound
+            val allowed = if (remainingAfterCents == null) movement.canDeleteRemaining() else movement.canEditRemaining()
+            if (!allowed) return@withTransaction CorrectionResult.NotFound
+            val voucher = dao.getById(movement.voucherId) ?: return@withTransaction CorrectionResult.NotFound
+            val history = movements.getForVoucherOldestFirst(voucher.id)
+            val correction = correctMovement(
+                voucher.remainingCents, voucher.initialValueCents, history, movementId, remainingAfterCents,
+            ) ?: return@withTransaction CorrectionResult.NotFound
+            when (correction) {
+                Correction.BelowZero -> CorrectionResult.BelowZero
+                Correction.AboveValue -> CorrectionResult.AboveValue
+                is Correction.Ok -> {
+                    val newDelta = (movement.amountCents ?: 0L) + (correction.remainingCents - voucher.remainingCents)
+                    if (remainingAfterCents == null || newDelta == 0L) {
+                        movements.deleteById(movementId)
+                    } else {
+                        movements.updateAmount(movementId, newDelta)
+                    }
+                    dao.updateRemaining(voucher.id, correction.remainingCents)
+                    CorrectionResult.Saved(correction.remainingCents)
+                }
+            }
+        }
 
     private suspend fun record(
         voucherId: Long,
