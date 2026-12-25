@@ -22,11 +22,11 @@ val appVersionCode: Int = run {
 }
 
 android {
-    namespace = "com.example.tiketfuel"
+    namespace = "com.tollot.tiketfuel"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.tiketfuel"
+        applicationId = "com.tollot.tiketfuel"
         minSdk = 26
         targetSdk = 35
         versionCode = appVersionCode
