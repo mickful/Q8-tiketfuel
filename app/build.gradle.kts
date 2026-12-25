@@ -21,6 +21,21 @@ val appVersionCode: Int = run {
     major * 10000 + minor * 100 + patch
 }
 
+// Release signing comes from the environment (GitHub secrets in CI), never from the repository.
+// With no variable set the release APK is left unsigned; a partial set is a mistake and fails.
+val signingEnv: Map<String, String?> = listOf(
+    "SIGNING_STORE_FILE",
+    "SIGNING_STORE_PASSWORD",
+    "SIGNING_KEY_ALIAS",
+    "SIGNING_KEY_PASSWORD",
+).associateWith { providers.environmentVariable(it).orNull?.takeIf(String::isNotEmpty) }
+
+val missingSigningEnv: List<String> = signingEnv.filterValues { it == null }.keys.toList()
+val hasReleaseSigning: Boolean = missingSigningEnv.isEmpty()
+if (!hasReleaseSigning && missingSigningEnv.size < signingEnv.size) {
+    throw GradleException("Release signing is incomplete, missing: ${missingSigningEnv.joinToString()}")
+}
+
 android {
     namespace = "com.tollot.tiketfuel"
     compileSdk = 35
@@ -33,9 +48,22 @@ android {
         versionName = appVersionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(signingEnv.getValue("SIGNING_STORE_FILE")!!)
+                storePassword = signingEnv.getValue("SIGNING_STORE_PASSWORD")
+                keyAlias = signingEnv.getValue("SIGNING_KEY_ALIAS")
+                keyPassword = signingEnv.getValue("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
