@@ -24,4 +24,4 @@
 ## 5. Verifica
 
 - [x] 5.1 `./gradlew lintDebug testDebugUnitTest assembleDebug`
-- [ ] 5.2 Emulatore con buoni inventati: aumento confermato/annullato, modifica intermedia, eliminazione, consumo aggiornato
+- [x] 5.2 Emulatore con buoni inventati: aumento confermato/annullato, modifica intermedia, eliminazione, consumo aggiornato
