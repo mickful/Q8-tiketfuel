@@ -163,7 +163,7 @@ Mentre il PIN in chiaro è visibile, lo schermo MUST restare acceso, e screensho
 - **THEN** l'anteprima dell'app non mostra il PIN
 
 ### Requirement: Aggiornamento del residuo
-L'utente MUST poter aggiornare il residuo dal dettaglio del buono o dalla schermata del codice, scegliendo in una schermata dedicata tra "Fotografa la ricevuta" e "Scrivo il residuo". A mano MUST poter impostare valori tra zero e il valore nominale; il valore proposto dalla foto della ricevuta del distributore MUST essere confermato prima del salvataggio. Portando il residuo a zero il buono SHALL diventare esaurito.
+L'utente MUST poter aggiornare il residuo dal dettaglio del buono o dalla schermata del codice, scegliendo in una schermata dedicata tra "Fotografa la ricevuta", "Ricevuta dalla galleria" e "Scrivo il residuo". A mano MUST poter impostare valori tra zero e il valore nominale; il valore proposto dalla ricevuta del distributore MUST essere confermato prima del salvataggio. Portando il residuo a zero il buono SHALL diventare esaurito.
 
 #### Scenario: Dopo un rifornimento
 - **WHEN** l'utente imposta il residuo di un buono da 50,00 EUR a 32,40 EUR
@@ -184,6 +184,10 @@ L'utente MUST poter aggiornare il residuo dal dettaglio del buono o dalla scherm
 #### Scenario: Dalla schermata del codice
 - **WHEN** l'utente, dalla schermata del codice, tocca "Aggiorna il residuo"
 - **THEN** si apre la scelta tra ricevuta e inserimento a mano per quel buono
+
+#### Scenario: Ricevuta dalla galleria
+- **WHEN** l'utente, in "Quanto è rimasto sul buono?", tocca "Ricevuta dalla galleria"
+- **THEN** si apre il selettore di immagini di sistema e l'immagine scelta viene letta come la foto della ricevuta
 
 ### Requirement: Modifica di un buono
 L'utente MUST poter modificare tutti i dati di un buono, con le stesse regole dell'inserimento.
