@@ -2,6 +2,7 @@ package com.example.tiketfuel.ui.scan
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.example.tiketfuel.data.ocr.DocumentReadException
 import com.example.tiketfuel.data.ocr.DocumentTextSource
@@ -15,6 +16,7 @@ import com.example.tiketfuel.testing.FakeVoucherRepository
 import com.example.tiketfuel.testing.MainDispatcherRule
 import com.example.tiketfuel.testing.TestVouchers
 import com.example.tiketfuel.testing.TestVouchers.voucher
+import java.io.File
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
@@ -55,6 +57,10 @@ class ReceiptViewModelTest {
         val file = preparePhoto()
         file.outputStream().use { Bitmap.createBitmap(40, 20, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
         onPhotoResult(true)
+    }
+
+    private fun imageFile() = File(context.filesDir, "receipt.png").apply {
+        outputStream().use { Bitmap.createBitmap(40, 20, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun remaining(repository: FakeVoucherRepository) = repository.vouchers.value.single().remainingCents
@@ -160,6 +166,44 @@ class ReceiptViewModelTest {
         vm.onPhotoResult(false)
         assertNull(vm.uiState.value.result)
         assertTrue(scanFiles.dir.listFiles().isNullOrEmpty())
+    }
+
+    @Test
+    fun `picked image is read, saved only on confirmation and kept`() {
+        val (vm, repository) = setup(sample("C2"))
+        val image = imageFile()
+        vm.onImagePicked(Uri.fromFile(image))
+        assertEquals(RemainingProposal.Read(2340), vm.uiState.value.result?.proposal)
+        assertEquals("23,40", vm.uiState.value.input)
+        assertEquals(5000L, remaining(repository))
+        vm.confirm()
+        assertEquals(2340L, remaining(repository))
+        assertTrue("the user's image must not be deleted", image.exists())
+    }
+
+    @Test
+    fun `image picker closed without a choice changes nothing`() {
+        val (vm, repository) = setup(sample("C2"))
+        vm.onImagePicked(null)
+        assertFalse(vm.uiState.value.reading)
+        assertNull(vm.uiState.value.result)
+        assertFalse(vm.uiState.value.saved)
+        assertEquals(5000L, remaining(repository))
+    }
+
+    @Test
+    fun `image that cannot be opened is reported`() {
+        val (vm, _) = setup(sample("C2"))
+        vm.onImagePicked(Uri.fromFile(File(context.filesDir, "missing.png")))
+        assertTrue(vm.uiState.value.unreadable)
+        assertNull(vm.uiState.value.result)
+    }
+
+    @Test
+    fun `route source defaults to the camera`() {
+        assertEquals(ReceiptSource.IMAGE, ReceiptSource.fromArgument("image"))
+        assertEquals(ReceiptSource.CAMERA, ReceiptSource.fromArgument("camera"))
+        assertEquals(ReceiptSource.CAMERA, ReceiptSource.fromArgument(null))
     }
 
     @Test

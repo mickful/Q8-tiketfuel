@@ -39,6 +39,7 @@ import com.example.tiketfuel.ui.common.shortPin
 import com.example.tiketfuel.ui.detail.RemainingEditDialog
 import com.example.tiketfuel.ui.detail.VoucherDetailViewModel
 import com.example.tiketfuel.ui.icons.Lucide
+import com.example.tiketfuel.ui.scan.ReceiptSource
 import com.example.tiketfuel.ui.scan.ScanSourceKind
 import com.example.tiketfuel.ui.theme.HeroStyle
 import com.example.tiketfuel.ui.theme.TiketfuelTheme
@@ -115,14 +116,14 @@ private fun AddChooseContent(onClose: () -> Unit, onScan: (ScanSourceKind) -> Un
 }
 
 /**
- * "Quanto è rimasto sul buono?": from a photo of the receipt, or by writing the amount.
+ * "Quanto è rimasto sul buono?": from a photo or image of the receipt, or by writing the amount.
  * Backs onto the detail ViewModel, which already knows the voucher and the manual edit.
  */
 @Composable
 fun RemainingChooseScreen(
     viewModel: VoucherDetailViewModel,
     onClose: () -> Unit,
-    onReceipt: (Long) -> Unit,
+    onReceipt: (Long, ReceiptSource) -> Unit,
     onDone: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -143,7 +144,10 @@ fun RemainingChooseScreen(
         onClose = onClose,
         choices = buildList {
             add(Choice(Lucide.Camera, R.string.remaining_receipt, R.string.remaining_receipt_sub) {
-                details?.let { onReceipt(it.id) }
+                details?.let { onReceipt(it.id, ReceiptSource.CAMERA) }
+            })
+            add(Choice(Lucide.Image, R.string.remaining_image, R.string.remaining_image_sub) {
+                details?.let { onReceipt(it.id, ReceiptSource.IMAGE) }
             })
             add(Choice(Lucide.Pencil, R.string.remaining_manual, R.string.remaining_manual_sub) {
                 viewModel.startRemainingEdit()

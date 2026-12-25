@@ -129,6 +129,10 @@
     <string name="receipt_confirm">Conferma</string>
     <string name="receipt_take">Fotografa la ricevuta</string>
     <string name="receipt_retake">Rifai la foto</string>
+    <string name="receipt_image_intro">Scegli l\'immagine della ricevuta del distributore: l\'app propone il nuovo residuo, che salvi solo dopo averlo confermato.</string>
+    <string name="receipt_image_unreadable">L\'immagine non si può leggere. Scegline un\'altra.</string>
+    <string name="receipt_image_choose">Scegli dalla galleria</string>
+    <string name="receipt_image_again">Scegli un\'altra immagine</string>
 
     <!-- Detail: history ("Utilizzi") -->
     <string name="history_title">Utilizzi</string>
@@ -208,6 +212,8 @@
     <string name="remaining_choose_subtitle">%1$s · prima %2$s</string>
     <string name="remaining_receipt">Fotografa la ricevuta</string>
     <string name="remaining_receipt_sub">Leggo io il residuo</string>
+    <string name="remaining_image">Ricevuta dalla galleria</string>
+    <string name="remaining_image_sub">Foto o screenshot già salvati</string>
     <string name="remaining_exhausted">L\'ho esaurito</string>
     <string name="remaining_exhausted_sub">Residuo a zero</string>
     <string name="exhausted_confirm_title">Segnare il buono come esaurito?</string>
