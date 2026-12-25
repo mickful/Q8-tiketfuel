@@ -1,16 +1,21 @@
 package com.tollot.tiketfuel.ui.scan
 
 import android.net.Uri
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tollot.tiketfuel.data.RemainingSource
 import com.tollot.tiketfuel.data.VoucherRepository
+import com.tollot.tiketfuel.data.ocr.CropReading
+import com.tollot.tiketfuel.data.ocr.CropSelector
 import com.tollot.tiketfuel.data.ocr.ScanProgress
 import com.tollot.tiketfuel.data.ocr.ScanSource
 import com.tollot.tiketfuel.domain.AmountCheck
 import com.tollot.tiketfuel.domain.AmountError
 import com.tollot.tiketfuel.domain.Money
 import com.tollot.tiketfuel.domain.checkRemaining
+import com.tollot.tiketfuel.domain.ocr.ReceiptCrop
 import com.tollot.tiketfuel.domain.ocr.ReceiptTextParser
 import com.tollot.tiketfuel.domain.ocr.RemainingProposal
 import com.tollot.tiketfuel.domain.ocr.proposeRemaining
@@ -44,6 +49,8 @@ data class ReceiptResult(
     val proposal: RemainingProposal,
     /** The dispensed amount read, to explain an amount above the current remaining credit. */
     val dispensedCents: Long?,
+    /** The area of the label, when the remaining credit could not be read; memory only. */
+    val crop: ImageBitmap? = null,
 )
 
 data class ReceiptUiState(
@@ -67,12 +74,13 @@ data class ReceiptUiState(
  * Route `receipt/{id}`: reads the pump receipt from a photo or an existing image (no PDF),
  * proposes the new remaining credit with [proposeRemaining] and saves it only on confirmation,
  * with the rules of the remaining credit. The photo is deleted by the reader in every case; a
- * picked image is read from its URI, neither copied nor deleted.
+ * picked image is read from its URI, neither copied nor deleted. A label of the remaining
+ * credit without its amount gets a second reading of its row only ([ReceiptCrop]).
  */
 class ReceiptViewModel(
     private val repository: VoucherRepository,
     private val voucherId: Long,
-    private val read: (ScanSource) -> Flow<ScanProgress>,
+    private val read: (ScanSource, CropSelector) -> Flow<ScanProgress>,
     private val newPhotoFile: () -> File,
 ) : ViewModel() {
 
@@ -118,8 +126,8 @@ class ReceiptViewModel(
         _uiState.update { it.copy(reading = true, unreadable = false, result = null, input = "", inputError = null) }
         job = viewModelScope.launch {
             try {
-                read(source).collect { progress ->
-                    if (progress is ScanProgress.Done) propose(progress.pages.flatten())
+                read(source, retryBand).collect { progress ->
+                    if (progress is ScanProgress.Done) propose(progress.pages.flatten(), progress.retry)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -129,14 +137,22 @@ class ReceiptViewModel(
         }
     }
 
-    private suspend fun propose(lines: List<String>) {
+    private val retryBand = CropSelector { first, width, height ->
+        if (ReceiptTextParser.parse(first.rows).remainingCents != null) null
+        else ReceiptCrop.labelBand(first.lines, width, height)
+    }
+
+    private suspend fun propose(lines: List<String>, retry: CropReading?) {
         // The current remaining credit at the time of the receipt, not the one of the opening.
         val current = repository.get(voucherId)
         if (current == null) {
             _uiState.update { it.copy(reading = false, voucher = null) }
             return
         }
-        val reading = ReceiptTextParser.parse(lines)
+        val first = ReceiptTextParser.parse(lines)
+        val retried = retry?.let { ReceiptTextParser.parse(it.rows).remainingCents }
+        val reading = if (retried != null) first.copy(remainingCents = retried) else first
+        val crop = retry?.takeIf { retried == null }?.image?.asImageBitmap()
         val proposal = proposeRemaining(current.remainingCents, reading)
         val proposed = when (proposal) {
             is RemainingProposal.Read -> proposal.cents
@@ -148,7 +164,7 @@ class ReceiptViewModel(
             it.copy(
                 voucher = ReceiptVoucher(current.pin.masked, current.initialValueCents, current.remainingCents),
                 reading = false,
-                result = ReceiptResult(current.remainingCents, proposal, reading.dispensedCents),
+                result = ReceiptResult(current.remainingCents, proposal, reading.dispensedCents, crop),
                 input = proposed?.let(Money::formatPlain).orEmpty(),
                 inputError = null,
             )

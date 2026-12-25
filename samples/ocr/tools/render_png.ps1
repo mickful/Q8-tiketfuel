@@ -1,7 +1,9 @@
 # Rende i campioni testuali sintetici (B*, C*, D*) come PNG simili a scontrini termici:
 # - <id>.png      pulita, monospazio a 40 colonne (gli spazi del .txt danno l'impaginazione)
 # - <id>_foto.png "fotografata": rotazione, curvatura, ombra, rumore, sfocatura, righe sbiadite, sfondo grigio
-# Uso (dalla radice del repo): pwsh samples/ocr/tools/render_png.ps1   (System.Drawing, solo Windows)
+# C4_foto e' anche stropicciata: righe ondulate e pieghe con ombra, con il valore accanto a "Residuo codice:".
+# Uso (dalla radice del repo): pwsh samples/ocr/tools/render_png.ps1 [-Only C4]   (System.Drawing, solo Windows)
+param([string[]]$Only = @('B1','B2','C1','C2','C3','C4','D1','D2','D3'))
 Add-Type -AssemblyName System.Drawing
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
 $src = Join-Path $root 'app\src\test\resources\ocr-samples'
@@ -52,6 +54,30 @@ function New-Receipt($lines, [bool]$faded, $rnd) {
     $g.Dispose(); return $bmp
 }
 
+# Carta stropicciata: colonne spostate in verticale (righe ondulate) e pieghe chiare/scure.
+function New-Crumpled($clean, $rnd) {
+    $bmp = New-Object System.Drawing.Bitmap($clean.Width, $clean.Height)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.InterpolationMode = 'HighQualityBilinear'; $g.Clear($paper)
+    $col = 4
+    for ($x = 0; $x -lt $clean.Width; $x += $col) {
+        $u = $x / $clean.Width
+        $dy = 5 * [Math]::Sin($u * [Math]::PI * 3.2) + 2 * [Math]::Sin($u * [Math]::PI * 9)
+        $dst = New-Object System.Drawing.RectangleF([single]$x, [single]$dy, [single]($col + 1), [single]$clean.Height)
+        $g.DrawImage($clean, $dst, (New-Object System.Drawing.RectangleF([single]$x, 0, [single]($col + 1), [single]$clean.Height)), 'Pixel')
+    }
+    $g.SmoothingMode = 'AntiAlias'
+    for ($n = 0; $n -lt 14; $n++) {
+        $x1 = $rnd.Next($clean.Width); $y1 = $rnd.Next($clean.Height)
+        $x2 = $x1 + $rnd.Next(-220, 220); $y2 = $y1 + $rnd.Next(-60, 60)
+        $dark = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(45, 40, 35, 25), 3)
+        $light = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(110, 255, 255, 255), 3)
+        $g.DrawLine($dark, $x1, $y1, $x2, $y2); $g.DrawLine($light, $x1, $y1 + 3, $x2, $y2 + 3)
+        $dark.Dispose(); $light.Dispose()
+    }
+    $g.Dispose(); return $bmp
+}
+
 function New-Photo($clean, $rnd) {
     $pw = $clean.Width; $ph = $clean.Height; $pad = 90
     $CW = $pw + 2 * $pad; $CH = $ph + 2 * $pad
@@ -94,12 +120,13 @@ function New-Photo($clean, $rnd) {
     return $final
 }
 
-foreach ($id in 'B1','B2','C1','C2','C3','D1','D2','D3') {
+foreach ($id in $Only) {
     $lines = Get-Content -Encoding UTF8 (Join-Path $src "$id.txt")
     $rnd = New-Object System.Random(([int][char]$id[0]) * 10 + [int]::Parse($id.Substring(1)))   # deterministico
     $clean = New-Receipt $lines $false $rnd
     $clean.Save((Join-Path $out "$id.png"), [System.Drawing.Imaging.ImageFormat]::Png)
     $faded = New-Receipt $lines $true $rnd
+    if ($id -eq 'C4') { $crumpled = New-Crumpled $faded $rnd; $faded.Dispose(); $faded = $crumpled }
     $photo = New-Photo $faded $rnd
     $photo.Save((Join-Path $out "${id}_foto.png"), [System.Drawing.Imaging.ImageFormat]::Png)
     Write-Output "$id.png $($clean.Width)x$($clean.Height), ${id}_foto.png"

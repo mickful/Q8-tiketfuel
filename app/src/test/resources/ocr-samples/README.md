@@ -4,7 +4,7 @@ Tutti i dati sono INVENTATI: PIN (prefisso 9000), S/N, codici di autorizzazione,
 
 - `A1`–`A5`: scontrino di un supermercato con eGift card Q8 (A1 6 buoni, A2 1 buono, A3 3 buoni con scadenze diverse, A4 10 buoni, A5 lo stesso buono stampato due volte).
 - `B1`, `B2`: singolo blocco buono fotografato (50E, 100E).
-- `C1`–`C3`: ricevuta della colonnina (C3 incoerente).
+- `C1`–`C4`: ricevuta della colonnina (C3 incoerente; C4 usata per la foto stropicciata e inclinata).
 - `D1`–`D3`: ricevuta Q8 Easy (D3 senza la riga del residuo).
 
 I testi di `B*`, `C*`, `D*` rispettano l'impaginazione a 40 colonne della stampante (etichetta a sinistra, valore allineato a destra o a colonna fissa): gli spazi fanno parte del campione.

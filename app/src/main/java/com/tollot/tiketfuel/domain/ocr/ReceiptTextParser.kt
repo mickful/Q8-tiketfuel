@@ -13,14 +13,14 @@ data class ReceiptReading(val remainingCents: Long?, val dispensedCents: Long?)
  */
 object ReceiptTextParser {
 
-    private val REMAINING = Regex("""res[i1l]du|r[i1l]manen|sa[l1I]do""", RegexOption.IGNORE_CASE)
+    internal val REMAINING = Regex("""res[i1l]du|r[i1l]manen|sa[l1I]do""", RegexOption.IGNORE_CASE)
     private val DISPENSED = Regex("""erogat|erogaz|[i1l]mp[o0]rt[o0]|t[o0]ta[l1I]e|r[i1l]f[o0]rn[i1l]t""", RegexOption.IGNORE_CASE)
 
     private val PER_LITRE = Regex("""(?<![\d.,])\d{1,6}[.,]\d{2,3}\s*(?:€|EUR)?\s*/\s*L\b|(?:€|EUR)\s*/\s*L\s*\d{1,6}[.,]\d{2,3}""", RegexOption.IGNORE_CASE)
     private val VOLUME = Regex("""(?<![\d.,])\d{1,6}[.,]\d{2}\s*L\b|\bL\s+\d{1,6}[.,]\d{2}(?![\d.,])""", RegexOption.IGNORE_CASE)
     private val AMOUNT_ONLY = Regex("""\s*(?:€|EUR)?\s*\d{1,6}[.,]\d{2}\s*(?:€|EUR)?\s*""", RegexOption.IGNORE_CASE)
 
-    private fun amountsIn(line: String): List<Long> {
+    internal fun amountsIn(line: String): List<Long> {
         var clean = OcrPatterns.DATE.replace(line, " ")
         clean = PER_LITRE.replace(clean, " ")
         clean = VOLUME.replace(clean, " ")

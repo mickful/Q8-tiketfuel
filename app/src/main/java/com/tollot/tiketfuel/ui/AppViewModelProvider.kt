@@ -50,7 +50,7 @@ object AppViewModelProvider {
             ReceiptViewModel(
                 repository = container.voucherRepository,
                 voucherId = requiredId(),
-                read = { source -> container.documentTextSource.read(source) },
+                read = { source, selector -> container.documentTextSource.read(source, selector) },
                 newPhotoFile = container.scanFiles::newPhotoFile,
             )
         }

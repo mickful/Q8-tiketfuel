@@ -128,7 +128,7 @@ class DocumentTextSourceTest {
     @Test
     fun photoIsDeletedOnError() = runTest {
         val failing = object : TextRecognizer {
-            override suspend fun recognize(bitmap: Bitmap): List<String> =
+            override suspend fun recognize(bitmap: Bitmap): Recognized =
                 throw IllegalStateException("recognizer failure")
         }
         try {
