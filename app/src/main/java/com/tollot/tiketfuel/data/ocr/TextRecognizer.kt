@@ -1,7 +1,7 @@
 package com.tollot.tiketfuel.data.ocr
 
 import android.graphics.Bitmap
-import com.example.tiketfuel.domain.ocr.OcrLine
+import com.tollot.tiketfuel.domain.ocr.OcrLine
 
 /**
  * What was recognized in one image: [rows] are the printed rows in reading order, [lines]
