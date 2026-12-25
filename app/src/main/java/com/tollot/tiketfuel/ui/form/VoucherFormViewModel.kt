@@ -35,6 +35,8 @@ data class VoucherFormUiState(
     val expiresMissing: Boolean = false,
     val notFound: Boolean = false,
     val isSaving: Boolean = false,
+    /** Set while the "the remaining credit goes up" confirmation is shown (only when modifying). */
+    val increaseCents: Long? = null,
     /** Set once the voucher is saved: the screen then closes. */
     val savedId: Long? = null,
 ) {
@@ -92,7 +94,18 @@ class VoucherFormViewModel(
 
     fun onSerialNumberChange(text: String) = _uiState.update { it.copy(serialNumber = text) }
 
-    fun save() {
+    fun save() = save(increaseConfirmed = false)
+
+    /** The user confirmed that the remaining credit goes up. */
+    fun confirmIncrease() {
+        if (_uiState.value.increaseCents == null) return
+        _uiState.update { it.copy(increaseCents = null) }
+        save(increaseConfirmed = true)
+    }
+
+    fun cancelIncrease() = _uiState.update { it.copy(increaseCents = null) }
+
+    private fun save(increaseConfirmed: Boolean) {
         val state = _uiState.value
         if (state.isLoading || state.isSaving || state.notFound) return
 
@@ -124,6 +137,13 @@ class VoucherFormViewModel(
         val code = (pin as VoucherPin.ParseResult.Valid).pin.digits
         val valueCents = (value as AmountCheck.Ok).cents
         val serial = state.serialNumber.trim().ifEmpty { null }
+
+        val previousRemaining = original?.remainingCents
+        val newRemaining = (remaining as? AmountCheck.Ok)?.cents
+        if (!increaseConfirmed && previousRemaining != null && newRemaining != null && newRemaining > previousRemaining) {
+            _uiState.update { it.copy(increaseCents = newRemaining - previousRemaining) }
+            return
+        }
 
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {

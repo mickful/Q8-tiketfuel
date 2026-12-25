@@ -280,4 +280,24 @@ class ReceiptViewModelTest {
         assertNull(vm.uiState.value.result)
         assertTrue(scanFiles.dir.listFiles().isNullOrEmpty())
     }
+
+    @Test
+    fun `a remaining credit above the current one asks for confirmation`() {
+        val (vm, repository) = setup(listOf("GRAZIE E ARRIVEDERCI"), remainingCents = 1000)
+        vm.takePhoto()
+        vm.onInput("12,50")
+        vm.confirm()
+        assertEquals(250L, vm.uiState.value.increaseCents)
+        assertFalse(vm.uiState.value.saved)
+        assertEquals(1000L, remaining(repository))
+
+        vm.cancelIncrease()
+        assertNull(vm.uiState.value.increaseCents)
+        assertEquals("12,50", vm.uiState.value.input)
+
+        vm.confirm()
+        vm.confirmIncrease()
+        assertTrue(vm.uiState.value.saved)
+        assertEquals(1250L, remaining(repository))
+    }
 }

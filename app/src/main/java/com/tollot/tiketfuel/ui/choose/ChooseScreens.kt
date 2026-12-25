@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tollot.tiketfuel.R
+import com.tollot.tiketfuel.ui.common.IncreaseConfirmDialog
 import com.tollot.tiketfuel.ui.common.ChoiceRow
 import com.tollot.tiketfuel.ui.common.RoundIconButton
 import com.tollot.tiketfuel.ui.common.TRANSLUCENT_ALPHA
@@ -192,6 +193,13 @@ fun RemainingChooseScreen(
             onSave = { saving = true; viewModel.saveRemaining() },
             onCancel = { saving = false; viewModel.cancelRemainingEdit() },
         )
+        edit.increaseCents?.let { increase ->
+            IncreaseConfirmDialog(
+                increaseCents = increase,
+                onConfirm = viewModel::confirmIncrease,
+                onCancel = { saving = false; viewModel.cancelIncrease() },
+            )
+        }
     }
 }
 

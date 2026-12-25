@@ -33,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tollot.tiketfuel.R
+import com.tollot.tiketfuel.ui.common.IncreaseConfirmDialog
 import com.tollot.tiketfuel.ui.icons.Lucide
 import com.tollot.tiketfuel.ui.theme.tiketfuelTopBarColors
 import com.tollot.tiketfuel.domain.AmountCheck
@@ -50,6 +51,9 @@ fun VoucherFormScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.savedId) { if (state.savedId != null) onDone() }
+    state.increaseCents?.let {
+        IncreaseConfirmDialog(it, onConfirm = viewModel::confirmIncrease, onCancel = viewModel::cancelIncrease)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,

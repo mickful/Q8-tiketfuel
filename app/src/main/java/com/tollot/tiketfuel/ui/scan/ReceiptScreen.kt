@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tollot.tiketfuel.R
+import com.tollot.tiketfuel.ui.common.IncreaseConfirmDialog
 import com.tollot.tiketfuel.ui.icons.Lucide
 import com.tollot.tiketfuel.ui.theme.tiketfuelTopBarColors
 import com.tollot.tiketfuel.domain.ocr.RemainingProposal
@@ -115,6 +116,9 @@ fun ReceiptScreen(
         }
     }
     LaunchedEffect(state.saved) { if (state.saved) onDone() }
+    state.increaseCents?.let {
+        IncreaseConfirmDialog(it, onConfirm = viewModel::confirmIncrease, onCancel = viewModel::cancelIncrease)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,

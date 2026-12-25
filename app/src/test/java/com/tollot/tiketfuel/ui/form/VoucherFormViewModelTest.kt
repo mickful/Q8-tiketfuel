@@ -188,4 +188,24 @@ class VoucherFormViewModelTest {
         form.fill(pin = TestVouchers.PIN_A)
         assertFalse(form.uiState.value.toString().contains(TestVouchers.PIN_A))
     }
+
+    @Test
+    fun `editing to a higher remaining asks for confirmation`() {
+        val repository = FakeVoucherRepository(listOf(voucher(id = 1, remainingCents = 2000)))
+        val form = VoucherFormViewModel(repository, voucherId = 1, clockMillis = { 0 })
+
+        form.onRemainingChange("30,00")
+        form.save()
+        assertEquals(1000L, form.uiState.value.increaseCents)
+        assertEquals(2000L, repository.vouchers.value.single().remainingCents)
+
+        form.cancelIncrease()
+        assertNull(form.uiState.value.increaseCents)
+        assertNull(form.uiState.value.savedId)
+
+        form.save()
+        form.confirmIncrease()
+        assertEquals(3000L, repository.vouchers.value.single().remainingCents)
+        assertEquals(1L, form.uiState.value.savedId)
+    }
 }

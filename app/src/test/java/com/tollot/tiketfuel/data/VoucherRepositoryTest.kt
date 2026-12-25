@@ -234,4 +234,92 @@ class VoucherRepositoryTest {
             }
         }
     }
+
+    /** 50,00 voucher: by hand to 30,00 (-20,00) on 10/12, then receipt to 20,00 (-10,00) on 20/12. */
+    private suspend fun voucherWithTwoChanges(): Long {
+        val id = (repository.insert(voucher(purchasedOn = LocalDate.of(2026, 12, 1))) as SaveResult.Saved).id
+        today = LocalDate.of(2026, 12, 10)
+        repository.updateRemaining(id, 3000, RemainingSource.MANUAL)
+        today = LocalDate.of(2026, 12, 20)
+        repository.updateRemaining(id, 2000, RemainingSource.RECEIPT)
+        return id
+    }
+
+    private suspend fun movementOf(id: Long, kind: MovementKind) = movements(id).single { it.kind == kind }
+
+    @Test
+    fun `editing an earlier change keeps the later amounts`() = runTest {
+        val id = voucherWithTwoChanges()
+        val manual = movementOf(id, MovementKind.MANUAL)
+
+        assertEquals(CorrectionResult.Saved(2500), repository.editRemainingMovement(manual.id, 3500))
+
+        assertEquals(2500L, repository.get(id)!!.remainingCents)
+        assertEquals(-1500L, movementOf(id, MovementKind.MANUAL).amountCents)
+        assertEquals(-1000L, movementOf(id, MovementKind.RECEIPT).amountCents)
+        assertEquals(LocalDate.of(2026, 12, 10), movementOf(id, MovementKind.MANUAL).occurredOn)
+    }
+
+    @Test
+    fun `deleting a change moves the remaining credit back`() = runTest {
+        val id = voucherWithTwoChanges()
+        val receipt = movementOf(id, MovementKind.RECEIPT)
+
+        assertEquals(CorrectionResult.Saved(3000), repository.deleteRemainingMovement(receipt.id))
+
+        assertEquals(3000L, repository.get(id)!!.remainingCents)
+        assertTrue(movements(id).none { it.kind == MovementKind.RECEIPT })
+    }
+
+    @Test
+    fun `an edit to a zero change deletes the movement`() = runTest {
+        val id = voucherWithTwoChanges()
+        val manual = movementOf(id, MovementKind.MANUAL)
+
+        assertEquals(CorrectionResult.Saved(4000), repository.editRemainingMovement(manual.id, 5000))
+
+        assertTrue(movements(id).none { it.kind == MovementKind.MANUAL })
+    }
+
+    @Test
+    fun `a correction out of range changes nothing`() = runTest {
+        val id = voucherWithTwoChanges()
+        val manual = movementOf(id, MovementKind.MANUAL)
+        val receipt = movementOf(id, MovementKind.RECEIPT)
+
+        // 30,00 -> 5,00 after the first change would take the -10,00 below zero.
+        assertEquals(CorrectionResult.BelowZero, repository.editRemainingMovement(manual.id, 500))
+
+        assertEquals(2000L, repository.get(id)!!.remainingCents)
+        assertEquals(-2000L, movementOf(id, MovementKind.MANUAL).amountCents)
+        assertEquals(-1000L, movementOf(id, MovementKind.RECEIPT).amountCents)
+        assertEquals(CorrectionResult.AboveValue, repository.editRemainingMovement(receipt.id, 6000))
+    }
+
+    @Test
+    fun `added, edited and exhausted cannot be edited`() = runTest {
+        val id = voucherWithTwoChanges()
+        repository.updateRemaining(id, 0, RemainingSource.EXHAUSTED)
+        repository.update(repository.get(id)!!.copy(expiresOn = LocalDate.of(2029, 1, 1)))
+        val added = movementOf(id, MovementKind.ADDED)
+        val edited = movementOf(id, MovementKind.EDITED)
+        val exhausted = movementOf(id, MovementKind.EXHAUSTED)
+
+        assertEquals(CorrectionResult.NotFound, repository.editRemainingMovement(added.id, 100))
+        assertEquals(CorrectionResult.NotFound, repository.deleteRemainingMovement(edited.id))
+        assertEquals(CorrectionResult.NotFound, repository.editRemainingMovement(exhausted.id, 100))
+        assertEquals(CorrectionResult.Saved(2000), repository.deleteRemainingMovement(exhausted.id))
+    }
+
+    @Test
+    fun `consumption follows the corrected amount`() = runTest {
+        val id = voucherWithTwoChanges()
+        val from = LocalDate.of(2026, 12, 1)
+        val to = LocalDate.of(2026, 12, 31)
+        assertEquals(3000L, -repository.observeDecreases(from, to).first().sumOf { it.amountCents!! })
+
+        repository.editRemainingMovement(movementOf(id, MovementKind.MANUAL).id, 3500)
+
+        assertEquals(2500L, -repository.observeDecreases(from, to).first().sumOf { it.amountCents!! })
+    }
 }
