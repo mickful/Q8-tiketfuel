@@ -1,11 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: Correzione di un'operazione sul residuo
-Toccando nello storico un movimento "Da ricevuta", "A mano" o "Esaurito", anche non l'ultimo, l'utente MUST poter scegliere "Modifica", che chiede il residuo dopo quell'operazione precompilato, o "Elimina", che chiede conferma. I movimenti "Aggiunto" e "Modificato" MUST NOT essere modificabili dallo storico. Data e tipo del movimento MUST NOT cambiare; un movimento il cui importo diventa zero MUST essere eliminato.
+Toccando nello storico un movimento "Da ricevuta" o "A mano", anche non l'ultimo, l'utente MUST poter scegliere "Modifica", che chiede il residuo dopo quell'operazione precompilato, o "Elimina", che chiede conferma. Un movimento "Esaurito" MUST poter essere solo eliminato. I movimenti "Aggiunto" e "Modificato" MUST NOT essere modificabili dallo storico. Data e tipo del movimento MUST NOT cambiare; un movimento il cui importo diventa zero MUST essere eliminato.
 
 #### Scenario: Eliminazione con conferma
 - **WHEN** l'utente elimina il movimento "Da ricevuta" −10,00 EUR e conferma
 - **THEN** il movimento sparisce dallo storico e il residuo del buono aumenta di 10,00 EUR
+
+#### Scenario: Esaurito solo eliminabile
+- **WHEN** l'utente tocca un movimento "Esaurito"
+- **THEN** il dialog offre solo "Elimina"
 
 #### Scenario: Movimenti non modificabili
 - **WHEN** l'utente tocca un movimento "Aggiunto" o "Modificato"

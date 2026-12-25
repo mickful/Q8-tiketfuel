@@ -64,6 +64,8 @@ data class ReceiptUiState(
     val input: String = "",
     val inputError: AmountError? = null,
     val isSaving: Boolean = false,
+    /** Set while the "the remaining credit goes up" confirmation is shown. */
+    val increaseCents: Long? = null,
     /** The remaining credit was saved: the screen closes. */
     val saved: Boolean = false,
 ) {
@@ -189,15 +191,33 @@ class ReceiptViewModel(
         if (state.result == null || state.isSaving || state.saved) return
         when (val check = checkRemaining(state.input, voucher.valueCents)) {
             is AmountCheck.Invalid -> _uiState.update { it.copy(inputError = check.error) }
-            is AmountCheck.Ok -> {
-                _uiState.update { it.copy(isSaving = true) }
-                viewModelScope.launch {
-                    val updated = repository.updateRemaining(voucherId, check.cents, RemainingSource.RECEIPT)
-                    _uiState.update {
-                        if (updated) it.copy(isSaving = false, saved = true)
-                        else it.copy(isSaving = false, voucher = null)
-                    }
+            is AmountCheck.Ok ->
+                if (check.cents > voucher.remainingCents) {
+                    _uiState.update { it.copy(increaseCents = check.cents - voucher.remainingCents) }
+                } else {
+                    save(check.cents)
                 }
+        }
+    }
+
+    /** The user confirmed that the remaining credit goes up. */
+    fun confirmIncrease() {
+        val state = _uiState.value
+        val voucher = state.voucher ?: return
+        if (state.increaseCents == null || state.isSaving || state.saved) return
+        val check = checkRemaining(state.input, voucher.valueCents) as? AmountCheck.Ok ?: return
+        save(check.cents)
+    }
+
+    fun cancelIncrease() = _uiState.update { it.copy(increaseCents = null) }
+
+    private fun save(cents: Long) {
+        _uiState.update { it.copy(isSaving = true, increaseCents = null) }
+        viewModelScope.launch {
+            val updated = repository.updateRemaining(voucherId, cents, RemainingSource.RECEIPT)
+            _uiState.update {
+                if (updated) it.copy(isSaving = false, saved = true)
+                else it.copy(isSaving = false, voucher = null)
             }
         }
     }

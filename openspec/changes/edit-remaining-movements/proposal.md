@@ -6,8 +6,8 @@ Inserendo il residuo a mano si può scrivere un valore maggiore del residuo attu
 
 ## What Changes
 
-- **Conferma dell'aumento**: un nuovo residuo maggiore di quello attuale resta ammesso (mai oltre il valore nominale, mai negativo) ma prima del salvataggio l'app chiede "Il residuo aumenta di X €: confermi?". Vale per l'inserimento a mano e per il residuo letto dalla ricevuta. Un aumento continua a non contare come consumo.
-- **Modifica ed eliminazione delle operazioni sul residuo**: toccando una riga "Da ricevuta", "A mano" o "Esaurito" dello storico (anche non l'ultima) si apre un dialog con "Modifica" ed "Elimina". La modifica chiede il residuo dopo quell'operazione; l'eliminazione chiede conferma. L'app ricalcola il residuo del buono mantenendo gli importi delle operazioni successive.
+- **Conferma dell'aumento**: un nuovo residuo maggiore di quello attuale resta ammesso (mai oltre il valore nominale, mai negativo) ma prima del salvataggio l'app chiede "Il residuo aumenta di X €: confermi?". Vale per l'inserimento a mano, per il residuo letto dalla ricevuta e per il residuo cambiato da "Modifica" del buono. Un aumento continua a non contare come consumo.
+- **Modifica ed eliminazione delle operazioni sul residuo**: toccando una riga "Da ricevuta" o "A mano" dello storico (anche non l'ultima) si apre un dialog con "Modifica" ed "Elimina"; una riga "Esaurito" si può solo eliminare. La modifica chiede il residuo dopo quell'operazione; l'eliminazione chiede conferma. L'app ricalcola il residuo del buono mantenendo gli importi delle operazioni successive.
 - Le righe "Aggiunto" e "Modificato" (valore, scadenza) non sono modificabili da qui: si correggono con "Modifica" del buono.
 - Nessun cambio di schema Room.
 
@@ -22,7 +22,7 @@ Inserendo il residuo a mano si può scrivere un valore maggiore del residuo attu
 
 ## Impact
 
-- Codice: `VoucherMovementDao` (lettura e aggiornamento/eliminazione di un movimento), `VoucherRepository` (`editRemainingMovement`, `deleteRemainingMovement` in transazione), funzione pura di ricalcolo in `domain`, `VoucherDetailViewModel`/`VoucherDetailScreen` (tap sulla riga, dialog), `RemainingEditDialog` e `ReceiptViewModel`/`ReceiptScreen` (conferma aumento), `strings.xml`.
+- Codice: `VoucherMovementDao` (lettura e aggiornamento/eliminazione di un movimento), `VoucherRepository` (`editRemainingMovement`, `deleteRemainingMovement` in transazione), funzione pura di ricalcolo in `domain`, `VoucherDetailViewModel`/`VoucherDetailScreen` (tap sulla riga, dialog), `ChooseScreens`, `ReceiptViewModel`/`ReceiptScreen` e `VoucherFormViewModel`/`VoucherFormScreen` (conferma aumento), `strings.xml`.
 - Consumo mensile: nessuna modifica al codice; si aggiorna da solo perché calcolato dai movimenti.
 - Database: schema 2 invariato, nessuna Migration.
 - Test: regole di ricalcolo, repository (Robolectric), ViewModel del dettaglio e della ricevuta.

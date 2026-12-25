@@ -133,4 +133,101 @@ class VoucherDetailViewModelTest {
         assertEquals(-1760L, movements.first().amountCents)
         assertEquals(today, viewModel.uiState.value.today)
     }
+
+    @Test
+    fun `a higher remaining asks for confirmation`() = runTest {
+        val repository = FakeVoucherRepository(listOf(voucher(id = 1, valueCents = 5000, remainingCents = 2000)))
+        val viewModel = detailOf(repository)
+
+        viewModel.startRemainingEdit()
+        viewModel.onRemainingInput("30,00")
+        viewModel.saveRemaining()
+        assertEquals(1000L, viewModel.uiState.value.remainingEdit!!.increaseCents)
+        assertEquals(2000L, repository.vouchers.value.single().remainingCents)
+
+        viewModel.cancelIncrease()
+        assertEquals("30,00", viewModel.uiState.value.remainingEdit!!.input)
+        assertNull(viewModel.uiState.value.remainingEdit!!.increaseCents)
+
+        viewModel.saveRemaining()
+        viewModel.confirmIncrease()
+        assertNull(viewModel.uiState.value.remainingEdit)
+        assertEquals(3000L, repository.vouchers.value.single().remainingCents)
+        assertEquals(1000L, repository.movements.value.single { it.kind == MovementKind.MANUAL }.amountCents)
+    }
+
+    /** 50,00: by hand to 30,00, then receipt to 20,00. */
+    private suspend fun repositoryWithChanges(): FakeVoucherRepository {
+        val repository = FakeVoucherRepository(listOf(voucher(id = 1, valueCents = 5000)))
+        repository.updateRemaining(1, 3000, com.tollot.tiketfuel.data.RemainingSource.MANUAL)
+        repository.updateRemaining(1, 2000, com.tollot.tiketfuel.data.RemainingSource.RECEIPT)
+        return repository
+    }
+
+    @Test
+    fun `editing an earlier movement recalculates the remaining`() = runTest {
+        val repository = repositoryWithChanges()
+        val viewModel = detailOf(repository)
+        val manual = viewModel.uiState.value.movements.single { it.kind == MovementKind.MANUAL }
+
+        viewModel.openCorrection(manual)
+        viewModel.startEditMovement()
+        assertEquals("30,00", viewModel.uiState.value.correction!!.input)
+        viewModel.onCorrectionInput("35,00")
+        assertEquals(2500L, viewModel.uiState.value.correction!!.newRemainingCents)
+        viewModel.saveCorrection()
+
+        assertNull(viewModel.uiState.value.correction)
+        assertEquals(2500L, repository.vouchers.value.single().remainingCents)
+        assertEquals(-1000L, repository.movements.value.single { it.kind == MovementKind.RECEIPT }.amountCents)
+    }
+
+    @Test
+    fun `a correction out of range shows an error and saves nothing`() = runTest {
+        val repository = repositoryWithChanges()
+        val viewModel = detailOf(repository)
+        val manual = viewModel.uiState.value.movements.single { it.kind == MovementKind.MANUAL }
+
+        viewModel.openCorrection(manual)
+        viewModel.startEditMovement()
+        viewModel.onCorrectionInput("5,00")
+
+        assertEquals(CorrectionError.BELOW_ZERO, viewModel.uiState.value.correction!!.error)
+        assertNull(viewModel.uiState.value.correction!!.newRemainingCents)
+        viewModel.saveCorrection()
+        assertEquals(2000L, repository.vouchers.value.single().remainingCents)
+    }
+
+    @Test
+    fun `deleting a movement after confirmation`() = runTest {
+        val repository = repositoryWithChanges()
+        val viewModel = detailOf(repository)
+        val receipt = viewModel.uiState.value.movements.single { it.kind == MovementKind.RECEIPT }
+
+        viewModel.openCorrection(receipt)
+        viewModel.startDeleteMovement()
+        assertEquals(3000L, viewModel.uiState.value.correction!!.newRemainingCents)
+        viewModel.saveCorrection()
+
+        assertEquals(3000L, repository.vouchers.value.single().remainingCents)
+        assertTrue(repository.movements.value.none { it.kind == MovementKind.RECEIPT })
+    }
+
+    @Test
+    fun `added and exhausted movements`() = runTest {
+        val repository = repositoryWithChanges()
+        repository.updateRemaining(1, 0, com.tollot.tiketfuel.data.RemainingSource.EXHAUSTED)
+        val viewModel = detailOf(repository)
+        val movements = viewModel.uiState.value.movements
+
+        viewModel.openCorrection(
+            com.tollot.tiketfuel.data.db.VoucherMovement(99, 1, MovementKind.ADDED, today, 0, amountCents = 5000)
+        )
+        assertNull(viewModel.uiState.value.correction)
+
+        viewModel.openCorrection(movements.single { it.kind == MovementKind.EXHAUSTED })
+        assertFalse(viewModel.uiState.value.correction!!.canEdit)
+        viewModel.startEditMovement()
+        assertEquals(MovementCorrection.Step.CHOOSE, viewModel.uiState.value.correction!!.step)
+    }
 }
