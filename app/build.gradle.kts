@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
@@ -38,7 +37,7 @@ if (!hasReleaseSigning && missingSigningEnv.size < signingEnv.size) {
 
 android {
     namespace = "com.tollot.tiketfuel"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.tollot.tiketfuel"
@@ -72,9 +71,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
 
     buildFeatures {
         compose = true
@@ -84,7 +80,7 @@ android {
         // Exported Room schemas, read by MigrationTestHelper in the migration test. The unit tests
         // (Robolectric) only see the assets of the app variant, so they go in the debug assets
         // (schema files, no data); the release build does not include them.
-        getByName("debug").assets.srcDir("$projectDir/schemas")
+        getByName("debug").assets.directories.add("$projectDir/schemas")
     }
 
     testOptions {
@@ -120,6 +116,13 @@ dependencies {
     // On-device OCR (bundled Latin model, works offline) and text extraction from PDFs
     implementation(libs.mlkit.text.recognition)
     implementation(libs.pdfbox.android)
+    constraints {
+        listOf(libs.bouncycastle.bcprov, libs.bouncycastle.bcpkix, libs.bouncycastle.bcutil).forEach {
+            implementation(it) {
+                because("pdfbox-android brings Bouncy Castle 1.72, which has known CVEs")
+            }
+        }
+    }
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

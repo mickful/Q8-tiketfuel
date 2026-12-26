@@ -12,7 +12,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+/**
+ * Robolectric gives a real SDK_INT, so DataStore replaces its file as it does on a device (API 26+).
+ * On the plain JVM it falls back to File.renameTo, which on Windows cannot replace a file.
+ */
+@RunWith(RobolectricTestRunner::class)
 class SettingsRepositoryTest {
 
     @get:Rule

@@ -26,7 +26,11 @@ class MigrationTest {
         FrameworkSQLiteOpenHelperFactory(),
     )
 
-    private val dbName = "migration-test"
+    // Full path: with the bare name Room 2.8 looks for the file name after the last '/', which on
+    // Windows (backslashes) never matches and makes the helper reject the database.
+    private val dbName: String by lazy {
+        ApplicationProvider.getApplicationContext<Context>().getDatabasePath("migration-test").absolutePath
+    }
 
     private fun createV1WithVouchers() {
         helper.createDatabase(dbName, 1).apply {

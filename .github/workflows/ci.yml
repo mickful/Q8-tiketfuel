@@ -29,8 +29,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # Caches Gradle and validates the wrapper jar checksum.
+      # Caches Gradle and validates the wrapper jar checksum. Only pushes to the protected
+      # branches write the cache (by default only main would): PRs read it, so they rarely
+      # download from Maven Central, which sometimes answers 429.
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      # Robolectric downloads its Android images at test time, outside the Gradle cache.
+      - name: Cache delle immagini di Robolectric
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-${{ runner.os }}-
 
       - name: Lint, unit test e build debug
         run: ./gradlew lintDebug testDebugUnitTest assembleDebug --console=plain
