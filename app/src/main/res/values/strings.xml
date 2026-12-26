@@ -36,6 +36,8 @@
     <string name="form_title_add">Nuovo buono</string>
     <string name="form_title_edit">Modifica buono</string>
     <string name="form_pin">PIN (12 cifre)</string>
+    <string name="form_pin_show">Mostra</string>
+    <string name="form_pin_hide">Nascondi</string>
     <string name="form_value">Valore nominale (€)</string>
     <string name="form_remaining">Credito residuo (€)</string>
     <string name="form_expires">Scadenza</string>

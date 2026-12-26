@@ -143,6 +143,7 @@ class VoucherFormViewModelTest {
         val loaded = form.uiState.value
         assertFalse(loaded.isLoading)
         assertEquals(TestVouchers.PIN_A, loaded.pin)
+        assertTrue(loaded.pinHidden)
         assertEquals("50,00", loaded.value)
         assertEquals("20,00", loaded.remaining)
 
@@ -163,10 +164,13 @@ class VoucherFormViewModelTest {
         )
         val form = VoucherFormViewModel(repository, voucherId = 2, clockMillis = { 0 })
 
+        form.togglePinVisibility()
         form.onPinChange(TestVouchers.PIN_A)
+        form.togglePinVisibility()
         form.save()
 
         assertTrue(form.uiState.value.duplicatePin)
+        assertFalse(form.uiState.value.pinHidden)
         assertEquals(TestVouchers.PIN_B, repository.vouchers.value.single { it.id == 2L }.code)
     }
 
@@ -187,6 +191,68 @@ class VoucherFormViewModelTest {
         val form = newForm()
         form.fill(pin = TestVouchers.PIN_A)
         assertFalse(form.uiState.value.toString().contains(TestVouchers.PIN_A))
+    }
+
+    private fun editForm(repository: FakeVoucherRepository = FakeVoucherRepository(listOf(voucher(id = 1)))) =
+        VoucherFormViewModel(repository, voucherId = 1, clockMillis = { 0 })
+
+    @Test
+    fun `editing opens with the PIN masked`() {
+        val state = editForm().uiState.value
+
+        assertTrue(state.pinHidden)
+        assertEquals("•••• •••• 3333", state.pinFieldText)
+    }
+
+    @Test
+    fun `the PIN can be shown and hidden again`() {
+        val form = editForm()
+
+        form.togglePinVisibility()
+        assertFalse(form.uiState.value.pinHidden)
+        assertEquals(TestVouchers.PIN_A, form.uiState.value.pinFieldText)
+
+        form.togglePinVisibility()
+        assertTrue(form.uiState.value.pinHidden)
+        assertEquals("•••• •••• 3333", form.uiState.value.pinFieldText)
+    }
+
+    @Test
+    fun `saving without showing the PIN leaves it unchanged`() {
+        val repository = FakeVoucherRepository(listOf(voucher(id = 1)))
+        val form = editForm(repository)
+
+        // What the field holds while masked must never be taken as the PIN.
+        form.onPinChange(form.uiState.value.pinFieldText)
+        form.onSerialNumberChange("S0002")
+        form.save()
+
+        val saved = repository.vouchers.value.single()
+        assertEquals(TestVouchers.PIN_A, saved.code)
+        assertEquals("S0002", saved.serialNumber)
+        assertEquals(1L, form.uiState.value.savedId)
+    }
+
+    @Test
+    fun `an invalid PIN hidden again is shown when saving`() {
+        val form = editForm()
+
+        form.togglePinVisibility()
+        form.onPinChange("123")
+        form.togglePinVisibility()
+        form.save()
+
+        assertEquals(PinError.WRONG_LENGTH, form.uiState.value.pinError)
+        assertFalse(form.uiState.value.pinHidden)
+    }
+
+    @Test
+    fun `adding never masks the PIN`() {
+        val form = newForm()
+        form.fill(pin = TestVouchers.PIN_A)
+
+        assertFalse(form.uiState.value.pinHidden)
+        assertEquals(TestVouchers.PIN_A, form.uiState.value.pinFieldText)
     }
 
     @Test

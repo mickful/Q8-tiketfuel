@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Photos are taken through the system camera app (TakePicture): no CAMERA permission. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The app is offline and vouchers must never leave the phone. Libraries declare these (ML Kit
+         brings the datatransport telemetry uploader): remove them from the merged manifest. Without
+         them datatransport fails with a SecurityException on its own executor, which it catches and
+         logs; OCR is on-device and does not depend on it. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <application
         android:name=".TiketfuelApplication"
