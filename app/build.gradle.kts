@@ -114,9 +114,6 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
-    // Google sign-in (account association, OCR authorization)
-    implementation(libs.play.services.auth)
-
     // Barcode generation for the tiketfuel code
     implementation(libs.zxing.core)
 

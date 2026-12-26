@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,11 +30,13 @@ import androidx.compose.ui.res.stringResource
 import com.tollot.tiketfuel.ui.theme.Sora
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tollot.tiketfuel.R
 import com.tollot.tiketfuel.ui.common.IncreaseConfirmDialog
+import com.tollot.tiketfuel.ui.common.SecureWindow
 import com.tollot.tiketfuel.ui.icons.Lucide
 import com.tollot.tiketfuel.ui.theme.tiketfuelTopBarColors
 import com.tollot.tiketfuel.domain.AmountCheck
@@ -49,6 +52,9 @@ fun VoucherFormScreen(
     onDone: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // The PIN can be in clear here (typed when adding, shown on request when modifying).
+    SecureWindow()
 
     LaunchedEffect(state.savedId) { if (state.savedId != null) onDone() }
     state.increaseCents?.let {
@@ -93,10 +99,21 @@ fun VoucherFormScreen(
                     else -> null
                 }
                 OutlinedTextField(
-                    value = state.pin,
+                    value = state.pinFieldText,
                     onValueChange = viewModel::onPinChange,
+                    readOnly = state.pinHidden,
                     label = { Text(stringResource(R.string.form_pin)) },
-                    visualTransformation = PinGroupingTransformation,
+                    // The masked text is already grouped.
+                    visualTransformation = if (state.pinHidden) VisualTransformation.None else PinGroupingTransformation,
+                    trailingIcon = if (state.isEdit) {
+                        {
+                            TextButton(onClick = viewModel::togglePinVisibility) {
+                                Text(stringResource(if (state.pinHidden) R.string.form_pin_show else R.string.form_pin_hide))
+                            }
+                        }
+                    } else {
+                        null
+                    },
                     // NumberPassword: numeric keypad and no learning of the typed digits by the keyboard.
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.NumberPassword,
