@@ -13,4 +13,4 @@
 ## 3. Verifica
 
 - [x] 3.1 `./gradlew lintDebug testDebugUnitTest assembleDebug`, `assembleRelease` e permessi dell'APK con `aapt`
-- [ ] 3.2 Emulatore con buoni inventati: screenshot bloccato nel modulo, "Mostra"/"Nascondi" e salvataggio in modifica, OCR da foto, immagine e PDF anche con l'APK release, nessun arresto
+- [x] 3.2 Emulatore con buoni inventati: screenshot bloccato nel modulo, "Mostra"/"Nascondi" e salvataggio in modifica, OCR da foto, immagine e PDF anche con l'APK release, nessun arresto
