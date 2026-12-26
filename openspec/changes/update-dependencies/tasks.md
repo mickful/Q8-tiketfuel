@@ -19,4 +19,4 @@
 - [x] 3.2 `./gradlew assembleRelease`: nessun permesso nuovo nell'APK, niente `INTERNET` né `ACCESS_NETWORK_STATE`
 - [x] 3.3 `app/schemas` senza differenze (versione 2, stesso `identityHash`)
 - [x] 3.4 Versioni risolte controllate con `:app:dependencies`
-- [ ] 3.5 Prova sull'emulatore con l'APK release: aggiornamento sopra la 0.3.0 con dati, OCR da foto e PDF, codice e codice a barre, form del PIN, tema e impostazioni
+- [x] 3.5 Prova sull'emulatore con l'APK release: aggiornamento sopra la 0.3.0 con dati, OCR da foto e PDF, codice e codice a barre, form del PIN, tema e impostazioni
