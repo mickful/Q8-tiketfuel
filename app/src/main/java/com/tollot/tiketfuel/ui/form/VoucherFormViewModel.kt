@@ -22,6 +22,8 @@ data class VoucherFormUiState(
     val isEdit: Boolean = false,
     val isLoading: Boolean = false,
     val pin: String = "",
+    /** Only when modifying: the stored PIN is shown and editable only after the user asks. Never saved. */
+    val pinVisible: Boolean = false,
     val value: String = "",
     /** Only editable when modifying: a new voucher starts with remaining = value. */
     val remaining: String = "",
@@ -40,6 +42,11 @@ data class VoucherFormUiState(
     /** Set once the voucher is saved: the screen then closes. */
     val savedId: Long? = null,
 ) {
+    val pinHidden: Boolean get() = isEdit && !pinVisible
+
+    /** Text of the PIN field: while hidden only the masked form reaches the UI (and TalkBack). */
+    val pinFieldText: String get() = if (pinHidden) VoucherPin.maskPin(pin) else pin
+
     // The PIN being typed must not end up in logs if this state is ever printed.
     override fun toString(): String =
         "VoucherFormUiState(isEdit=$isEdit, pin=${VoucherPin.maskPin(pin)}, value=$value, " +
@@ -81,8 +88,12 @@ class VoucherFormViewModel(
         }
     }
 
-    fun onPinChange(text: String) =
-        _uiState.update { it.copy(pin = VoucherPin.normalize(text), pinError = null, duplicatePin = false) }
+    /** Ignored while the PIN is hidden: the masked text must never become the PIN. */
+    fun onPinChange(text: String) = _uiState.update {
+        if (it.pinHidden) it else it.copy(pin = VoucherPin.normalize(text), pinError = null, duplicatePin = false)
+    }
+
+    fun togglePinVisibility() = _uiState.update { it.copy(pinVisible = !it.pinVisible) }
 
     fun onValueChange(text: String) = _uiState.update { it.copy(value = text, valueError = null) }
 
@@ -126,6 +137,8 @@ class VoucherFormViewModel(
             _uiState.update {
                 it.copy(
                     pinError = pinError,
+                    // A PIN to be corrected must be visible.
+                    pinVisible = it.pinVisible || pinError != null,
                     valueError = valueError,
                     remainingError = remainingError,
                     expiresMissing = expiresOn == null,
@@ -175,7 +188,7 @@ class VoucherFormViewModel(
             _uiState.update {
                 when (result) {
                     is SaveResult.Saved -> it.copy(isSaving = false, savedId = result.id)
-                    SaveResult.Duplicate -> it.copy(isSaving = false, duplicatePin = true)
+                    SaveResult.Duplicate -> it.copy(isSaving = false, duplicatePin = true, pinVisible = true)
                     SaveResult.NotFound -> it.copy(isSaving = false, notFound = true)
                 }
             }
