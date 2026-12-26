@@ -12,6 +12,7 @@
 - [x] 2.3 Adattare `MigrationTest` e `SettingsRepositoryTest`
 - [x] 2.4 Regola R8 per i costruttori dei registrar di ML Kit
 - [x] 2.5 Aggiornare `CLAUDE.md`
+- [x] 2.6 Cache di Robolectric e di Gradle in `ci.yml`
 
 ## 3. Verifica
 

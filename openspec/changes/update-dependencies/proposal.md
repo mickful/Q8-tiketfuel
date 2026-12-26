@@ -11,6 +11,7 @@ Strumenti e librerie sono fermi alla fine del 2024 (AGP 8.7.3, Kotlin 2.0.21, Co
 - Bouncy Castle forzato a 1.87 con `constraints`.
 - `compileSdk` da 35 a 37; `targetSdk` resta 35 e `minSdk` 26.
 - Nuova regola R8 per i registrar di ML Kit, necessaria con AGP 9.
+- CI: le immagini di Robolectric restano in cache e la cache di Gradle viene scritta anche dai push su `develop`, così le PR scaricano meno da Maven Central (due build fallite per errori di download).
 - Due test adattati alle nuove librerie, senza cambiare ciò che verificano.
 
 ## Capabilities
@@ -27,4 +28,4 @@ Nessuna: comportamento, aspetto, schema del database e permessi non cambiano (`s
 
 - `gradle/`, `gradlew`, `gradlew.bat`, `build.gradle.kts`, `app/build.gradle.kts`, `app/proguard-rules.pro`, `CLAUDE.md`.
 - Test `MigrationTest` e `SettingsRepositoryTest`.
-- Chi compila deve avere la piattaforma Android 37.0 e i build-tools 36.0.0. Il JDK resta 17, i workflow non cambiano.
+- Chi compila deve avere la piattaforma Android 37.0 e i build-tools 36.0.0. Il JDK resta 17; in `.github/workflows/ci.yml` cambia solo la cache.
